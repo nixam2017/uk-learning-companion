@@ -1,0 +1,971 @@
+/**
+ * UK Primary Learning Companion — Core Application Entrypoint & State Orchestrator.
+ */
+
+import { normalizeTier } from './contracts.js';
+import { loadModuleRegistry } from './registry.js';
+import { recordAttempt, classifyGap } from './mastery.js';
+import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from './diagnostic.js';
+import { generateTodayPrepPlan, computeTestReadiness } from './planner.js';
+import {
+  loadWorkspace,
+  saveWorkspace,
+  exportWorkspaceSnapshot,
+  importWorkspaceSnapshot,
+  createDefaultWorkspace
+} from './storage.js';
+import { platform } from './platform.js';
+import { escapeHTML } from './ui/standard_renderers.js';
+import { redrawScratchpad } from './ui/dock.js';
+import {
+  initQuestionInput,
+  renderStageScreen,
+  mountStageQuestion,
+  renderPracticeSummary,
+  speakCurrentQuestion,
+  formatClockSeconds
+} from './ui/stage.js';
+import { renderHomeScreen } from './ui/home.js';
+import { renderEvaluateView } from './ui/evaluate_view.js';
+import { renderPlannerView } from './ui/planner_view.js';
+import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
+import { renderSettingsView } from './ui/settings_view.js';
+
+let workspace = null;
+let registry = null;
+
+const uiState = {
+  screen: 'home', // 'home' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings'
+  moduleFilter: 'all',
+  lastGapReport: null,
+  timerHandle: null,
+  stage: {
+    mode: 'practice', // 'practice' | 'evaluation'
+    label: '',
+    items: [],
+    currentIdx: 0,
+    evalSession: null,
+    currentQuestion: null,
+    outcomes: [],
+    inputState: {},
+    submission: {},
+    hintStep: 0,
+    hintState: { regrouped: false },
+    parallelAdded: 0,
+    dockMode: 'numpad',
+    feedback: null,
+    solvedCurrent: false,
+    wrongAttemptOnCurrent: false,
+    questionStartedAt: 0,
+    timerEnabled: false,
+    elapsedSeconds: 0,
+    strokes: []
+  },
+  print: {
+    moduleId: 'maths',
+    topicId: null,
+    rung: 'core',
+    gapSpecs: null,
+    items: []
+  }
+};
+
+function activeProfile() {
+  return workspace.profiles.find(p => p.id === workspace.activeProfileId) || workspace.profiles[0];
+}
+
+function activeMastery() {
+  const pid = activeProfile().id;
+  if (!workspace.masteryByProfile[pid]) workspace.masteryByProfile[pid] = {};
+  return workspace.masteryByProfile[pid];
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', workspace.settings.theme === 'dark' ? 'dark' : 'light');
+  redrawScratchpad(uiState.stage.strokes);
+}
+
+function stopTimer() {
+  if (uiState.timerHandle) {
+    clearInterval(uiState.timerHandle);
+    uiState.timerHandle = null;
+  }
+}
+
+function startTimerIfEnabled() {
+  stopTimer();
+  uiState.stage.elapsedSeconds = 0;
+  if (!uiState.stage.timerEnabled) return;
+  uiState.timerHandle = setInterval(() => {
+    uiState.stage.elapsedSeconds += 1;
+    const el = document.getElementById('sats-timer-readout');
+    if (el) el.textContent = formatClockSeconds(uiState.stage.elapsedSeconds);
+  }, 1000);
+}
+
+function persistWorkspace() {
+  saveWorkspace(workspace).catch(() => {});
+}
+
+function navigate(screen) {
+  if (screen !== 'stage') {
+    stopTimer();
+    platform.stopSpeech();
+  }
+  uiState.screen = screen;
+  render();
+}
+
+function prepareCurrentQuestion(q) {
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  uiState.stage.currentQuestion = q;
+  uiState.stage.inputState = q ? initQuestionInput(q, mod, workspace.settings) : {};
+  uiState.stage.submission = {};
+  uiState.stage.hintStep = 0;
+  uiState.stage.hintState = { regrouped: false };
+  uiState.stage.feedback = null;
+  uiState.stage.solvedCurrent = false;
+  uiState.stage.wrongAttemptOnCurrent = false;
+  uiState.stage.strokes = [];
+  uiState.stage.questionStartedAt = Date.now();
+}
+
+function startPracticeSprint({ label, items, timerEnabled = false }) {
+  if (!items.length) return;
+  uiState.stage = {
+    ...uiState.stage,
+    mode: 'practice',
+    label,
+    items,
+    currentIdx: 0,
+    evalSession: null,
+    outcomes: Array(items.length).fill(null),
+    parallelAdded: 0,
+    dockMode: 'numpad',
+    timerEnabled: Boolean(timerEnabled)
+  };
+  prepareCurrentQuestion(items[0]);
+  uiState.screen = 'stage';
+  startTimerIfEnabled();
+  render();
+  if (workspace.settings.readAloud) speakCurrentQuestion(items[0]);
+}
+
+function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
+  const yg = activeProfile().yearGroup || 'year3';
+  const evalScope = { yearGroup: yg, ...scope };
+  const session = createEvaluationSession({
+    mode,
+    scope: evalScope,
+    count,
+    curriculumGraph: registry.curriculum,
+    masteryMap: activeMastery(),
+    upcomingTests: workspace.upcomingTests,
+    getModule: id => registry.getModule(id)
+  });
+
+  uiState.stage = {
+    ...uiState.stage,
+    mode: 'evaluation',
+    label: mode === 'deep' ? 'Deep Diagnostic' : mode === 'mock' ? 'Test Readiness Mock' : 'Quick Pulse Check',
+    items: [],
+    currentIdx: 0,
+    evalSession: session,
+    outcomes: Array(session.targetCount).fill(null),
+    parallelAdded: 0,
+    dockMode: 'numpad',
+    timerEnabled: mode === 'mock' || (yg === 'year6' && workspace.settings.satsPacing)
+  };
+  prepareCurrentQuestion(session.currentQuestion);
+  uiState.screen = 'stage';
+  startTimerIfEnabled();
+  render();
+  if (workspace.settings.readAloud) speakCurrentQuestion(session.currentQuestion);
+}
+
+function buildItemsFromSpecs(specs) {
+  const items = [];
+  for (const s of specs) {
+    const mod = registry.getModule(s.moduleId);
+    if (!mod) continue;
+    items.push(mod.generateQuestion({
+      yearGroup: s.yearGroup,
+      objectiveId: s.objectiveId,
+      tier: s.tier || 2
+    }));
+  }
+  return items;
+}
+
+function startTopicSprint(moduleId, topicId, rung) {
+  const mod = registry.getModule(moduleId);
+  if (!mod) return;
+  const yg = activeProfile().yearGroup || 'year3';
+  const tier = normalizeTier(rung);
+  const count = workspace.settings.sprintLength || 6;
+  const items = Array.from({ length: count }, () =>
+    mod.generateQuestion({ yearGroup: yg, topicId, tier })
+  );
+  const topicMeta = registry.curriculum.getTopic(moduleId, yg, topicId);
+  startPracticeSprint({
+    label: topicMeta?.title || mod.title,
+    items,
+    timerEnabled: yg === 'year6' && (workspace.settings.satsPacing || topicMeta?.paper?.includes('Paper 1'))
+  });
+}
+
+function resolveStageSubmission() {
+  const q = uiState.stage.currentQuestion;
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  if (!q || !mod) return {};
+  if (q.interactionMode === 'custom' && typeof mod.buildSubmission === 'function') {
+    return mod.buildSubmission(q, uiState.stage.inputState);
+  }
+  return uiState.stage.submission || uiState.stage.inputState;
+}
+
+function handleCheckAnswer() {
+  const q = uiState.stage.currentQuestion;
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  if (!q || !mod) return;
+
+  const submission = resolveStageSubmission();
+  const result = mod.checkSubmission(q, submission);
+  const isEval = uiState.stage.mode === 'evaluation';
+  const isMock = isEval && uiState.stage.evalSession?.mode === 'mock';
+  const idx = isEval ? uiState.stage.evalSession.currentIndex : uiState.stage.currentIdx;
+
+  if (result.correct) {
+    const usedHint = uiState.stage.hintStep > 0;
+    const firstTry = !uiState.stage.wrongAttemptOnCurrent;
+    const durationMs = Date.now() - (uiState.stage.questionStartedAt || Date.now());
+    const outcome = {
+      correct: true,
+      marksAwarded: result.marksAwarded ?? (q.marks || 1),
+      maxMarks: result.maxMarks ?? (q.marks || 1),
+      usedHint,
+      firstTry,
+      durationMs,
+      misconceptionTag: null
+    };
+
+    if (!uiState.stage.outcomes[idx]) {
+      uiState.stage.outcomes[idx] = outcome;
+      if (!isEval) {
+        workspace.masteryByProfile[activeProfile().id] = recordAttempt(activeMastery(), {
+          objectiveId: q.objectiveId,
+          tier: q.tier,
+          ...outcome,
+          timestamp: Date.now()
+        });
+        persistWorkspace();
+      }
+    }
+    uiState.stage.solvedCurrent = true;
+    uiState.stage.feedback = { kind: 'ok', text: result.message };
+  } else {
+    uiState.stage.wrongAttemptOnCurrent = true;
+    if (isMock) {
+      // Exam mock grades once per item and lets learner continue
+      uiState.stage.outcomes[idx] = {
+        correct: false,
+        marksAwarded: result.marksAwarded ?? 0,
+        maxMarks: result.maxMarks ?? (q.marks || 1),
+        usedHint: false,
+        firstTry: false,
+        durationMs: Date.now() - (uiState.stage.questionStartedAt || Date.now()),
+        misconceptionTag: result.misconceptionTag || null
+      };
+      uiState.stage.solvedCurrent = true;
+    }
+    uiState.stage.feedback = { kind: 'warn', text: result.message };
+  }
+  render();
+}
+
+function handleNextStageItem(forceMissed = false) {
+  if (uiState.stage.mode === 'evaluation') {
+    const session = uiState.stage.evalSession;
+    const idx = session.currentIndex;
+    const q = uiState.stage.currentQuestion;
+    const existingOutcome = uiState.stage.outcomes[idx];
+
+    const finalOutcome = (!forceMissed && existingOutcome)
+      ? existingOutcome
+      : {
+          correct: false,
+          marksAwarded: 0,
+          maxMarks: q?.marks || 1,
+          usedHint: uiState.stage.hintStep > 0,
+          firstTry: false,
+          durationMs: Date.now() - (uiState.stage.questionStartedAt || Date.now()),
+          misconceptionTag: 'skipped_or_missed'
+        };
+
+    if (!uiState.stage.outcomes[idx]) {
+      uiState.stage.outcomes[idx] = finalOutcome;
+    }
+
+    const res = submitEvaluationAnswer(
+      session,
+      finalOutcome,
+      registry.curriculum,
+      id => registry.getModule(id)
+    );
+
+    if (res.finished) {
+      stopTimer();
+      workspace.masteryByProfile[activeProfile().id] = session.masterySnapshot;
+      const report = buildGapReport(session, registry.curriculum, session.masterySnapshot);
+      uiState.lastGapReport = report;
+      const hist = workspace.evaluationHistoryByProfile[activeProfile().id] || [];
+      hist.unshift({
+        id: report.sessionId,
+        at: Date.now(),
+        mode: report.mode,
+        totalQuestions: report.totalQuestions,
+        soloPct: report.soloPct,
+        criticalGaps: report.criticalGaps.length
+      });
+      workspace.evaluationHistoryByProfile[activeProfile().id] = hist.slice(0, 20);
+      persistWorkspace();
+      uiState.screen = 'evaluate';
+      render();
+      return;
+    }
+
+    prepareCurrentQuestion(res.session.currentQuestion);
+    render();
+    if (workspace.settings.readAloud) speakCurrentQuestion(res.session.currentQuestion);
+    return;
+  }
+
+  // Practice Sprint mode
+  if (uiState.stage.currentIdx + 1 < uiState.stage.items.length) {
+    uiState.stage.currentIdx += 1;
+    prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
+    render();
+    if (workspace.settings.readAloud) speakCurrentQuestion(uiState.stage.currentQuestion);
+  } else {
+    stopTimer();
+    const outcomes = uiState.stage.outcomes.filter(Boolean);
+    const solo = outcomes.filter(o => o.correct && !o.usedHint && o.firstTry !== false).length;
+    const hinted = outcomes.length - solo;
+    const hist = workspace.sprintHistoryByProfile[activeProfile().id] || [];
+    hist.unshift({
+      at: Date.now(),
+      year: activeProfile().yearGroup,
+      total: uiState.stage.items.length,
+      solo,
+      hinted,
+      seconds: uiState.stage.timerEnabled ? uiState.stage.elapsedSeconds : null
+    });
+    workspace.sprintHistoryByProfile[activeProfile().id] = hist.slice(0, 25);
+    persistWorkspace();
+    uiState.screen = 'summary';
+    render();
+  }
+}
+
+function handlePadKey(digit) {
+  const q = uiState.stage.currentQuestion;
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  if (!q || !q.usesNumpad) return;
+  uiState.stage.feedback = null;
+
+  if (q.interactionMode === 'custom' && typeof mod?.handleNumpadKey === 'function') {
+    uiState.stage.inputState = mod.handleNumpadKey(q, uiState.stage.inputState, digit, workspace.settings);
+  } else {
+    const cur = uiState.stage.inputState.value || '';
+    if (cur.length < 8) uiState.stage.inputState.value = cur + digit;
+  }
+  render();
+}
+
+function handleBackspace() {
+  const q = uiState.stage.currentQuestion;
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  if (!q || !q.usesNumpad) return;
+  uiState.stage.feedback = null;
+
+  if (q.interactionMode === 'custom' && typeof mod?.handleNumpadBackspace === 'function') {
+    uiState.stage.inputState = mod.handleNumpadBackspace(q, uiState.stage.inputState, workspace.settings);
+  } else {
+    uiState.stage.inputState.value = (uiState.stage.inputState.value || '').slice(0, -1);
+  }
+  render();
+}
+
+function handleAdvanceHint() {
+  const q = uiState.stage.currentQuestion;
+  if (!q) return;
+  if (uiState.stage.hintStep < q.hints.length) {
+    uiState.stage.hintStep += 1;
+  }
+  if (
+    uiState.stage.mode === 'practice' &&
+    uiState.stage.hintStep === 3 &&
+    uiState.stage.parallelAdded < 2 &&
+    !q.isRetry
+  ) {
+    const mod = registry.getModule(q.moduleId);
+    if (mod) {
+      const retry = mod.generateQuestion({
+        yearGroup: q.yearGroup,
+        topicId: q.topicId,
+        objectiveId: q.objectiveId,
+        tier: q.tier,
+        patternTag: q.patternTag
+      });
+      retry.isRetry = true;
+      uiState.stage.items.push(retry);
+      uiState.stage.outcomes.push(null);
+      uiState.stage.parallelAdded += 1;
+    }
+  }
+  render();
+}
+
+function renderTopbar() {
+  const prof = activeProfile();
+  const yg = prof.yearGroup || 'year3';
+  const yearSummaries = registry.curriculum.getYearGroupSummary().filter(y => y.active);
+
+  return `
+    <header class="card topbar no-print">
+      <div>
+        <div class="brand-title">UK Primary Learning Companion</div>
+        <div class="brand-sub">
+          ${escapeHTML(prof.name)} · ${yg === 'year6' ? 'Year 6 KS2 SATs' : 'Year 3 UK Curriculum'} ·
+          ${registry.listModules().length} Subject Modules
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="tab-switch">
+          ${yearSummaries.map(y => `
+            <button class="tab-btn ${yg === y.id ? 'active' : ''}" data-year-btn="${escapeHTML(y.id)}">
+              ${escapeHTML(y.shortLabel)}
+            </button>
+          `).join('')}
+        </div>
+        <button class="btn btn-sm ${uiState.screen === 'home' ? 'btn-primary' : ''}" data-nav="home">Home</button>
+        <button class="btn btn-sm ${uiState.screen === 'evaluate' ? 'btn-primary' : ''}" data-nav="evaluate">Evaluations</button>
+        <button class="btn btn-sm ${uiState.screen === 'planner' ? 'btn-primary' : ''}" data-nav="planner">Test Dates</button>
+        <button class="btn btn-sm ${uiState.screen === 'print' ? 'btn-primary' : ''}" data-nav="print">Print Sheet</button>
+        <button class="btn btn-sm ${uiState.screen === 'settings' ? 'btn-primary' : ''}" data-nav="settings">Settings</button>
+        <button class="btn btn-sm" id="theme-toggle-btn">${workspace.settings.theme === 'dark' ? 'Light' : 'Dark'}</button>
+      </div>
+    </header>
+  `;
+}
+
+function render() {
+  const root = document.getElementById('app');
+  if (!root || !registry || !workspace) return;
+
+  const prof = activeProfile();
+  let body = '';
+
+  if (uiState.screen === 'home') {
+    body = renderHomeScreen({
+      workspace,
+      profile: prof,
+      registry,
+      selectedModuleFilter: uiState.moduleFilter
+    });
+  } else if (uiState.screen === 'stage') {
+    body = renderStageScreen({
+      stageState: uiState.stage,
+      registry,
+      settings: workspace.settings
+    });
+  } else if (uiState.screen === 'summary') {
+    body = renderPracticeSummary({
+      stageState: uiState.stage,
+      registry
+    });
+  } else if (uiState.screen === 'evaluate') {
+    body = renderEvaluateView({
+      workspace,
+      profile: prof,
+      registry,
+      lastGapReport: uiState.lastGapReport
+    });
+  } else if (uiState.screen === 'planner') {
+    body = renderPlannerView({
+      workspace,
+      profile: prof,
+      registry
+    });
+  } else if (uiState.screen === 'print') {
+    body = renderPrintView({
+      registry,
+      profile: prof,
+      printState: uiState.print
+    });
+  } else if (uiState.screen === 'settings') {
+    body = renderSettingsView({
+      workspace,
+      profile: prof,
+      registry
+    });
+  }
+
+  root.innerHTML = `${renderTopbar()}<main>${body}</main>`;
+
+  if (uiState.screen === 'stage') {
+    mountStageQuestion({
+      stageState: uiState.stage,
+      registry,
+      settings: workspace.settings,
+      onRender: render
+    });
+  }
+
+  bindEvents();
+}
+
+function bindEvents() {
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.onclick = () => {
+      if (el.dataset.nav === 'print') {
+        uiState.print.gapSpecs = null;
+        uiState.print.items = [];
+      }
+      navigate(el.dataset.nav);
+    };
+  });
+
+  document.querySelectorAll('[data-year-btn]').forEach(btn => {
+    btn.onclick = () => {
+      activeProfile().yearGroup = btn.dataset.yearBtn;
+      uiState.print.items = [];
+      uiState.print.topicId = null;
+      uiState.lastGapReport = null;
+      persistWorkspace();
+      navigate('home');
+    };
+  });
+
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) {
+    themeBtn.onclick = () => {
+      workspace.settings.theme = workspace.settings.theme === 'dark' ? 'light' : 'dark';
+      persistWorkspace();
+      applyTheme();
+      render();
+    };
+  }
+
+  // Home interactions
+  document.querySelectorAll('[data-filter-module]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.moduleFilter = btn.dataset.filterModule;
+      render();
+    };
+  });
+
+  const todayPrepBtn = document.getElementById('start-today-prep-btn');
+  if (todayPrepBtn) {
+    todayPrepBtn.onclick = () => {
+      const plan = generateTodayPrepPlan(workspace.upcomingTests, registry.curriculum, activeMastery(), {
+        yearGroup: activeProfile().yearGroup,
+        count: workspace.settings.sprintLength || 6
+      });
+      if (!plan) return;
+      startPracticeSprint({
+        label: `Test Prep: ${plan.test.title}`,
+        items: buildItemsFromSpecs(plan.specs),
+        timerEnabled: plan.timedPacing || workspace.settings.satsPacing
+      });
+    };
+  }
+
+  document.querySelectorAll('[data-start-topic]').forEach(btn => {
+    btn.onclick = () => startTopicSprint(
+      btn.dataset.startModule,
+      btn.dataset.startTopic,
+      btn.dataset.startRung || 'core'
+    );
+  });
+
+  document.querySelectorAll('[data-start-eval]').forEach(btn => {
+    btn.onclick = () => {
+      const scopeVal = btn.dataset.evalScope;
+      const scope = scopeVal === 'all' ? {} : { moduleIds: [scopeVal] };
+      startEvaluationSession({ mode: btn.dataset.startEval, scope });
+    };
+  });
+
+  // Stage runner interactions
+  const exitBtn = document.getElementById('stage-exit-btn');
+  if (exitBtn) exitBtn.onclick = () => navigate('home');
+
+  document.querySelectorAll('[data-stage-jump]').forEach(btn => {
+    btn.onclick = () => {
+      if (uiState.stage.mode === 'evaluation') return;
+      uiState.stage.currentIdx = Number(btn.dataset.stageJump);
+      prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-dock]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.stage.dockMode = btn.dataset.dock;
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-pad]').forEach(btn => {
+    btn.onclick = () => handlePadKey(btn.dataset.pad);
+  });
+
+  const padClear = document.getElementById('pad-clear-btn');
+  if (padClear) {
+    padClear.onclick = () => {
+      prepareCurrentQuestion(uiState.stage.currentQuestion);
+      render();
+    };
+  }
+
+  const padBack = document.getElementById('pad-back-btn');
+  if (padBack) padBack.onclick = handleBackspace;
+
+  const checkBtn = document.getElementById('check-answer-btn');
+  if (checkBtn) checkBtn.onclick = handleCheckAnswer;
+
+  const nextBtn = document.getElementById('next-problem-btn');
+  if (nextBtn) nextBtn.onclick = () => handleNextStageItem(false);
+
+  const skipBtn = document.getElementById('eval-skip-next-btn');
+  if (skipBtn) skipBtn.onclick = () => handleNextStageItem(true);
+
+  const hintBtn = document.getElementById('hint-advance-btn');
+  if (hintBtn) hintBtn.onclick = handleAdvanceHint;
+
+  const hideHint = document.getElementById('hide-hint-btn');
+  if (hideHint) hideHint.onclick = () => { uiState.stage.hintStep = 0; render(); };
+
+  const regroupBtn = document.querySelector('[data-toggle-regroup]');
+  if (regroupBtn) {
+    regroupBtn.onclick = () => {
+      uiState.stage.hintState.regrouped = !uiState.stage.hintState.regrouped;
+      render();
+    };
+  }
+
+  const aloudBtn = document.getElementById('read-aloud-btn');
+  if (aloudBtn) aloudBtn.onclick = () => speakCurrentQuestion(uiState.stage.currentQuestion);
+
+  const scratchClear = document.getElementById('scratch-clear-btn');
+  if (scratchClear) scratchClear.onclick = () => { uiState.stage.strokes = []; redrawScratchpad(uiState.stage.strokes); };
+
+  const scratchUndo = document.getElementById('scratch-undo-btn');
+  if (scratchUndo) scratchUndo.onclick = () => { uiState.stage.strokes.pop(); redrawScratchpad(uiState.stage.strokes); };
+
+  // Evaluate / Gap Report actions
+  const launchRemediation = document.getElementById('launch-remediation-btn');
+  if (launchRemediation && uiState.lastGapReport) {
+    launchRemediation.onclick = () => {
+      const items = buildItemsFromSpecs(uiState.lastGapReport.remediationSpecs);
+      startPracticeSprint({ label: 'Tailored Gap Remediation', items });
+    };
+  }
+
+  const printGapBtn = document.getElementById('print-gap-sheet-btn');
+  if (printGapBtn && uiState.lastGapReport) {
+    printGapBtn.onclick = () => {
+      uiState.print.gapSpecs = uiState.lastGapReport.remediationSpecs;
+      uiState.print.items = [];
+      navigate('print');
+    };
+  }
+
+  const practiceAllGapsBtn = document.getElementById('practice-all-gaps-btn');
+  if (practiceAllGapsBtn) {
+    practiceAllGapsBtn.onclick = () => {
+      const yg = activeProfile().yearGroup || 'year3';
+      const mm = activeMastery();
+      const specs = registry.curriculum
+        .getObjectives({ yearGroup: yg })
+        .map(obj => ({ obj, gap: classifyGap(mm[obj.id], obj, registry.curriculum, mm) }))
+        .filter(x => x.gap.status !== 'secure_mastery' && x.gap.status !== 'unassessed')
+        .sort((a, b) => b.gap.priority - a.gap.priority)
+        .slice(0, 6)
+        .map(x => {
+          const targetObj = registry.curriculum.getObjective(x.gap.recommendedObjectiveId) || x.obj;
+          return {
+            objectiveId: targetObj.id,
+            moduleId: targetObj.moduleId,
+            yearGroup: targetObj.yearGroup,
+            tier: x.gap.recommendedTier
+          };
+        });
+      startPracticeSprint({ label: 'Priority Gap Focus', items: buildItemsFromSpecs(specs) });
+    };
+  }
+
+  // Summary Print button
+  const summaryPrint = document.getElementById('summary-print-btn');
+  if (summaryPrint) {
+    summaryPrint.onclick = () => {
+      const first = uiState.stage.items[0];
+      uiState.print.gapSpecs = null;
+      if (first) {
+        uiState.print.moduleId = first.moduleId;
+        uiState.print.topicId = first.topicId;
+      }
+      uiState.print.items = [];
+      navigate('print');
+    };
+  }
+
+  // Planner actions
+  const addTestForm = document.getElementById('add-test-form');
+  if (addTestForm) {
+    addTestForm.onsubmit = e => {
+      e.preventDefault();
+      const title = document.getElementById('new-test-title').value.trim();
+      const targetDate = document.getElementById('new-test-date').value;
+      const yearGroup = document.getElementById('new-test-year').value;
+      const modChoice = document.getElementById('new-test-module').value;
+      if (!title || !targetDate) return;
+      workspace.upcomingTests.push({
+        id: `custom_${Date.now()}`,
+        title,
+        targetDate,
+        yearGroup,
+        scope: {
+          yearGroup,
+          ...(modChoice === 'all' ? {} : { moduleIds: [modChoice] })
+        },
+        targetMasteryPct: 80,
+        dailyTargetQuestions: 6,
+        isStatutoryPreset: false
+      });
+      persistWorkspace();
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-edit-test-date]').forEach(inp => {
+    inp.onchange = () => {
+      const t = workspace.upcomingTests.find(x => x.id === inp.dataset.editTestDate);
+      if (t && inp.value) {
+        t.targetDate = inp.value;
+        persistWorkspace();
+        render();
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-delete-test]').forEach(btn => {
+    btn.onclick = () => {
+      workspace.upcomingTests = workspace.upcomingTests.filter(t => t.id !== btn.dataset.deleteTest);
+      persistWorkspace();
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-practice-test]').forEach(btn => {
+    btn.onclick = () => {
+      const t = workspace.upcomingTests.find(x => x.id === btn.dataset.practiceTest);
+      if (!t) return;
+      const plan = generateTodayPrepPlan([t], registry.curriculum, activeMastery(), { yearGroup: t.yearGroup });
+      if (!plan) return;
+      startPracticeSprint({
+        label: t.title,
+        items: buildItemsFromSpecs(plan.specs),
+        timerEnabled: plan.timedPacing
+      });
+    };
+  });
+
+  document.querySelectorAll('[data-mock-test]').forEach(btn => {
+    btn.onclick = () => {
+      const t = workspace.upcomingTests.find(x => x.id === btn.dataset.mockTest);
+      if (!t) return;
+      const r = computeTestReadiness(t, registry.curriculum, activeMastery());
+      startEvaluationSession({
+        mode: 'mock',
+        scope: { yearGroup: t.yearGroup, objectiveIds: r.objectiveIds },
+        count: Math.min(10, Math.max(4, r.objectiveIds.length))
+      });
+    };
+  });
+
+  // Print controls
+  const pmSel = document.getElementById('print-module-select');
+  const ptSel = document.getElementById('print-topic-select');
+  const prSel = document.getElementById('print-rung-select');
+  if (pmSel && ptSel && prSel) {
+    pmSel.onchange = () => {
+      uiState.print.gapSpecs = null;
+      uiState.print.moduleId = pmSel.value;
+      uiState.print.topicId = null;
+      uiState.print.items = [];
+      render();
+    };
+    ptSel.onchange = () => {
+      uiState.print.gapSpecs = null;
+      uiState.print.topicId = ptSel.value;
+      uiState.print.items = [];
+      render();
+    };
+    prSel.onchange = () => {
+      uiState.print.gapSpecs = null;
+      uiState.print.rung = prSel.value;
+      uiState.print.items = [];
+      render();
+    };
+  }
+  const regenPrint = document.getElementById('regen-print-btn');
+  if (regenPrint) regenPrint.onclick = () => { uiState.print.items = []; render(); };
+
+  const clearGapPrint = document.getElementById('clear-gap-print-btn');
+  if (clearGapPrint) clearGapPrint.onclick = () => { uiState.print.gapSpecs = null; uiState.print.items = []; render(); };
+
+  const winPrint = document.getElementById('window-print-btn');
+  if (winPrint) winPrint.onclick = () => platform.printDocument();
+
+  // Settings controls
+  document.querySelectorAll('[data-switch-profile]').forEach(btn => {
+    btn.onclick = () => {
+      workspace.activeProfileId = btn.dataset.switchProfile;
+      uiState.lastGapReport = null;
+      uiState.print.items = [];
+      persistWorkspace();
+      render();
+    };
+  });
+
+  const addProfForm = document.getElementById('add-profile-form');
+  if (addProfForm) {
+    addProfForm.onsubmit = e => {
+      e.preventDefault();
+      const name = document.getElementById('new-profile-name').value.trim();
+      const yearGroup = document.getElementById('new-profile-year').value;
+      if (!name) return;
+      const id = `learner_${Date.now()}`;
+      workspace.profiles.push({ id, name, yearGroup, createdAt: Date.now() });
+      workspace.masteryByProfile[id] = {};
+      workspace.activeProfileId = id;
+      persistWorkspace();
+      render();
+    };
+  }
+
+  const rtlBox = document.getElementById('set-rtl');
+  if (rtlBox) rtlBox.onchange = () => { workspace.settings.rtlEntry = rtlBox.checked; persistWorkspace(); };
+
+  const pacingBox = document.getElementById('set-pacing');
+  if (pacingBox) pacingBox.onchange = () => { workspace.settings.satsPacing = pacingBox.checked; persistWorkspace(); };
+
+  const aloudBox = document.getElementById('set-aloud');
+  if (aloudBox) aloudBox.onchange = () => { workspace.settings.readAloud = aloudBox.checked; persistWorkspace(); };
+
+  const lenSel = document.getElementById('set-length');
+  if (lenSel) lenSel.onchange = () => { workspace.settings.sprintLength = Number(lenSel.value); persistWorkspace(); };
+
+  const addModForm = document.getElementById('add-module-form');
+  if (addModForm) {
+    addModForm.onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById('custom-mod-id').value.trim().toLowerCase();
+      const entry = document.getElementById('custom-mod-url').value.trim();
+      if (!id || !entry) return;
+      workspace.customModules = [...(workspace.customModules || []).filter(m => m.id !== id), { id, entry, enabled: true }];
+      persistWorkspace();
+      await reloadModules();
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-remove-custom-mod]').forEach(btn => {
+    btn.onclick = async () => {
+      workspace.customModules = (workspace.customModules || []).filter(m => m.id !== btn.dataset.removeCustomMod);
+      persistWorkspace();
+      await reloadModules();
+      render();
+    };
+  });
+
+  const exportBtn = document.getElementById('export-snapshot-btn');
+  if (exportBtn) {
+    exportBtn.onclick = () => {
+      const blob = new Blob([exportWorkspaceSnapshot(workspace)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `uk-learning-companion-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  const importInp = document.getElementById('import-snapshot-input');
+  if (importInp) {
+    importInp.onchange = async () => {
+      const file = importInp.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        workspace = importWorkspaceSnapshot(text);
+        persistWorkspace();
+        await reloadModules();
+        applyTheme();
+        render();
+      } catch (err) {
+        alert(`Could not import backup: ${err.message}`);
+      }
+    };
+  }
+
+  const resetBtn = document.getElementById('reset-profile-btn');
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      const pid = activeProfile().id;
+      workspace.masteryByProfile[pid] = {};
+      workspace.evaluationHistoryByProfile[pid] = [];
+      workspace.sprintHistoryByProfile[pid] = [];
+      uiState.lastGapReport = null;
+      persistWorkspace();
+      render();
+    };
+  }
+}
+
+async function reloadModules() {
+  registry = await loadModuleRegistry({
+    manifestUrl: './modules.json',
+    customModules: workspace.customModules || []
+  });
+}
+
+window.addEventListener('keydown', e => {
+  if (uiState.screen !== 'stage') return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  if (e.key >= '0' && e.key <= '9') {
+    handlePadKey(e.key);
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    handleBackspace();
+  } else if (e.key === 'Enter') {
+    const canContinue = uiState.stage.solvedCurrent || (uiState.stage.mode === 'evaluation' && uiState.stage.wrongAttemptOnCurrent);
+    if (canContinue) handleNextStageItem(uiState.stage.mode === 'evaluation' && !uiState.stage.solvedCurrent);
+    else handleCheckAnswer();
+  }
+});
+
+async function boot() {
+  workspace = await loadWorkspace();
+  if (!workspace) workspace = createDefaultWorkspace();
+  await reloadModules();
+  applyTheme();
+  render();
+}
+
+boot();

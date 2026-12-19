@@ -1,0 +1,139 @@
+/**
+ * Random Evaluation Launcher, Gap Diagnosis Report & Curriculum Depth Heatmap.
+ */
+
+import { summarizeDomainMastery, classifyGap } from '../mastery.js';
+import { escapeHTML } from './standard_renderers.js';
+
+export function renderEvaluateView({
+  workspace,
+  profile,
+  registry,
+  lastGapReport,
+  now = Date.now()
+}) {
+  const yg = profile.yearGroup || 'year3';
+  const masteryMap = workspace.masteryByProfile[profile.id] || {};
+  const modules = registry.listModules();
+  const domainSummary = summarizeDomainMastery(registry.curriculum, masteryMap, { yearGroup: yg }, now);
+  const allObjectives = registry.curriculum.getObjectives({ yearGroup: yg });
+
+  const allGaps = allObjectives
+    .map(obj => ({
+      obj,
+      gap: classifyGap(masteryMap[obj.id], obj, registry.curriculum, masteryMap, now)
+    }))
+    .filter(x => x.gap.status === 'critical_gap' || x.gap.status === 'surface_fluency' || x.gap.status === 'stale_review')
+    .sort((a, b) => b.gap.priority - a.gap.priority);
+
+  const reportHTML = lastGapReport
+    ? `
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;border:2px solid var(--primary);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <span class="pill pill-accent">Latest Evaluation Report (${escapeHTML(lastGapReport.mode.toUpperCase())})</span>
+            <h2 style="margin:6px 0 2px;">Depth &amp; Gap Analysis (${lastGapReport.totalQuestions} Questions)</h2>
+            <div class="brand-sub">
+              Solo first-try: <strong>${lastGapReport.soloPct}%</strong> ·
+              Marks: <strong class="tabular-nums">${lastGapReport.marksEarned}/${lastGapReport.maxMarks}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${lastGapReport.remediationSpecs.length ? `
+              <button class="btn btn-primary" id="launch-remediation-btn">Launch Tailored Gap Sprint (${lastGapReport.remediationSpecs.length} Qs) →</button>
+              <button class="btn" id="print-gap-sheet-btn">Print Gap Worksheet</button>
+            ` : `<span class="pill pill-ok">No urgent gaps detected in this sample!</span>`}
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="brand-sub">Critical / Foundation Gaps</div>
+            <div style="font-size:1.6rem;font-weight:800;color:var(--danger);" class="tabular-nums">${lastGapReport.criticalGaps.length}</div>
+            <div class="brand-sub">Need scaffolded rebuild or prerequisite check</div>
+          </div>
+          <div class="stat-box">
+            <div class="brand-sub">Surface Fluency Only</div>
+            <div style="font-size:1.6rem;font-weight:800;color:var(--warning);" class="tabular-nums">${lastGapReport.surfaceGaps.length}</div>
+            <div class="brand-sub">Fluency ok; stretch to Tier 2/3 reasoning</div>
+          </div>
+          <div class="stat-box">
+            <div class="brand-sub">Verified Strengths</div>
+            <div style="font-size:1.6rem;font-weight:800;color:var(--success);" class="tabular-nums">${lastGapReport.strengths.length}</div>
+            <div class="brand-sub">Demonstrated solo understanding</div>
+          </div>
+        </div>
+
+        ${lastGapReport.criticalGaps.length || lastGapReport.surfaceGaps.length ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:0.95rem;">Tailored Gap Breakdown</strong>
+            ${lastGapReport.criticalGaps.map(item => `
+              <div class="stat-box" style="border-left:4px solid var(--danger);">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHTML(item.objective.title)}</strong>
+                  <span class="pill pill-danger">Critical Gap</span>
+                </div>
+                <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
+                ${item.rootCauseObjective ? `<div class="brand-sub" style="color:var(--primary);margin-top:4px;">↳ Root prerequisite to practice first: <strong>${escapeHTML(item.rootCauseObjective.title)}</strong></div>` : ''}
+              </div>
+            `).join('')}
+            ${lastGapReport.surfaceGaps.map(item => `
+              <div class="stat-box" style="border-left:4px solid var(--warning);">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHTML(item.objective.title)}</strong>
+                  <span class="pill pill-warn">Depth Gap (Tier ${item.gap.recommendedTier})</span>
+                </div>
+                <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `
+    : '';
+
+  return `
+    <section style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0 0 4px;">Random Evaluations &amp; Curriculum Depth (${yg.toUpperCase()})</h2>
+            <div class="brand-sub">Run an adaptive diagnostic across all subjects or isolate a single module to surface gaps.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" data-start-eval="pulse" data-eval-scope="all">Pulse Check · All Subjects (8 Qs)</button>
+            <button class="btn" data-start-eval="deep" data-eval-scope="all">Deep Diagnostic (14 Qs)</button>
+            ${modules.map(m => `
+              <button class="btn btn-sm" data-start-eval="pulse" data-eval-scope="${escapeHTML(m.id)}">Eval: ${escapeHTML(m.title)}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      ${reportHTML}
+
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin:0;font-size:1.05rem;">DfE Content Domain Depth Heatmap</h3>
+          ${allGaps.length ? `<button class="btn btn-sm btn-primary" id="practice-all-gaps-btn">Practice Top Priority Gaps (${Math.min(6, allGaps.length)} Qs)</button>` : ''}
+        </div>
+        <div class="stat-grid">
+          ${domainSummary.map(d => `
+            <div class="stat-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong>${escapeHTML(d.moduleTitle)} · ${escapeHTML(d.domain)}</strong>
+                <span class="pill ${d.readinessPct >= 75 ? 'pill-ok' : d.assessedCount ? 'pill-warn' : ''}">
+                  ${d.assessedCount ? `${d.readinessPct}%` : 'New'}
+                </span>
+              </div>
+              <div class="meter-track" style="margin:8px 0;"><div class="meter-fill" style="width:${d.readinessPct}%;"></div></div>
+              <div class="brand-sub">
+                Covered ${d.assessedCount}/${d.objectiveCount} · Avg Depth Tier: ${d.avgDepthTier || '–'} · Gaps: ${d.criticalGaps + d.surfaceGaps}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}

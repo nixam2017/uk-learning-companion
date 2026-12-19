@@ -1,0 +1,194 @@
+/**
+ * Subject-agnostic Question Runner supporting Practice Sprints and Adaptive Diagnostic Evaluations.
+ */
+
+import { DEPTH_TIERS, normalizeHint } from '../contracts.js';
+import { platform } from '../platform.js';
+import { escapeHTML, createStandardInputState, renderStandardQuestion } from './standard_renderers.js';
+import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
+
+export function formatClockSeconds(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+export function initQuestionInput(question, mod, settings) {
+  if (question.interactionMode === 'custom' && typeof mod?.createCustomInputState === 'function') {
+    return mod.createCustomInputState(question, settings);
+  }
+  return createStandardInputState();
+}
+
+export function renderStageScreen(ctx) {
+  const { stageState, registry, settings } = ctx;
+  const q = stageState.currentQuestion;
+  if (!q) return '';
+
+  const mod = registry.getModule(q.moduleId);
+  const isEval = stageState.mode === 'evaluation';
+  const isMock = isEval && stageState.evalSession?.mode === 'mock';
+  const totalCount = isEval ? stageState.evalSession.targetCount : stageState.items.length;
+  const currentIdx = isEval ? stageState.evalSession.currentIndex : stageState.currentIdx;
+
+  const dots = Array.from({ length: totalCount }, (_, i) => {
+    const out = stageState.outcomes[i];
+    let cls = 'sprint-dot';
+    let label = String(i + 1);
+    if (i === currentIdx) cls += ' active';
+    else if (out?.correct && !out.usedHint && out.firstTry !== false) { cls += ' solo'; label = '★'; }
+    else if (out?.correct) { cls += ' hinted'; label = '💡'; }
+    else if (out && !out.correct) { cls += ' missed'; label = '✕'; }
+    return `<button class="${cls}" data-stage-jump="${i}" ${isEval ? 'disabled' : ''}>${label}</button>`;
+  }).join('');
+
+  const tierInfo = DEPTH_TIERS[q.tier] || DEPTH_TIERS[2];
+  const hintsDisabled = isMock || (isEval && settings.evalHintPolicy === 'locked_until_miss' && !stageState.wrongAttemptOnCurrent);
+
+  const feedbackHTML = stageState.feedback
+    ? `<div class="banner ${stageState.feedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">${escapeHTML(stageState.feedback.text)}</div>`
+    : '';
+
+  const hintIdx = stageState.hintStep;
+  const hintObj = hintIdx > 0 ? normalizeHint(q.hints[Math.min(hintIdx - 1, q.hints.length - 1)], hintIdx - 1) : null;
+  const hintVisual = hintObj && typeof mod?.renderHintVisual === 'function'
+    ? mod.renderHintVisual(q, hintObj, stageState.hintState)
+    : '';
+
+  const hintDrawerHTML = hintIdx > 0 && hintObj
+    ? `
+      <div class="hint-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="pill pill-warn">Hint ${hintIdx} of ${q.hints.length} · ${escapeHTML(hintObj.title)}</span>
+          <button class="btn btn-sm" id="hide-hint-btn">Hide</button>
+        </div>
+        <div style="font-size:0.95rem;">${escapeHTML(hintObj.text)}</div>
+        ${hintVisual}
+      </div>
+    `
+    : '';
+
+  const hasNext = currentIdx + 1 < totalCount;
+  const canContinue = stageState.solvedCurrent || (isEval && stageState.wrongAttemptOnCurrent);
+
+  return `
+    <section>
+      <div class="card sprint-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="stage-exit-btn">← Back</button>
+          <div class="dot-strip">${dots}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${stageState.timerEnabled ? `<span class="pacing-badge tabular-nums">⏱ <span id="sats-timer-readout">${formatClockSeconds(stageState.elapsedSeconds)}</span></span>` : ''}
+          <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
+            ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · Tier ${q.tier} (${escapeHTML(tierInfo.label)})
+          </span>
+          ${q.adaptiveReason && isEval ? `<span class="pill">${escapeHTML(q.adaptiveReason)}</span>` : ''}
+          <button class="btn btn-sm" id="read-aloud-btn">🔊 Read</button>
+          <button class="btn btn-sm btn-warning" id="hint-advance-btn" ${hintsDisabled ? 'disabled title="Locked until first check in evaluation mode"' : ''}>
+            ${hintsDisabled ? '🔒 Hint' : `Hint (${hintIdx}/${q.hints.length})`}
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-layout">
+        <div>
+          <div class="card problem-card">
+            <div id="module-question-mount"></div>
+            ${feedbackHTML}
+            ${isEval && stageState.wrongAttemptOnCurrent && !stageState.solvedCurrent ? `
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-sm" id="eval-skip-next-btn">Record Gap &amp; Continue →</button>
+              </div>
+            ` : ''}
+          </div>
+          ${hintDrawerHTML}
+        </div>
+
+        ${renderDockHTML({
+          dockMode: stageState.dockMode,
+          usesNumpad: Boolean(q.usesNumpad),
+          solvedCurrent: canContinue,
+          hasNext,
+          isEvaluation: isEval
+        })}
+      </div>
+    </section>
+  `;
+}
+
+export function mountStageQuestion(ctx) {
+  const { stageState, registry, settings, onRender } = ctx;
+  const q = stageState.currentQuestion;
+  const mount = document.getElementById('module-question-mount');
+  if (!q || !mount) return;
+
+  const mod = registry.getModule(q.moduleId);
+  const rendererCtx = {
+    settings,
+    getInputState: () => stageState.inputState,
+    setInputState: next => { stageState.inputState = next; },
+    setSubmission: sub => { stageState.submission = sub; },
+    requestRender: () => onRender()
+  };
+
+  if (q.interactionMode === 'custom' && typeof mod?.renderCustomQuestion === 'function') {
+    mod.renderCustomQuestion(mount, q, rendererCtx);
+  } else {
+    renderStandardQuestion(mount, q, rendererCtx);
+  }
+
+  if (stageState.dockMode === 'scratch') {
+    setupScratchpad(stageState.strokes, () => redrawScratchpad(stageState.strokes));
+  }
+}
+
+export function renderPracticeSummary(ctx) {
+  const { stageState, registry } = ctx;
+  const outcomes = stageState.outcomes.filter(Boolean);
+  const solo = outcomes.filter(o => o.correct && !o.usedHint && o.firstTry !== false).length;
+  const hinted = outcomes.filter(o => o.correct && (o.usedHint || o.firstTry === false)).length;
+
+  return `
+    <section style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <span class="pill pill-ok">Session Complete</span>
+            <h2 style="margin:6px 0 2px;">${escapeHTML(stageState.label || 'Practice Sprint')} (${outcomes.length} Questions)</h2>
+            <div class="brand-sub">Progress and objective mastery updated automatically.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" data-nav="home">Back to Home</button>
+            <button class="btn" data-nav="evaluate">View Readiness &amp; Gaps</button>
+            <button class="btn btn-primary" id="summary-print-btn">Print Practice Sheet</button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="brand-sub">Solved Solo</div>
+            <div style="font-size:1.7rem;font-weight:800;color:var(--success);" class="tabular-nums">${solo} ★</div>
+            <div class="brand-sub">First-try without hints</div>
+          </div>
+          <div class="stat-box">
+            <div class="brand-sub">Solved with Scaffold</div>
+            <div style="font-size:1.7rem;font-weight:800;color:var(--warning);" class="tabular-nums">${hinted} 💡</div>
+            <div class="brand-sub">Completed using hints or retries</div>
+          </div>
+          <div class="stat-box">
+            <div class="brand-sub">${stageState.timerEnabled ? 'Timed Pacing' : 'Next Step'}</div>
+            <div style="font-size:1.25rem;font-weight:800;" class="tabular-nums">
+              ${stageState.timerEnabled ? formatClockSeconds(stageState.elapsedSeconds) : 'Try a Random Eval'}
+            </div>
+            <div class="brand-sub">${stageState.timerEnabled ? 'Target ~45s per arithmetic item' : 'Probe deeper gaps across subjects'}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+export function speakCurrentQuestion(question) {
+  if (question?.speechText) platform.speakText(question.speechText);
+}

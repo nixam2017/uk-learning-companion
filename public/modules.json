@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "modules": [
+    {
+      "id": "maths",
+      "title": "Mathematics",
+      "entry": "./modules/maths/module.js",
+      "version": "1.0.0",
+      "enabled": true
+    },
+    {
+      "id": "english-spag",
+      "title": "English SPaG",
+      "entry": "./modules/english-spag/module.js",
+      "version": "1.0.0",
+      "enabled": true
+    }
+  ]
+}

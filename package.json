@@ -1,0 +1,12 @@
+{
+  "name": "uk-primary-learning-companion",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular UK National Curriculum learning companion framework with SATs/upcoming test prep, adaptive random evaluations, and pluggable subject modules.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/core/*.test.js tests/modules/*.test.js",
+    "deploy": "cf deploy ./public"
+  }
+}

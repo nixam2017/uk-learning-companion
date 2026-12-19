@@ -1,0 +1,288 @@
+/**
+ * Local-first Storage Layer: IndexedDB primary + localStorage fallback & legacy migration + JSON export/import.
+ */
+
+import { recordAttempt } from './mastery.js';
+import { getDefaultStatutoryTests } from './planner.js';
+
+const DB_NAME = 'uk_primary_companion_db';
+const DB_VERSION = 1;
+const STORE_NAME = 'workspace';
+const WORKSPACE_DOC_KEY = 'state_v1';
+const LS_FALLBACK_KEY = 'uk_primary_companion_v1';
+const LEGACY_LS_KEY = 'year3_math_drills_v1';
+
+const LEGACY_TAG_TO_OBJECTIVE = {
+  add_2digit_clean: 'maths.year3.addsub.2digit',
+  sub_2digit_clean: 'maths.year3.addsub.2digit',
+  add_3digit_carry: 'maths.year3.addsub.3digit_regroup',
+  add_double_carry: 'maths.year3.addsub.3digit_regroup',
+  sub_3digit_borrow: 'maths.year3.addsub.3digit_regroup',
+  sub_across_zero: 'maths.year3.addsub.across_zero',
+  y3_grid_mult: 'maths.year3.multdiv.grid_2x1',
+  y3_frac_set: 'maths.year3.fractions.of_quantity',
+  y3_frac_same_den: 'maths.year3.fractions.same_den',
+  y3_compare_1000: 'maths.year3.placevalue.compare_1000',
+  y3_perimeter: 'maths.year3.measure.perimeter_grid',
+  y3_angles: 'maths.year3.geomstats.angles',
+  y3_lines: 'maths.year3.geomstats.lines',
+  y3_chart_1step: 'maths.year3.geomstats.bar_chart',
+  y3_chart_2step: 'maths.year3.geomstats.bar_chart',
+  money_coins: 'maths.year3.timemoney.coins',
+  clock_5min: 'maths.year3.timemoney.clock_5min',
+  clock_1min: 'maths.year3.timemoney.clock_1min',
+  pv_2digit: 'maths.year3.placevalue.blocks',
+  pv_3digit: 'maths.year3.placevalue.blocks',
+  pv_shift_10: 'maths.year3.placevalue.shifts',
+  pv_shift_100: 'maths.year3.placevalue.shifts',
+  y6_short_div: 'maths.year6.written.short_div',
+  y6_long_div: 'maths.year6.written.long_div',
+  y6_long_mult: 'maths.year6.written.long_mult',
+  y6_percent_amount: 'maths.year6.fdp.percent_amount',
+  y6_frac_unlike: 'maths.year6.fdp.unlike_add_sub',
+  y6_frac_mult: 'maths.year6.fdp.mult_div',
+  y6_frac_div: 'maths.year6.fdp.mult_div',
+  y6_negatives: 'maths.year6.bidmas.negatives_rounding',
+  y6_rounding: 'maths.year6.bidmas.negatives_rounding',
+  y6_bidmas_core: 'maths.year6.bidmas.core',
+  y6_bidmas_indices: 'maths.year6.bidmas.brackets_indices',
+  y6_ratio_scale: 'maths.year6.ratio.scale',
+  y6_ratio_share: 'maths.year6.ratio.share_2step',
+  y6_discount_2step: 'maths.year6.ratio.discount_2step',
+  y6_sequence: 'maths.year6.algebra.sequences',
+  y6_equation: 'maths.year6.algebra.equations',
+  y6_formula: 'maths.year6.algebra.formulae',
+  y6_angle_line: 'maths.year6.geometry.angles',
+  y6_angle_tri: 'maths.year6.geometry.angles',
+  y6_area_triangle: 'maths.year6.geometry.area_volume',
+  y6_volume_cuboid: 'maths.year6.geometry.area_volume',
+  y6_coords_reflect: 'maths.year6.geometry.coords_4quad',
+  y6_mean: 'maths.year6.stats.mean',
+  y6_line_graph: 'maths.year6.stats.line_graph',
+  y6_pie_chart: 'maths.year6.stats.pie_chart'
+};
+
+export function mapLegacyTagToObjectiveId(tag, topic, year = 'year3') {
+  if (tag && LEGACY_TAG_TO_OBJECTIVE[tag]) return LEGACY_TAG_TO_OBJECTIVE[tag];
+  if (tag?.startsWith('mult_') || tag?.startsWith('div_') || tag?.startsWith('missing_')) {
+    return 'maths.year3.multdiv.tables';
+  }
+  if (tag?.startsWith('frac_model_')) return 'maths.year3.fractions.unit_line';
+  if (tag?.startsWith('y3_conv_')) return 'maths.year3.measure.conversions';
+  if (topic) return `maths.${year}.${topic}.core`;
+  return `maths.${year}.general`;
+}
+
+export function createDefaultWorkspace(referenceDate = new Date()) {
+  return {
+    schemaVersion: 1,
+    activeProfileId: 'learner_1',
+    profiles: [
+      { id: 'learner_1', name: 'Learner 1', yearGroup: 'year3', createdAt: Date.now() }
+    ],
+    settings: {
+      theme: 'light',
+      rtlEntry: true,
+      satsPacing: false,
+      readAloud: false,
+      sprintLength: 6,
+      evalHintPolicy: 'locked_until_miss'
+    },
+    masteryByProfile: {
+      learner_1: {}
+    },
+    evaluationHistoryByProfile: {
+      learner_1: []
+    },
+    sprintHistoryByProfile: {
+      learner_1: []
+    },
+    upcomingTests: getDefaultStatutoryTests(referenceDate),
+    customModules: []
+  };
+}
+
+/**
+ * Migrates legacy `year3_math_drills_v1` localStorage blob into the unified workspace state.
+ */
+export function migrateLegacyState(legacyRaw, baseWorkspace = createDefaultWorkspace()) {
+  if (!legacyRaw || typeof legacyRaw !== 'object') return baseWorkspace;
+  const next = structuredClone(baseWorkspace);
+
+  if (legacyRaw.settings) {
+    next.settings = {
+      ...next.settings,
+      theme: legacyRaw.settings.theme || next.settings.theme,
+      rtlEntry: legacyRaw.settings.rtlEntry ?? next.settings.rtlEntry,
+      satsPacing: legacyRaw.settings.satsPacing ?? next.settings.satsPacing,
+      readAloud: legacyRaw.settings.readAloud ?? next.settings.readAloud,
+      sprintLength: legacyRaw.settings.sprintLength || next.settings.sprintLength
+    };
+    if (legacyRaw.settings.yearGroup) {
+      next.profiles[0].yearGroup = legacyRaw.settings.yearGroup;
+    }
+  }
+
+  let mastery = next.masteryByProfile[next.activeProfileId] || {};
+  for (const stat of Object.values(legacyRaw.patternStats || {})) {
+    const objId = mapLegacyTagToObjectiveId(stat.patternTag, stat.topic, stat.year || 'year3');
+    const tier = stat.rung === 'warmup' ? 1 : stat.rung === 'stretch' ? 3 : 2;
+    const solo = Math.min(stat.soloCount || 0, 8);
+    const hinted = Math.min(stat.hintCount || 0, 8);
+    for (let i = 0; i < solo; i++) {
+      mastery = recordAttempt(mastery, {
+        objectiveId: objId,
+        tier,
+        correct: true,
+        usedHint: false,
+        firstTry: true,
+        timestamp: stat.lastSeen || Date.now()
+      });
+    }
+    for (let i = 0; i < hinted; i++) {
+      mastery = recordAttempt(mastery, {
+        objectiveId: objId,
+        tier,
+        correct: true,
+        usedHint: true,
+        firstTry: false,
+        timestamp: stat.lastSeen || Date.now()
+      });
+    }
+  }
+  next.masteryByProfile[next.activeProfileId] = mastery;
+
+  if (Array.isArray(legacyRaw.sprintHistory)) {
+    next.sprintHistoryByProfile[next.activeProfileId] = legacyRaw.sprintHistory.slice(0, 25);
+  }
+
+  return next;
+}
+
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openIDB();
+    if (!db) return null;
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function idbSet(key, value) {
+  try {
+    const db = await openIDB();
+    if (!db) return false;
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).put(value, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return false;
+  }
+}
+
+function normalizeWorkspace(raw, referenceDate = new Date()) {
+  const base = createDefaultWorkspace(referenceDate);
+  if (!raw || typeof raw !== 'object') return base;
+  const profiles = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : base.profiles;
+  const activeProfileId = profiles.some(p => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
+  return {
+    ...base,
+    ...raw,
+    profiles,
+    activeProfileId,
+    settings: { ...base.settings, ...(raw.settings || {}) },
+    masteryByProfile: raw.masteryByProfile || base.masteryByProfile,
+    evaluationHistoryByProfile: raw.evaluationHistoryByProfile || base.evaluationHistoryByProfile,
+    sprintHistoryByProfile: raw.sprintHistoryByProfile || base.sprintHistoryByProfile,
+    upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
+    customModules: Array.isArray(raw.customModules) ? raw.customModules : []
+  };
+}
+
+export async function loadWorkspace({ lsAdapter = null, referenceDate = new Date() } = {}) {
+  const ls = lsAdapter || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
+
+  // 1. Try IndexedDB first (unless explicit test lsAdapter is passed)
+  if (!lsAdapter) {
+    const fromIdb = await idbGet(WORKSPACE_DOC_KEY);
+    if (fromIdb) return normalizeWorkspace(fromIdb, referenceDate);
+  }
+
+  // 2. Try unified localStorage fallback
+  if (ls) {
+    try {
+      const raw = ls.getItem(LS_FALLBACK_KEY);
+      if (raw) return normalizeWorkspace(JSON.parse(raw), referenceDate);
+
+      // 3. Migrate legacy year3_math_drills_v1 automatically
+      const legacy = ls.getItem(LEGACY_LS_KEY);
+      if (legacy) {
+        const migrated = migrateLegacyState(JSON.parse(legacy), createDefaultWorkspace(referenceDate));
+        await saveWorkspace(migrated, { lsAdapter: ls });
+        return migrated;
+      }
+    } catch {
+      // Fall through to clean workspace
+    }
+  }
+
+  return createDefaultWorkspace(referenceDate);
+}
+
+export async function saveWorkspace(workspace, { lsAdapter = null } = {}) {
+  const ls = lsAdapter || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
+  if (!lsAdapter) {
+    await idbSet(WORKSPACE_DOC_KEY, workspace);
+  }
+  if (ls) {
+    try {
+      ls.setItem(LS_FALLBACK_KEY, JSON.stringify(workspace));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+}
+
+export function exportWorkspaceSnapshot(workspace) {
+  return JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    app: 'uk-primary-learning-companion',
+    workspace
+  }, null, 2);
+}
+
+export function importWorkspaceSnapshot(jsonText, referenceDate = new Date()) {
+  const parsed = JSON.parse(jsonText);
+  const candidate = parsed?.workspace || parsed;
+  if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.profiles)) {
+    throw new Error('Invalid workspace backup snapshot.');
+  }
+  return normalizeWorkspace(candidate, referenceDate);
+}
