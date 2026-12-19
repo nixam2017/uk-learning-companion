@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v3';
+const CACHE_NAME = 'uk-primary-companion-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './core/ui/dock.js',
   './core/ui/evaluate_view.js',
   './core/ui/home.js',
+  './core/ui/lesson_view.js',
   './core/ui/planner_view.js',
   './core/ui/print_view.js',
   './core/ui/settings_view.js',
@@ -26,6 +27,7 @@ const CORE_ASSETS = [
   './core/ui/standard_renderers.js',
   './modules/maths/module.js',
   './modules/maths/curriculum.js',
+  './modules/maths/lessons.js',
   './modules/maths/renderers.js',
   './modules/maths/widgets.js',
   './modules/maths/year3.js',

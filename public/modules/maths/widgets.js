@@ -328,3 +328,143 @@ export function renderCoordinateGridSVG(startPoint, pickedPoint) {
 
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="4-quadrant coordinate grid">${grid}${startDot}${targets}</svg>`;
 }
+
+export function renderAreaPartitionSVG({ topParts, leftParts, highlightRow = null, showProducts = true }) {
+  const padL = 54;
+  const padT = 34;
+  const totalTop = topParts.reduce((s, n) => s + n, 0) || 1;
+  const totalLeft = leftParts.reduce((s, n) => s + n, 0) || 1;
+  const W = 320;
+  const H = leftParts.length > 1 ? 186 : 124;
+  const innerW = W - padL - 16;
+  const innerH = H - padT - 16;
+
+  let xOff = padL;
+  const cols = topParts.map(val => {
+    const w = Math.max(58, (val / totalTop) * innerW);
+    const col = { val, x: xOff, w };
+    xOff += w;
+    return col;
+  });
+  const totalColW = xOff - padL;
+  const scaleX = innerW / totalColW;
+  cols.forEach(c => {
+    c.x = padL + (c.x - padL) * scaleX;
+    c.w *= scaleX;
+  });
+
+  let yOff = padT;
+  const rows = leftParts.map((val, idx) => {
+    const h = Math.max(42, (val / totalLeft) * innerH);
+    const row = { val, idx, y: yOff, h };
+    yOff += h;
+    return row;
+  });
+  const totalRowH = yOff - padT;
+  const scaleY = innerH / totalRowH;
+  rows.forEach(r => {
+    r.y = padT + (r.y - padT) * scaleY;
+    r.h *= scaleY;
+  });
+
+  let svgParts = '';
+  cols.forEach(c => {
+    svgParts += `<text x="${(c.x + c.w / 2).toFixed(1)}" y="${padT - 10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">${c.val}</text>`;
+  });
+  rows.forEach(r => {
+    svgParts += `<text x="${padL - 10}" y="${(r.y + r.h / 2 + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800" fill="var(--success)">${r.val}</text>`;
+    cols.forEach((c, ci) => {
+      const isActive = highlightRow === null || highlightRow === r.idx;
+      const fill = highlightRow === r.idx
+        ? 'var(--accent-bg)'
+        : (ci === 0 ? 'var(--accent-bg)' : 'var(--success-bg)');
+      const stroke = isActive ? 'var(--primary)' : 'var(--border)';
+      const prod = c.val * r.val;
+      svgParts += `
+        <rect x="${c.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${c.w.toFixed(1)}" height="${r.h.toFixed(1)}"
+              fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 2.5 : 1.5}" opacity="${isActive ? 1 : 0.45}" />
+        <text x="${(c.x + c.w / 2).toFixed(1)}" y="${(r.y + r.h / 2 + 5).toFixed(1)}"
+              text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity="${isActive ? 1 : 0.45}">
+          ${showProducts ? `${c.val} × ${r.val} = ${prod}` : `${c.val} × ${r.val}`}
+        </text>
+      `;
+    });
+  });
+
+  return `<svg width="100%" style="max-width:${W}px;" viewBox="0 0 ${W} ${H}" aria-label="Area partitioning model">${svgParts}</svg>`;
+}
+
+export function renderOpenNumberLineSVG({ start, jumps }) {
+  const W = 340;
+  const H = 122;
+  const padX = 28;
+  const lineY = 82;
+  const count = jumps.length;
+  const stepW = (W - padX * 2) / Math.max(1, count);
+
+  let running = start;
+  const nodes = [{ val: start, x: padX }];
+  jumps.forEach((j, i) => {
+    running += j.delta;
+    nodes.push({ val: running, x: padX + (i + 1) * stepW, label: j.label || `+${j.delta}` });
+  });
+
+  let arcs = '';
+  for (let i = 0; i < count; i++) {
+    const a = nodes[i];
+    const b = nodes[i + 1];
+    const midX = (a.x + b.x) / 2;
+    const arcY = lineY - 46;
+    arcs += `
+      <path d="M ${a.x.toFixed(1)} ${lineY} Q ${midX.toFixed(1)} ${arcY} ${b.x.toFixed(1)} ${lineY}"
+            fill="none" stroke="var(--primary)" stroke-width="2.5" />
+      <text x="${midX.toFixed(1)}" y="${arcY + 12}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">${b.label}</text>
+    `;
+  }
+
+  const ticks = nodes.map(n => `
+    <circle cx="${n.x.toFixed(1)}" cy="${lineY}" r="4.5" fill="currentColor" />
+    <text x="${n.x.toFixed(1)}" y="${lineY + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${n.val}</text>
+  `).join('');
+
+  return `
+    <svg width="100%" style="max-width:${W}px;" viewBox="0 0 ${W} ${H}" aria-label="Open number line jumps">
+      <line x1="${padX - 10}" y1="${lineY}" x2="${W - padX + 10}" y2="${lineY}" stroke="currentColor" stroke-width="2.5" />
+      ${arcs}${ticks}
+    </svg>
+  `;
+}
+
+export function renderSingaporeBarModelSVG({ totalLabel, rows }) {
+  const W = 340;
+  const rowH = 38;
+  const padL = 62;
+  const padR = 16;
+  const topY = 30;
+  const H = topY + rows.length * (rowH + 10) + 12;
+  const maxParts = Math.max(...rows.map(r => r.parts), 1);
+  const unitW = (W - padL - padR) / maxParts;
+
+  let body = `
+    <line x1="${padL}" y1="18" x2="${W - padR}" y2="18" stroke="currentColor" stroke-width="2" />
+    <line x1="${padL}" y1="13" x2="${padL}" y2="23" stroke="currentColor" stroke-width="2" />
+    <line x1="${W - padR}" y1="13" x2="${W - padR}" y2="23" stroke="currentColor" stroke-width="2" />
+    <text x="${(padL + W - padR) / 2}" y="13" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">Total: ${totalLabel}</text>
+  `;
+
+  rows.forEach((r, ri) => {
+    const y = topY + ri * (rowH + 10);
+    body += `<text x="${padL - 8}" y="${y + rowH / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${r.label}</text>`;
+    for (let p = 0; p < r.parts; p++) {
+      const x = padL + p * unitW;
+      body += `
+        <rect x="${x.toFixed(1)}" y="${y}" width="${(unitW - 3).toFixed(1)}" height="${rowH}" rx="6"
+              fill="${r.color || 'var(--accent-bg)'}" stroke="var(--border)" stroke-width="1.5" />
+        <text x="${(x + (unitW - 3) / 2).toFixed(1)}" y="${y + rowH / 2 + 5}" text-anchor="middle"
+              font-size="12" font-weight="800" fill="${r.textColor || 'currentColor'}">${r.partValue ?? '?'}</text>
+      `;
+    }
+  });
+
+  return `<svg width="100%" style="max-width:${W}px;" viewBox="0 0 ${W} ${H}" aria-label="Singapore bar model">${body}</svg>`;
+}

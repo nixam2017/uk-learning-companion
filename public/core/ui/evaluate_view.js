@@ -4,6 +4,7 @@
 
 import { summarizeDomainMastery, classifyGap } from '../mastery.js';
 import { escapeHTML } from './standard_renderers.js';
+import { findConceptLesson, listAvailableLessons } from './lesson_view.js';
 
 export function renderEvaluateView({
   workspace,
@@ -67,25 +68,34 @@ export function renderEvaluateView({
         ${lastGapReport.criticalGaps.length || lastGapReport.surfaceGaps.length ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
             <strong style="font-size:0.95rem;">Tailored Gap Breakdown</strong>
-            ${lastGapReport.criticalGaps.map(item => `
-              <div class="stat-box" style="border-left:4px solid var(--danger);">
-                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <strong>${escapeHTML(item.objective.title)}</strong>
-                  <span class="pill pill-danger">Critical Gap</span>
+            ${lastGapReport.criticalGaps.map(item => {
+              const targetId = item.rootCauseObjective ? item.rootCauseObjective.id : item.objective.id;
+              const lesson = findConceptLesson(registry, targetId) || findConceptLesson(registry, item.objective.id);
+              return `
+                <div class="stat-box" style="border-left:4px solid var(--danger);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <strong>${escapeHTML(item.objective.title)}</strong>
+                    <span class="pill pill-danger">Critical Gap</span>
+                  </div>
+                  <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
+                  ${item.rootCauseObjective ? `<div class="brand-sub" style="color:var(--primary);margin-top:4px;">↳ Root prerequisite to practice first: <strong>${escapeHTML(item.rootCauseObjective.title)}</strong></div>` : ''}
+                  ${lesson ? `<div style="margin-top:8px;"><button class="btn btn-sm" data-open-lesson="${escapeHTML(lesson.objectiveId)}">📖 Learn Concept: ${escapeHTML(lesson.shortLabel || lesson.patternName)} →</button></div>` : ''}
                 </div>
-                <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
-                ${item.rootCauseObjective ? `<div class="brand-sub" style="color:var(--primary);margin-top:4px;">↳ Root prerequisite to practice first: <strong>${escapeHTML(item.rootCauseObjective.title)}</strong></div>` : ''}
-              </div>
-            `).join('')}
-            ${lastGapReport.surfaceGaps.map(item => `
-              <div class="stat-box" style="border-left:4px solid var(--warning);">
-                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <strong>${escapeHTML(item.objective.title)}</strong>
-                  <span class="pill pill-warn">Depth Gap (Tier ${item.gap.recommendedTier})</span>
+              `;
+            }).join('')}
+            ${lastGapReport.surfaceGaps.map(item => {
+              const lesson = findConceptLesson(registry, item.objective.id);
+              return `
+                <div class="stat-box" style="border-left:4px solid var(--warning);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <strong>${escapeHTML(item.objective.title)}</strong>
+                    <span class="pill pill-warn">Depth Gap (Tier ${item.gap.recommendedTier})</span>
+                  </div>
+                  <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
+                  ${lesson ? `<div style="margin-top:8px;"><button class="btn btn-sm" data-open-lesson="${escapeHTML(lesson.objectiveId)}">📖 Review Visual Pattern: ${escapeHTML(lesson.shortLabel || lesson.patternName)} →</button></div>` : ''}
                 </div>
-                <div class="brand-sub" style="margin-top:4px;">${escapeHTML(item.gap.reason)}</div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         ` : ''}
       </div>
@@ -134,6 +144,23 @@ export function renderEvaluateView({
           `).join('')}
         </div>
       </div>
+      ${(() => {
+        const lessons = listAvailableLessons(registry, yg);
+        if (!lessons.length) return '';
+        return `
+          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <strong style="font-size:1rem;">Visual Concept Toolkit (${escapeHTML(yg.toUpperCase())})</strong>
+              <div class="brand-sub">Explore interactive visual models before practicing or after reviewing gaps.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${lessons.map(l => `
+                <button class="btn btn-sm" data-open-lesson="${escapeHTML(l.objectiveId)}">📖 ${escapeHTML(l.shortLabel || l.title)}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })()}
     </section>
   `;
 }

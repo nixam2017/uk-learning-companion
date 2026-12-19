@@ -8,6 +8,7 @@
 import { generateTodayPrepPlan } from '../planner.js';
 import { summarizeDomainMastery } from '../mastery.js';
 import { escapeHTML } from './standard_renderers.js';
+import { findConceptLessonForTopic } from './lesson_view.js';
 
 export function renderHomeScreen({
   workspace,
@@ -115,13 +116,17 @@ export function renderHomeScreen({
     const domBadge = dom && dom.assessedCount > 0
       ? `<span class="pill ${dom.readinessPct >= 75 ? 'pill-ok' : 'pill-warn'}">${escapeHTML(t.domain)} · ${dom.readinessPct}%</span>`
       : `<span class="pill">${escapeHTML(t.domain)}</span>`;
+    const lesson = findConceptLessonForTopic(registry, t.moduleId, yg, t.id);
 
     return `
       <div class="card topic-card" style="border-top:4px solid ${escapeHTML(t.accentColor || 'var(--primary)')};">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
             <span class="brand-sub" style="font-weight:700;">${escapeHTML(t.moduleTitle)}</span>
-            ${domBadge}
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${lesson ? `<button class="btn btn-sm" style="min-height:28px;padding:2px 8px;font-size:0.75rem;" data-open-lesson="${escapeHTML(lesson.objectiveId)}" title="Visual concept lesson">📖 Learn</button>` : ''}
+              ${domBadge}
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
             <strong style="font-size:1rem;">${escapeHTML(t.title)}</strong>

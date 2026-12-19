@@ -31,15 +31,23 @@ import { renderEvaluateView } from './ui/evaluate_view.js';
 import { renderPlannerView } from './ui/planner_view.js';
 import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
 import { renderSettingsView } from './ui/settings_view.js';
+import { findConceptLesson, renderLessonView } from './ui/lesson_view.js';
 
 let workspace = null;
 let registry = null;
 
 const uiState = {
-  screen: 'home', // 'home' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings'
+  screen: 'home', // 'home' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings' | 'lesson'
   moduleFilter: 'all',
   lastGapReport: null,
   timerHandle: null,
+  lesson: {
+    lesson: null,
+    stepIdx: 0,
+    tryInput: {},
+    tryFeedback: null,
+    returnScreen: 'home'
+  },
   stage: {
     mode: 'practice', // 'practice' | 'evaluation'
     label: '',
@@ -565,6 +573,12 @@ function render() {
       profile: prof,
       registry
     });
+  } else if (uiState.screen === 'lesson') {
+    body = renderLessonView({
+      lessonState: uiState.lesson,
+      registry,
+      yearGroup: prof.yearGroup || 'year3'
+    });
   }
 
   root.innerHTML = `${renderTopbar()}<main>${body}</main>`;
@@ -774,6 +788,98 @@ function bindEvents() {
       }
       uiState.print.items = [];
       navigate('print');
+    };
+  }
+
+  // Concept Lesson navigation & interactive Try-It controls
+  document.querySelectorAll('[data-open-lesson]').forEach(btn => {
+    btn.onclick = () => {
+      const lesson = findConceptLesson(registry, btn.dataset.openLesson);
+      if (!lesson) return;
+      uiState.lesson = {
+        lesson,
+        stepIdx: 0,
+        tryInput: lesson.tryIt?.initialInput ? structuredClone(lesson.tryIt.initialInput) : {},
+        tryFeedback: null,
+        returnScreen: uiState.screen === 'lesson' ? uiState.lesson.returnScreen : uiState.screen
+      };
+      navigate('lesson');
+    };
+  });
+
+  const lessonBackBtn = document.getElementById('lesson-back-btn');
+  if (lessonBackBtn) {
+    lessonBackBtn.onclick = () => navigate(uiState.lesson.returnScreen || 'home');
+  }
+
+  document.querySelectorAll('[data-lesson-step]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.lesson.stepIdx = Number(btn.dataset.lessonStep);
+      uiState.lesson.tryFeedback = null;
+      render();
+    };
+  });
+
+  const lessonPrev = document.getElementById('lesson-prev-btn');
+  if (lessonPrev) {
+    lessonPrev.onclick = () => {
+      uiState.lesson.stepIdx = Math.max(0, uiState.lesson.stepIdx - 1);
+      uiState.lesson.tryFeedback = null;
+      render();
+    };
+  }
+
+  const lessonNext = document.getElementById('lesson-next-btn');
+  if (lessonNext) {
+    lessonNext.onclick = () => {
+      const maxTab = (uiState.lesson.lesson?.steps?.length || 0) + (uiState.lesson.lesson?.tryIt ? 0 : -1);
+      uiState.lesson.stepIdx = Math.min(maxTab, uiState.lesson.stepIdx + 1);
+      uiState.lesson.tryFeedback = null;
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-lesson-input]').forEach(inp => {
+    inp.oninput = () => {
+      uiState.lesson.tryInput[inp.dataset.lessonInput] = inp.value;
+    };
+  });
+
+  document.querySelectorAll('[data-lesson-choice]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.lesson.tryInput.choice = btn.dataset.lessonChoice;
+      render();
+    };
+  });
+
+  const lessonTryCheck = document.getElementById('lesson-try-check-btn');
+  if (lessonTryCheck && uiState.lesson.lesson?.tryIt) {
+    lessonTryCheck.onclick = () => {
+      const res = uiState.lesson.lesson.tryIt.check(uiState.lesson.tryInput || {});
+      uiState.lesson.tryFeedback = { kind: res.correct ? 'ok' : 'warn', text: res.message };
+      render();
+    };
+  }
+
+  const lessonPracticeBtn = document.getElementById('lesson-practice-btn');
+  if (lessonPracticeBtn && uiState.lesson.lesson) {
+    lessonPracticeBtn.onclick = () => {
+      const l = uiState.lesson.lesson;
+      const seen = new Set(activeRecentlySeen());
+      const mod = registry.getModule(l.moduleId);
+      if (!mod) return;
+      const items = [];
+      for (let i = 0; i < 5; i++) {
+        const q = mod.generateQuestion({
+          yearGroup: l.yearGroup,
+          objectiveId: l.objectiveId,
+          tier: l.practiceTier || 2,
+          excludeKeys: seen
+        });
+        seen.add(q.contentKey || q.promptText);
+        items.push(q);
+      }
+      startPracticeSprint({ label: `Concept Practice: ${l.shortLabel || l.title}`, items });
     };
   }
 

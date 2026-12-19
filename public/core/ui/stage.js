@@ -6,6 +6,7 @@ import { DEPTH_TIERS, normalizeHint } from '../contracts.js';
 import { platform } from '../platform.js';
 import { escapeHTML, createStandardInputState, renderStandardQuestion } from './standard_renderers.js';
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
+import { findConceptLesson } from './lesson_view.js';
 
 export function formatClockSeconds(sec) {
   const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -144,6 +145,20 @@ export function renderPracticeSummary(ctx) {
   const solo = outcomes.filter(o => o.correct && !o.usedHint && o.firstTry !== false).length;
   const hinted = outcomes.filter(o => o.correct && (o.usedHint || o.firstTry === false)).length;
 
+  // Surface relevant concept lessons at the END of the sprint for any missed/hinted items
+  const reviewLessons = [];
+  const seenLessonIds = new Set();
+  (stageState.items || []).forEach((item, i) => {
+    const out = stageState.outcomes[i];
+    if (!out || !out.correct || out.usedHint || out.firstTry === false) {
+      const lesson = findConceptLesson(registry, item.objectiveId);
+      if (lesson && !seenLessonIds.has(lesson.id)) {
+        seenLessonIds.add(lesson.id);
+        reviewLessons.push(lesson);
+      }
+    }
+  });
+
   return `
     <section style="display:flex;flex-direction:column;gap:16px;">
       <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
@@ -179,6 +194,18 @@ export function renderPracticeSummary(ctx) {
             <div class="brand-sub">${stageState.timerEnabled ? 'Target ~45s per arithmetic item' : 'Probe deeper gaps across subjects'}</div>
           </div>
         </div>
+
+        ${reviewLessons.length ? `
+          <div class="stat-box" style="border-left:4px solid var(--primary);display:flex;flex-direction:column;gap:8px;">
+            <strong>Concepts Worth Reviewing</strong>
+            <div class="brand-sub">Notice any tricky spots? Walk through the visual model before your next sprint:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${reviewLessons.map(l => `
+                <button class="btn btn-sm btn-primary" data-open-lesson="${escapeHTML(l.objectiveId)}">📖 ${escapeHTML(l.shortLabel || l.title)} →</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
     </section>
   `;

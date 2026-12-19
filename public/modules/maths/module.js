@@ -21,6 +21,7 @@ import {
   renderMathsHintVisual,
   formatMathsPrintable
 } from './renderers.js';
+import { getMathsConceptLesson, listMathsConceptLessons } from './lessons.js';
 
 export function checkMathsSubmission(question, submission = {}) {
   const problem = question?.payload || question;
@@ -370,6 +371,14 @@ const mathsModule = {
 
   formatPrintable(question, idx) {
     return formatMathsPrintable(question, idx);
+  },
+
+  getConceptLesson(objectiveId) {
+    return getMathsConceptLesson(objectiveId);
+  },
+
+  listConceptLessons(yearGroup) {
+    return listMathsConceptLessons(yearGroup);
   }
 };
 

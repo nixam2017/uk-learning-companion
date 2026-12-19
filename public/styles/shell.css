@@ -897,3 +897,55 @@
   padding-top: 20px;
   border-top: 2px dashed #bbbbbb;
 }
+
+/* Concept Lesson Visual Stage */
+.lesson-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.lesson-step-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.lesson-visual-box {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-explain {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lesson-num-input {
+  width: 92px;
+  height: 46px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--primary);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

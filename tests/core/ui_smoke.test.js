@@ -12,6 +12,7 @@ import { renderPlannerView } from '../../public/core/ui/planner_view.js';
 import { renderPrintView } from '../../public/core/ui/print_view.js';
 import { renderSettingsView } from '../../public/core/ui/settings_view.js';
 import { renderStageScreen, renderPracticeSummary, initQuestionInput } from '../../public/core/ui/stage.js';
+import { findConceptLesson, renderLessonView } from '../../public/core/ui/lesson_view.js';
 
 test('all core UI screens render cleanly across Maths and English SPaG modules', async () => {
   const publicDir = path.resolve(process.cwd(), 'public');
@@ -149,4 +150,28 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(wrongEvalHTML.includes('check-answer-btn'));
   assert.ok(wrongEvalHTML.includes('skip-wrong-next-btn'));
   assert.ok(wrongEvalHTML.includes('Record Gap'));
+
+  // Verify Concept Lesson screen & end-of-sprint/end-of-eval concept lesson pointers
+  const lesson = findConceptLesson(registry, 'maths.year6.written.long_mult');
+  assert.ok(lesson);
+  const lessonHTML = renderLessonView({
+    lessonState: { lesson, stepIdx: 0, tryInput: {}, tryFeedback: null, returnScreen: 'evaluate' },
+    registry,
+    yearGroup: 'year6'
+  });
+  assert.ok(lessonHTML.includes('Why Long Multiplication Needs a 0 Placeholder'));
+  assert.ok(lessonHTML.includes('<svg'));
+
+  const longMultQ = registry.getModule('maths').generateQuestion({ yearGroup: 'year6', objectiveId: 'maths.year6.written.long_mult', tier: 2 });
+  const missedSummaryHTML = renderPracticeSummary({
+    stageState: {
+      label: 'Long Mult Sprint',
+      items: [longMultQ],
+      outcomes: [{ correct: false, usedHint: false, firstTry: false }],
+      timerEnabled: false
+    },
+    registry
+  });
+  assert.ok(missedSummaryHTML.includes('Concepts Worth Reviewing'));
+  assert.ok(missedSummaryHTML.includes('data-open-lesson="maths.year6.written.long_mult"'));
 });

@@ -124,3 +124,38 @@ test('Maths printable formatter and all SVG/HTML manipulatives render cleanly', 
   assert.ok(renderPieChartSVG([{ label: 'Walk', pct: 25, color: '#000' }, { label: 'Bus', pct: 75, color: '#333' }]).includes('<path'));
   assert.ok(renderCoordinateGridSVG({ x: 2, y: 3 }, { x: -2, y: 3 }).includes('data-coord-x="-2"'));
 });
+
+test('Maths CPA concept lessons render visual models and validate Try-It interactive checks', () => {
+  const y3Lessons = mathsModule.listConceptLessons('year3');
+  const y6Lessons = mathsModule.listConceptLessons('year6');
+  assert.ok(y3Lessons.length >= 2);
+  assert.ok(y6Lessons.length >= 3);
+
+  for (const lesson of [...y3Lessons, ...y6Lessons]) {
+    assert.ok(lesson.steps.length >= 3);
+    for (const step of lesson.steps) {
+      const html = step.renderVisual();
+      assert.ok(html.length > 20, `Expected non-empty visual in ${lesson.id}:${step.shortLabel}`);
+    }
+    assert.ok(lesson.tryIt);
+    assert.ok(lesson.tryIt.render(lesson.tryIt.initialInput || {}).length > 20);
+  }
+
+  const acrossZero = mathsModule.getConceptLesson('maths.year3.addsub.across_zero');
+  assert.equal(acrossZero.tryIt.check({ tens: '9', ans: '155' }).correct, true);
+  assert.equal(acrossZero.tryIt.check({ tens: '0', ans: '155' }).correct, false);
+
+  const areaGrid = mathsModule.getConceptLesson('maths.year3.multdiv.grid_2x1');
+  assert.equal(areaGrid.tryIt.check({ p1: '120', p2: '24', total: '144' }).correct, true);
+
+  const longMult = mathsModule.getConceptLesson('maths.year6.written.long_mult');
+  assert.equal(longMult.tryIt.check({ r1: '170', r2: '680', total: '850' }).correct, true);
+  assert.match(longMult.tryIt.check({ r1: '170', r2: '68', total: '238' }).message, /0 placeholder/);
+
+  const barRatio = mathsModule.getConceptLesson('maths.year6.ratio.share_2step');
+  assert.equal(barRatio.tryIt.check({ onePart: '5', larger: '25' }).correct, true);
+
+  const fracUnlike = mathsModule.getConceptLesson('maths.year6.fdp.unlike_add_sub');
+  assert.equal(fracUnlike.tryIt.check({ n1: '3', n2: '2', totalNum: '5' }).correct, true);
+});
+
