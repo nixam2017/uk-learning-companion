@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v2';
+const CACHE_NAME = 'uk-primary-companion-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,32 +55,21 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  // Network-first for modules.json so newly deployed subject modules are picked up when online
-  if (event.request.url.endsWith('modules.json')) {
-    event.respondWith(
-      fetch(event.request)
-        .then(resp => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
+  if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
 
+  // Network-first (with ETag revalidation) so deployed updates appear immediately when online,
+  // falling back seamlessly to cached assets when offline.
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(resp => {
+    fetch(event.request, { cache: 'no-cache' })
+      .then(resp => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
