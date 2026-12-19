@@ -365,7 +365,7 @@ function renderMathsHTML(p, input, settings) {
   }
 
   if (p.kind === 'angle-classify' || p.kind === 'line-pair') {
-    const svg = p.kind === 'angle-classify' ? renderAngleSVG(p.degrees) : renderLinePairSVG(p.lineKind);
+    const svg = p.kind === 'angle-classify' ? renderAngleSVG(p.degrees, p.baseRotation || 0) : renderLinePairSVG(p.lineKind);
     return `
       <div class="problem-title-row"><strong>${p.promptText}</strong></div>
       <div style="display:flex;justify-content:center;padding:6px 0;">${svg}</div>

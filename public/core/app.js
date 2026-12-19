@@ -439,12 +439,17 @@ function handleAdvanceHint() {
   ) {
     const mod = registry.getModule(q.moduleId);
     if (mod) {
+      const seenInSprint = new Set([
+        ...activeRecentlySeen(),
+        ...uiState.stage.items.map(it => it.contentKey || it.promptText)
+      ]);
       const retry = mod.generateQuestion({
         yearGroup: q.yearGroup,
         topicId: q.topicId,
         objectiveId: q.objectiveId,
         tier: q.tier,
-        patternTag: q.patternTag
+        patternTag: q.patternTag,
+        excludeKeys: seenInSprint
       });
       retry.isRetry = true;
       uiState.stage.items.push(retry);

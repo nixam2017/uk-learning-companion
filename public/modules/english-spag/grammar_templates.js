@@ -219,6 +219,42 @@ const Y3_SPEECH_ITEMS = [
     b: '“The tide is turning quickly” warned Captain Jones.',
     c: '“The tide is turning quickly,” warned “Captain Jones.”',
     d: '“The tide is turning quickly.” warned Captain Jones.'
+  },
+  {
+    a: '“Look at the northern lights!” gasped Elena.',
+    b: '“Look at the northern lights! gasped Elena.”',
+    c: '“Look at the northern lights” gasped Elena!',
+    d: 'Look at the northern lights! “gasped Elena.”'
+  },
+  {
+    a: 'Tariq whispered, “I found the hidden key.”',
+    b: 'Tariq whispered “I found the hidden key.”',
+    c: 'Tariq whispered, “I found the hidden key”.',
+    d: '“Tariq whispered,” I found the hidden key.'
+  },
+  {
+    a: '“Did everyone hear the thunder?” asked Ben.',
+    b: '“Did everyone hear the thunder”? asked Ben.',
+    c: '“Did everyone hear the thunder? asked Ben.”',
+    d: 'Did everyone hear “the thunder?” asked Ben.'
+  },
+  {
+    a: '“Pass the binoculars, please,” requested Mia.',
+    b: '“Pass the binoculars, please” requested Mia.',
+    c: '“Pass the binoculars, please”, requested Mia.',
+    d: '“Pass the binoculars, please.” requested Mia.'
+  },
+  {
+    a: 'Coach Evans shouted, “Keep passing the ball!”',
+    b: 'Coach Evans shouted “Keep passing the ball!”',
+    c: 'Coach Evans shouted, “Keep passing the ball”!',
+    d: '“Coach Evans shouted,” Keep passing the ball!'
+  },
+  {
+    a: '“Can we sketch the castle tower?” asked Noah.',
+    b: '“Can we sketch the castle tower? asked Noah.”',
+    c: '“Can we sketch the castle tower”? asked Noah.',
+    d: 'Can we sketch “the castle tower?” asked Noah.'
   }
 ];
 
@@ -229,6 +265,11 @@ const Y3_APOSTROPHE_ITEMS = [
   { tier: 1, parts: ['We ', ' finished the puzzle yet.'], opts: ["haven't", 'havent', "have'nt"], ans: "haven't", hint: 'Apostrophe replaces the missing "o" in "have not".' },
   { tier: 1, parts: ['She ', ' believe how tall the oak had grown.'], opts: ["couldn't", 'couldnt', "could'nt"], ans: "couldn't", hint: 'Apostrophe replaces the "o" in "could not".' },
   { tier: 1, parts: ['', ' packed our compasses already.'], opts: ["We've", 'Weve', "W'eve"], ans: "We've", hint: 'Contraction for "We have" drops "ha".' },
+  { tier: 1, parts: ['', ' never seen an aurora before.'], opts: ["I've", 'Ive', "I'v"], ans: "I've", hint: 'Contraction for "I have" drops "ha".' },
+  { tier: 1, parts: ['Please ', ' forget to bring your ruler.'], opts: ["don't", 'dont', "do'nt"], ans: "don't", hint: 'Apostrophe replaces the "o" in "do not".' },
+  { tier: 1, parts: ['', ' be sunny after lunchtime.'], opts: ["It'll", 'Itll', "It'l"], ans: "It'll", hint: 'Contraction for "It will" drops "wi".' },
+  { tier: 1, parts: ['The owl spread ', ' broad wings silently.'], opts: ['its', "it's"], ans: 'its', hint: 'Possessive "its" takes NO apostrophe.' },
+  { tier: 1, parts: ['Maya said ', ' excited about the zoo trip.'], opts: ["she's", 'shes', "she'is"], ans: "she's", hint: 'Contraction for "she is" drops "i".' },
   {
     tier: 3,
     prompt: 'Which sentence uses an apostrophe for SINGULAR POSSESSION correctly?',
@@ -288,7 +329,11 @@ const Y6_MODAL_TEMPLATES = [
   [['The', 'ferry', 'will', 'depart', 'from', 'harbour', 'pier', 'two.'], 2, 'will'],
   [['Visitors', 'may', 'photograph', 'fossils', 'without', 'flash.'], 1, 'may'],
   [['She', 'would', 'gladly', 'share', 'her', 'umbrella', 'with', 'us.'], 1, 'would'],
-  [['Drivers', 'ought', 'to', 'slow', 'down', 'near', 'schools.'], 1, 'ought']
+  [['Drivers', 'ought', 'to', 'slow', 'down', 'near', 'schools.'], 1, 'ought'],
+  [['The', 'tide', 'can', 'rise', 'rapidly', 'along', 'this', 'cove.'], 2, 'can'],
+  [['Explorers', 'must', 'carry', 'spare', 'batteries', 'in', 'winter.'], 1, 'must'],
+  [['We', 'shall', 'announce', 'the', 'quiz', 'winners', 'tomorrow.'], 1, 'shall'],
+  [['Frost', 'might', 'cover', 'the', 'pitch', 'by', 'dawn.'], 1, 'might']
 ];
 
 const Y6_DETERMINER_TEMPLATES = [
@@ -322,7 +367,12 @@ const Y6_RELATIVE_ITEMS = [
   [['The', 'author', 'whose', 'book', 'won', 'visited', 'our', 'school.'], 2, 'whose'],
   [['The', 'lighthouse', 'where', 'we', 'sketched', 'stood', 'on', 'granite.'], 2, 'where'],
   [['The', 'fossil', 'that', 'lay', 'in', 'chalk', 'was', 'ancient.'], 2, 'that'],
-  [['The', 'violinist', 'whom', 'everyone', 'admired', 'bowed', 'warmly.'], 2, 'whom']
+  [['The', 'violinist', 'whom', 'everyone', 'admired', 'bowed', 'warmly.'], 2, 'whom'],
+  [['The', 'mountain', 'which', 'towers', 'above', 'Llanberis', 'is', 'Snowdon.'], 2, 'which'],
+  [['A', 'gardener', 'who', 'plants', 'lavender', 'attracts', 'bumblebees.'], 2, 'who'],
+  [['The', 'museum', 'where', 'we', 'saw', 'the', 'mosaic', 'reopened.'], 2, 'where'],
+  [['The', 'pupil', 'whose', 'poem', 'won', 'read', 'it', 'aloud.'], 2, 'whose'],
+  [['The', 'bridge', 'that', 'crosses', 'the', 'estuary', 'opened', 'early.'], 2, 'that']
 ];
 
 const Y6_RELATIVE_MCQS = [
@@ -543,7 +593,7 @@ export function generateGrammarPunctuationPool(rng = Math.random) {
   const pool = [];
 
   // 1. Generate a batch of fresh parametric items per run
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 18; i++) {
     pool.push(makeParametricWordClass(1, rng));
     pool.push(makeParametricWordClass(2, rng));
     pool.push(makeParametricDeterminer(1, rng));

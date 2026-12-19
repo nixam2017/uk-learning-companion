@@ -448,8 +448,10 @@ export function makeFractionProblem(rung = 'core', rng = Math.random, forcePatte
     };
   }
 
-  const den = rung === 'warmup' ? pick([2, 3, 4, 5], rng) : pick([3, 4, 5, 6, 8], rng);
-  const num = rung === 'warmup' ? 1 : randInt(2, den - 1, rng);
+  const den = rung === 'warmup' ? pick([2, 3, 4, 5, 6, 8, 10], rng) : pick([3, 4, 5, 6, 8, 10], rng);
+  const num = rung === 'warmup'
+    ? (rng() < 0.45 ? 1 : randInt(1, den - 1, rng))
+    : randInt(2, den - 1, rng);
 
   return {
     id: uid(rng),
@@ -708,7 +710,8 @@ export function makeTimeMoneyProblem(rung = 'core', rng = Math.random) {
 export function makeGeomStatsProblem(rung = 'core', rng = Math.random) {
   if (rung === 'warmup') {
     const angleType = pick(['right', 'acute', 'obtuse'], rng);
-    const degrees = angleType === 'right' ? 90 : angleType === 'acute' ? randInt(30, 70, rng) : randInt(110, 150, rng);
+    const degrees = angleType === 'right' ? 90 : angleType === 'acute' ? randInt(24, 76, rng) : randInt(104, 158, rng);
+    const baseRotation = pick([0, 22, 45, 115, 145, 200], rng);
     const labelMap = { right: 'Right angle (90°)', acute: 'Acute (less than 90°)', obtuse: 'Obtuse (more than 90°)' };
     return {
       id: uid(rng),
@@ -719,6 +722,7 @@ export function makeGeomStatsProblem(rung = 'core', rng = Math.random) {
       kind: 'angle-classify',
       patternTag: 'y3_angles',
       degrees,
+      baseRotation,
       angleType,
       options: [
         { id: 'acute', label: 'Acute (smaller than a right angle)' },
@@ -763,8 +767,14 @@ export function makeGeomStatsProblem(rung = 'core', rng = Math.random) {
   }
 
   // Bar Chart reading (1-step or 2-step)
-  const categories = ['Apples', 'Pears', 'Plums', 'Berries'];
-  const values = categories.map(() => randInt(2, 9, rng) * 2);
+  const themes = [
+    ['Apples', 'Pears', 'Plums', 'Berries'],
+    ['Walk', 'Bike', 'Bus', 'Car'],
+    ['Oak', 'Birch', 'Pine', 'Ash'],
+    ['Red', 'Blue', 'Green', 'Gold']
+  ];
+  const categories = pick(themes, rng);
+  const values = categories.map(() => randInt(2, 11, rng) * 2);
   const twoStep = rung === 'stretch';
   let question, answer, hint2;
 
@@ -779,14 +789,30 @@ export function makeGeomStatsProblem(rung = 'core', rng = Math.random) {
     answer = finalAns;
     hint2 = `First add ${categories[0]} (${values[0]}) + ${categories[1]} (${values[1]}) = ${values[0] + values[1]}. Then subtract ${categories[2]} (${values[2]}).`;
   } else {
-    const maxIdx = values.indexOf(Math.max(...values));
-    const minIdx = values.indexOf(Math.min(...values));
-    if (maxIdx === minIdx) values[0] += 4;
-    const hi = Math.max(...values);
-    const lo = Math.min(...values);
-    question = `How many MORE is the tallest bar than the shortest bar?`;
-    answer = hi - lo;
-    hint2 = `Tallest bar = ${hi}. Shortest bar = ${lo}. Subtract: ${hi} − ${lo}.`;
+    const mode = pick(['diff_hi_lo', 'sum_pair', 'diff_pair'], rng);
+    if (mode === 'sum_pair') {
+      const i = randInt(0, 1, rng);
+      const j = randInt(2, 3, rng);
+      question = `What is the total of ${categories[i]} and ${categories[j]}?`;
+      answer = values[i] + values[j];
+      hint2 = `Read ${categories[i]} (${values[i]}) and ${categories[j]} (${values[j]}), then add them together.`;
+    } else if (mode === 'diff_pair') {
+      if (values[0] === values[1]) values[0] += 4;
+      const hiCat = values[0] > values[1] ? 0 : 1;
+      const loCat = hiCat === 0 ? 1 : 0;
+      question = `How many more ${categories[hiCat]} than ${categories[loCat]}?`;
+      answer = values[hiCat] - values[loCat];
+      hint2 = `${categories[hiCat]} = ${values[hiCat]}, ${categories[loCat]} = ${values[loCat]}. Subtract: ${values[hiCat]} − ${values[loCat]}.`;
+    } else {
+      const maxIdx = values.indexOf(Math.max(...values));
+      const minIdx = values.indexOf(Math.min(...values));
+      if (maxIdx === minIdx) values[0] += 4;
+      const hi = Math.max(...values);
+      const lo = Math.min(...values);
+      question = `How many MORE is the tallest bar than the shortest bar?`;
+      answer = hi - lo;
+      hint2 = `Tallest bar = ${hi}. Shortest bar = ${lo}. Subtract: ${hi} − ${lo}.`;
+    }
   }
 
   return {

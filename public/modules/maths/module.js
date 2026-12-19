@@ -262,6 +262,24 @@ export function checkMathsSubmission(question, submission = {}) {
   }
 }
 
+function buildMathsContentKey(raw) {
+  const parts = [raw.kind, raw.promptText, JSON.stringify(raw.answer ?? '')];
+  if (raw.kind === 'angle-classify') parts.push(`${raw.degrees}@${raw.baseRotation || 0}`);
+  else if (raw.kind === 'line-pair') parts.push(raw.lineKind);
+  else if (raw.kind === 'analog-clock') parts.push(`${raw.hour}:${raw.minute}`);
+  else if (raw.kind === 'coin-count') parts.push((raw.coins || []).map(c => c.label).join(','));
+  else if (raw.kind === 'bar-chart-read' || raw.kind === 'line-graph-read') {
+    parts.push((raw.categories || raw.labels || []).join(','), (raw.values || []).join(','));
+  } else if (raw.kind === 'pie-chart-read') {
+    parts.push(String(raw.total || ''), (raw.slices || []).map(s => `${s.label}:${s.pct}`).join(','));
+  } else if (raw.kind === 'coord-plot' && raw.startPoint) {
+    parts.push(`${raw.startPoint.x},${raw.startPoint.y}`);
+  } else if (raw.kind === 'missing-angle') {
+    parts.push(raw.mode, (raw.given || []).join(','));
+  }
+  return `maths:${parts.join(':')}`;
+}
+
 const mathsModule = {
   contractVersion: '1.0',
   id: 'maths',
@@ -286,18 +304,18 @@ const mathsModule = {
       : Array.isArray(req.excludeKeys) ? new Set(req.excludeKeys) : null;
 
     let raw = null;
-    for (let attempt = 0; attempt < 6; attempt++) {
+    let contentKey = '';
+    for (let attempt = 0; attempt < 36; attempt++) {
       raw = target.yearGroup === 'year6'
         ? generateYear6Problem(target.topicId, target.rung, rng)
         : generateYear3Problem(target.topicId, target.rung, rng, target.patternTag);
-      const candKey = `maths:${raw.kind}:${raw.promptText}:${JSON.stringify(raw.answer ?? '')}`;
-      if (!excludeSet || !excludeSet.has(candKey)) break;
+      contentKey = buildMathsContentKey(raw);
+      if (!excludeSet || !excludeSet.has(contentKey)) break;
     }
 
     const objectiveId = req.objectiveId || resolveObjectiveIdFromProblem(raw);
     const objMeta = getObjectiveMeta(objectiveId);
     const marks = (raw.kind === 'long-multiplication' || raw.kind === 'two-step-reasoning') ? 2 : 1;
-    const contentKey = `maths:${raw.kind}:${raw.promptText}:${JSON.stringify(raw.answer ?? '')}`;
 
     return {
       id: raw.id,

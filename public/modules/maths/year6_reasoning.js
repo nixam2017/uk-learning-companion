@@ -323,13 +323,20 @@ export function makeY6StatsProblem(rung = 'core', rng = Math.random) {
   }
 
   if (rung === 'stretch') {
-    const total = pick([80, 120, 160, 200], rng);
-    const pct = pick([15, 25, 30, 40], rng);
+    const total = pick([60, 80, 100, 120, 160, 200, 240, 300], rng);
+    const pct = pick([10, 15, 20, 25, 30, 35, 40, 45, 50], rng);
     const answer = (total * pct) / 100;
+    const otherPct = Math.min(40, Math.floor((100 - pct) / 2));
+    const thirdPct = 100 - pct - otherPct;
+    const theme = pick([
+      ['Walk', 'Bus', 'Bike'],
+      ['Football', 'Swimming', 'Tennis'],
+      ['Fiction', 'Comics', 'Science']
+    ], rng);
     const slices = [
-      { label: 'Walk', pct, color: 'var(--primary)' },
-      { label: 'Bus', pct: 35, color: 'var(--success)' },
-      { label: 'Bike', pct: 65 - pct, color: 'var(--warning)' }
+      { label: theme[0], pct, color: 'var(--primary)' },
+      { label: theme[1], pct: otherPct, color: 'var(--success)' },
+      { label: theme[2], pct: thirdPct, color: 'var(--warning)' }
     ];
     return {
       id: uid(rng),
@@ -343,26 +350,46 @@ export function makeY6StatsProblem(rung = 'core', rng = Math.random) {
       total,
       slices,
       answer,
-      promptText: `${total} pupils were surveyed. How many chose Walk (${pct}%)?`,
-      speechText: `${total} pupils were surveyed. ${pct} percent chose Walk. How many pupils is that?`,
+      promptText: `${total} pupils were surveyed. How many chose ${theme[0]} (${pct}%)?`,
+      speechText: `${total} pupils were surveyed. ${pct} percent chose ${theme[0]}. How many pupils is that?`,
       hints: [
-        { title: 'Read the Pie Sector', text: `Walk is ${pct}% of the total ${total} pupils.` },
+        { title: 'Read the Pie Sector', text: `${theme[0]} is ${pct}% of the total ${total} pupils.` },
         { title: 'Calculate % of Total', text: `Find ${pct}% of ${total}.` },
         { title: 'Guided Answer', text: `${answer} pupils.` }
       ]
     };
   }
 
-  // Core: Line graph difference
-  const labels = ['9am', '10am', '11am', '12pm', '1pm'];
+  // Core: Line graph reading
+  const labels = pick([
+    ['9am', '10am', '11am', '12pm', '1pm'],
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    ['8am', '10am', '12pm', '2pm', '4pm']
+  ], rng);
   const temps = [
-    randInt(8, 12, rng),
-    randInt(11, 15, rng),
-    randInt(14, 18, rng),
-    randInt(17, 22, rng),
-    randInt(15, 19, rng)
+    randInt(6, 12, rng),
+    randInt(11, 16, rng),
+    randInt(14, 20, rng),
+    randInt(17, 25, rng),
+    randInt(13, 19, rng)
   ];
-  const answer = Math.max(...temps) - Math.min(...temps);
+  const askKind = pick(['range', 'rise_start_peak', 'sum_ends'], rng);
+  let promptText, answer, hint2;
+  if (askKind === 'rise_start_peak') {
+    const hi = Math.max(...temps);
+    promptText = `How many °C warmer is the warmest point than ${labels[0]}?`;
+    answer = hi - temps[0];
+    hint2 = `Peak = ${hi}°C, ${labels[0]} = ${temps[0]}°C. Subtract: ${hi} − ${temps[0]}.`;
+  } else if (askKind === 'sum_ends') {
+    promptText = `What is the sum of the temperatures at ${labels[0]} and ${labels[4]} (°C)?`;
+    answer = temps[0] + temps[4];
+    hint2 = `${labels[0]} = ${temps[0]}°C, ${labels[4]} = ${temps[4]}°C. Add: ${temps[0]} + ${temps[4]}.`;
+  } else {
+    answer = Math.max(...temps) - Math.min(...temps);
+    promptText = 'What is the difference between the highest and lowest temperature (°C)?';
+    hint2 = `Highest = ${Math.max(...temps)}°C, Lowest = ${Math.min(...temps)}°C.`;
+  }
+
   return {
     id: uid(rng),
     year: 'year6',
@@ -375,12 +402,12 @@ export function makeY6StatsProblem(rung = 'core', rng = Math.random) {
     labels,
     values: temps,
     answer,
-    promptText: 'What is the difference between the highest and lowest temperature (°C)?',
-    speechText: 'Look at the line graph and find the difference between the highest and lowest temperature.',
+    promptText,
+    speechText: promptText,
     hints: [
-      { title: 'Find Peak and Low', text: 'Read the highest point and lowest point on the line.' },
-      { title: 'Subtract', text: `Highest = ${Math.max(...temps)}°C, Lowest = ${Math.min(...temps)}°C.` },
-      { title: 'Guided Answer', text: `${Math.max(...temps)} − ${Math.min(...temps)} = ${answer}°C.` }
+      { title: 'Read the Points', text: 'Read the exact y-axis value at each plotted point on the line graph.' },
+      { title: 'Calculate', text: hint2 },
+      { title: 'Guided Answer', text: `${answer}°C.` }
     ]
   };
 }

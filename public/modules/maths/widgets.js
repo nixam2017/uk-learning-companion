@@ -101,26 +101,30 @@ export function renderPerimeterGridSVG(width, height, unit = 'units') {
   `;
 }
 
-export function renderAngleSVG(degrees) {
-  const cx = 75;
-  const cy = 120;
-  const len = 95;
+export function renderAngleSVG(degrees, baseRotation = 0) {
+  const cx = baseRotation ? 105 : 75;
+  const cy = baseRotation ? 82 : 120;
+  const len = baseRotation ? 64 : 95;
   const rad = (-degrees * Math.PI) / 180;
   const x2 = cx + Math.cos(rad) * len;
   const y2 = cy + Math.sin(rad) * len;
-  const arcR = 26;
+  const arcR = 24;
   const ax = cx + Math.cos(rad) * arcR;
   const ay = cy + Math.sin(rad) * arcR;
   const squareMark = degrees === 90
     ? `<polyline points="${cx + 16},${cy} ${cx + 16},${cy - 16} ${cx},${cy - 16}" fill="none" stroke="var(--primary)" stroke-width="2" />`
     : `<path d="M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 0 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="var(--primary)" stroke-width="2.5" />`;
 
-  return `
-    <svg width="210" height="150" viewBox="0 0 210 150" aria-label="Angle diagram">
+  const body = `
       <line x1="${cx}" y1="${cy}" x2="${cx + len}" y2="${cy}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
       <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round" />
       ${squareMark}
       <circle cx="${cx}" cy="${cy}" r="4" fill="currentColor" />
+  `;
+
+  return `
+    <svg width="210" height="150" viewBox="0 0 210 150" aria-label="Angle diagram">
+      ${baseRotation ? `<g transform="rotate(${baseRotation} ${cx} ${cy})">${body}</g>` : body}
     </svg>
   `;
 }
