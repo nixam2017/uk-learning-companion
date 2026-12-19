@@ -649,12 +649,9 @@ export function makeTimeMoneyProblem(rung = 'core', rng = Math.random) {
       { label: '2p', value: 2 },
       { label: '1p', value: 1 }
     ];
-    const bag = [
-      pick(coins.slice(0, 3), rng),
-      pick(coins.slice(1, 4), rng),
-      pick(coins.slice(2, 5), rng),
-      pick(coins.slice(3, 6), rng)
-    ];
+    const countCoins = randInt(3, 6, rng);
+    const bag = Array.from({ length: countCoins }, () => pick(coins, rng));
+    bag.sort((a, b) => b.value - a.value);
     const total = bag.reduce((sum, c) => sum + c.value, 0);
     return {
       id: uid(rng),

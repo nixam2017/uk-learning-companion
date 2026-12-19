@@ -100,4 +100,53 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
     registry
   });
   assert.ok(summaryHTML.includes('Session Complete'));
+
+  // Verify wrong-answer stage exposes both Check Answer retry and Skip/Next button in Practice & Evaluation
+  const wrongPracticeHTML = renderStageScreen({
+    stageState: {
+      mode: 'practice',
+      items: [q, q],
+      currentIdx: 0,
+      currentQuestion: q,
+      outcomes: [null, null],
+      inputState: initQuestionInput(q, mod, workspace.settings),
+      hintStep: 0,
+      hintState: { regrouped: false },
+      dockMode: 'numpad',
+      feedback: { kind: 'warn', text: 'Not quite' },
+      solvedCurrent: false,
+      wrongAttemptOnCurrent: true,
+      timerEnabled: false,
+      elapsedSeconds: 0,
+      strokes: []
+    },
+    registry,
+    settings: workspace.settings
+  });
+  assert.ok(wrongPracticeHTML.includes('check-answer-btn'));
+  assert.ok(wrongPracticeHTML.includes('skip-wrong-next-btn'));
+
+  const wrongEvalHTML = renderStageScreen({
+    stageState: {
+      mode: 'evaluation',
+      evalSession: session,
+      currentQuestion: q,
+      outcomes: [null, null, null, null],
+      inputState: initQuestionInput(q, mod, workspace.settings),
+      hintStep: 0,
+      hintState: { regrouped: false },
+      dockMode: 'numpad',
+      feedback: { kind: 'warn', text: 'Not quite' },
+      solvedCurrent: false,
+      wrongAttemptOnCurrent: true,
+      timerEnabled: false,
+      elapsedSeconds: 0,
+      strokes: []
+    },
+    registry,
+    settings: workspace.settings
+  });
+  assert.ok(wrongEvalHTML.includes('check-answer-btn'));
+  assert.ok(wrongEvalHTML.includes('skip-wrong-next-btn'));
+  assert.ok(wrongEvalHTML.includes('Record Gap'));
 });

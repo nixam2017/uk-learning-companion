@@ -367,6 +367,28 @@ function handleNextStageItem(forceMissed = false) {
   }
 
   // Practice Sprint mode
+  const q = uiState.stage.currentQuestion;
+  const idx = uiState.stage.currentIdx;
+  if (forceMissed && q && !uiState.stage.outcomes[idx]) {
+    const missedOutcome = {
+      correct: false,
+      marksAwarded: 0,
+      maxMarks: q.marks || 1,
+      usedHint: uiState.stage.hintStep > 0,
+      firstTry: false,
+      durationMs: Date.now() - (uiState.stage.questionStartedAt || Date.now()),
+      misconceptionTag: 'skipped_or_missed'
+    };
+    uiState.stage.outcomes[idx] = missedOutcome;
+    workspace.masteryByProfile[activeProfile().id] = recordAttempt(activeMastery(), {
+      objectiveId: q.objectiveId,
+      tier: q.tier,
+      ...missedOutcome,
+      timestamp: Date.now()
+    });
+    persistWorkspace();
+  }
+
   if (uiState.stage.currentIdx + 1 < uiState.stage.items.length) {
     uiState.stage.currentIdx += 1;
     prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
@@ -672,8 +694,8 @@ function bindEvents() {
   const nextBtn = document.getElementById('next-problem-btn');
   if (nextBtn) nextBtn.onclick = () => handleNextStageItem(false);
 
-  const skipBtn = document.getElementById('eval-skip-next-btn');
-  if (skipBtn) skipBtn.onclick = () => handleNextStageItem(true);
+  const skipWrongBtn = document.getElementById('skip-wrong-next-btn');
+  if (skipWrongBtn) skipWrongBtn.onclick = () => handleNextStageItem(true);
 
   const hintBtn = document.getElementById('hint-advance-btn');
   if (hintBtn) hintBtn.onclick = handleAdvanceHint;
@@ -985,8 +1007,7 @@ window.addEventListener('keydown', e => {
   if (activeEl?.id === 'spell-text-input') {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const canContinue = uiState.stage.solvedCurrent || (uiState.stage.mode === 'evaluation' && uiState.stage.wrongAttemptOnCurrent);
-      if (canContinue) handleNextStageItem(uiState.stage.mode === 'evaluation' && !uiState.stage.solvedCurrent);
+      if (uiState.stage.solvedCurrent) handleNextStageItem(false);
       else handleCheckAnswer();
     }
     return;
@@ -999,8 +1020,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     handleBackspace();
   } else if (e.key === 'Enter') {
-    const canContinue = uiState.stage.solvedCurrent || (uiState.stage.mode === 'evaluation' && uiState.stage.wrongAttemptOnCurrent);
-    if (canContinue) handleNextStageItem(uiState.stage.mode === 'evaluation' && !uiState.stage.solvedCurrent);
+    if (uiState.stage.solvedCurrent) handleNextStageItem(false);
     else handleCheckAnswer();
   }
 });

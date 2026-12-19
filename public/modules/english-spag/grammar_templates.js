@@ -477,6 +477,30 @@ const Y6_PUNCT_CLAUSE_ITEMS = [
     why: 'Both opening and closing commas must wrap the non-essential clause "who sailed on the Beagle".'
   },
   {
+    tier: 1,
+    prompt: 'Which sentence uses BRACKETS correctly for parenthesis?',
+    ans: 'C',
+    opts: [
+      { id: 'A', label: 'The Thames flows through (London the capital) of England.' },
+      { id: 'B', label: '(The Thames) flows through London the capital of England.' },
+      { id: 'C', label: 'The Thames flows through London (the capital of England).' },
+      { id: 'D', label: 'The Thames (flows through London) the capital of England.' }
+    ],
+    why: 'Omitting "(the capital of England)" leaves the full grammatical sentence "The Thames flows through London."'
+  },
+  {
+    tier: 1,
+    prompt: 'Which sentence uses DASHES accurately for parenthesis?',
+    ans: 'A',
+    opts: [
+      { id: 'A', label: 'The blue whale — Earth’s largest mammal — feeds on tiny krill.' },
+      { id: 'B', label: 'The blue whale — Earth’s largest — mammal feeds on tiny krill.' },
+      { id: 'C', label: 'The blue — whale Earth’s largest mammal — feeds on tiny krill.' },
+      { id: 'D', label: 'The blue whale Earth’s largest — mammal feeds — on tiny krill.' }
+    ],
+    why: 'Removing "— Earth’s largest mammal —" leaves "The blue whale feeds on tiny krill."'
+  },
+  {
     tier: 2,
     prompt: 'Which sentence uses a SEMI-COLON accurately to join two main clauses?',
     ans: 'B',
@@ -511,6 +535,30 @@ const Y6_PUNCT_CLAUSE_ITEMS = [
       { id: 'D', label: 'Some pupils chose chess; others preferred origami.' }
     ],
     why: '"Some pupils chose chess" and "others preferred origami" are both independent main clauses.'
+  },
+  {
+    tier: 2,
+    prompt: 'Which sentence uses a COLON accurately before a list?',
+    ans: 'C',
+    opts: [
+      { id: 'A', label: 'Pack: a torch, compass and map.' },
+      { id: 'B', label: 'We need to bring: warm coats and boots.' },
+      { id: 'C', label: 'Bring three items on the hike: a torch, a compass and a map.' },
+      { id: 'D', label: 'In your rucksack: pack water, apples and a notebook.' }
+    ],
+    why: 'A colon must follow a complete main clause ("Bring three items on the hike:").'
+  },
+  {
+    tier: 2,
+    prompt: 'Which sentence uses a SINGLE DASH to join two clauses accurately?',
+    ans: 'B',
+    opts: [
+      { id: 'A', label: 'After the thunder stopped — and the sun shone.' },
+      { id: 'B', label: 'The lighthouse beam flickered out — darkness swept the bay.' },
+      { id: 'C', label: 'Although she ran fast — missed the bus.' },
+      { id: 'D', label: 'He bought — apples, pears and plums.' }
+    ],
+    why: 'Both sides of the dash in B are complete main clauses showing dramatic contrast.'
   }
 ];
 
@@ -552,6 +600,30 @@ const Y6_HYPHEN_PLURAL_ITEMS = [
     why: '"Twenty-odd" means roughly twenty; "twenty odd spectators" would mean twenty peculiar people!'
   },
   {
+    tier: 2,
+    prompt: 'Which sentence uses a HYPHEN correctly to avoid ambiguity?',
+    ans: 'D',
+    opts: [
+      { id: 'A', label: 'He opened the cold water-tap.' },
+      { id: 'B', label: 'They crossed a fast moving-stream.' },
+      { id: 'C', label: 'We read a well written-poem.' },
+      { id: 'D', label: 'They stepped carefully across a fast-moving stream.' }
+    ],
+    why: '"fast-moving" acts as one compound adjective describing "stream".'
+  },
+  {
+    tier: 2,
+    prompt: 'Which option uses a HYPHEN accurately to clarify meaning?',
+    ans: 'B',
+    opts: [
+      { id: 'A', label: 'She is a well known-author in Devon.' },
+      { id: 'B', label: 'We followed a little-used footpath through the woods.' },
+      { id: 'C', label: 'We followed a little used-footpath through the woods.' },
+      { id: 'D', label: 'Buy two-dozen crisp apples.' }
+    ],
+    why: '"little-used" combines both words to mean rarely used before the noun "footpath".'
+  },
+  {
     tier: 3,
     prompt: 'Which sentence uses a PLURAL POSSESSIVE apostrophe accurately (several dogs)?',
     ans: 'B',
@@ -586,6 +658,30 @@ const Y6_HYPHEN_PLURAL_ITEMS = [
       { id: 'D', label: 'The teachers’s staffroom overlooks the playground.' }
     ],
     why: 'Multiple teachers share the room, so place the apostrophe after "teachers": "teachers’".'
+  },
+  {
+    tier: 3,
+    prompt: 'Which sentence uses an irregular plural possessive apostrophe accurately?',
+    ans: 'C',
+    opts: [
+      { id: 'A', label: 'The mens’ boots were lined up in the hall.' },
+      { id: 'B', label: 'The mens boot’s were lined up in the hall.' },
+      { id: 'C', label: 'The men’s boots were lined up in the hall.' },
+      { id: 'D', label: 'The man’s boots were lined up (for five men).' }
+    ],
+    why: '"men" is already plural without -s, so add ’s: "men’s".'
+  },
+  {
+    tier: 3,
+    prompt: 'Which sentence punctuates plural possession accurately (several wolves)?',
+    ans: 'B',
+    opts: [
+      { id: 'A', label: 'The wolf’s howls echoed across the valley (a whole pack).' },
+      { id: 'B', label: 'The wolves’ howls echoed across the valley.' },
+      { id: 'C', label: 'The wolfs’ howls echoed across the valley.' },
+      { id: 'D', label: 'The wolves howls’ echoed across the valley.' }
+    ],
+    why: 'Plural "wolves" ends in -s, so place the apostrophe after the s: "wolves’".'
   }
 ];
 

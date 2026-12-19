@@ -6,9 +6,14 @@ export function renderDockHTML({
   dockMode = 'numpad',
   usesNumpad = false,
   solvedCurrent = false,
+  wrongAttemptOnCurrent = false,
   hasNext = false,
   isEvaluation = false
 }) {
+  const nextLabel = hasNext
+    ? (isEvaluation ? 'Next Question →' : 'Next Problem →')
+    : (isEvaluation ? 'View Gap Report →' : 'Finish Sprint →');
+
   return `
     <div class="card dock-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -37,7 +42,11 @@ export function renderDockHTML({
         ${!solvedCurrent ? `<button class="btn btn-primary" id="check-answer-btn" style="min-height:52px;font-size:1rem;">Check Answer</button>` : ''}
         ${solvedCurrent ? `
           <button class="btn btn-primary" id="next-problem-btn" style="min-height:52px;font-size:1rem;background:var(--success);border-color:var(--success);">
-            ${hasNext ? (isEvaluation ? 'Next Question →' : 'Next Problem →') : (isEvaluation ? 'View Gap Report →' : 'Finish Sprint →')}
+            ${nextLabel}
+          </button>
+        ` : wrongAttemptOnCurrent ? `
+          <button class="btn" id="skip-wrong-next-btn" style="min-height:46px;font-size:0.95rem;">
+            ${isEvaluation ? `Record Gap &amp; ${nextLabel}` : `Skip &amp; ${nextLabel}`}
           </button>
         ` : ''}
       </div>

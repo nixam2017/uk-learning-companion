@@ -267,7 +267,7 @@ function buildMathsContentKey(raw) {
   if (raw.kind === 'angle-classify') parts.push(`${raw.degrees}@${raw.baseRotation || 0}`);
   else if (raw.kind === 'line-pair') parts.push(raw.lineKind);
   else if (raw.kind === 'analog-clock') parts.push(`${raw.hour}:${raw.minute}`);
-  else if (raw.kind === 'coin-count') parts.push((raw.coins || []).map(c => c.label).join(','));
+  else if (raw.kind === 'coin-count') parts.push((raw.coins || []).map(c => c.value).sort((a, b) => b - a).join(','));
   else if (raw.kind === 'bar-chart-read' || raw.kind === 'line-graph-read') {
     parts.push((raw.categories || raw.labels || []).join(','), (raw.values || []).join(','));
   } else if (raw.kind === 'pie-chart-read') {

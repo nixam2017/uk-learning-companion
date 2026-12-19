@@ -290,3 +290,28 @@ test('Flow 5: Cross-session rolling history prevents repeating questions across 
     assertNoDuplicatesInSession([...sprint1, ...sprint2], `CrossSession(${tgt.moduleId}/${tgt.topicId})`);
   }
 });
+
+test('Flow 6: Every individual curriculum objective (59 objectives x all tiers) generates 10 unique items', async () => {
+  const registry = await loadRealRegistry();
+  const objectives = registry.curriculum.getObjectives();
+
+  for (const obj of objectives) {
+    const mod = registry.getModule(obj.moduleId);
+    for (const tier of obj.tiers) {
+      const seen = new Set();
+      const items = [];
+      for (let i = 0; i < 10; i++) {
+        const q = mod.generateQuestion({
+          yearGroup: obj.yearGroup,
+          objectiveId: obj.id,
+          tier,
+          excludeKeys: seen
+        });
+        seen.add(q.contentKey || q.promptText);
+        items.push(q);
+      }
+      assertNoDuplicatesInSession(items, `Objective(${obj.id}/tier=${tier})`);
+    }
+  }
+});
+

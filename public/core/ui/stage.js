@@ -69,7 +69,6 @@ export function renderStageScreen(ctx) {
     : '';
 
   const hasNext = currentIdx + 1 < totalCount;
-  const canContinue = stageState.solvedCurrent || (isEval && stageState.wrongAttemptOnCurrent);
 
   return `
     <section>
@@ -96,11 +95,6 @@ export function renderStageScreen(ctx) {
           <div class="card problem-card">
             <div id="module-question-mount"></div>
             ${feedbackHTML}
-            ${isEval && stageState.wrongAttemptOnCurrent && !stageState.solvedCurrent ? `
-              <div style="display:flex;justify-content:flex-end;">
-                <button class="btn btn-sm" id="eval-skip-next-btn">Record Gap &amp; Continue →</button>
-              </div>
-            ` : ''}
           </div>
           ${hintDrawerHTML}
         </div>
@@ -108,7 +102,8 @@ export function renderStageScreen(ctx) {
         ${renderDockHTML({
           dockMode: stageState.dockMode,
           usesNumpad: Boolean(q.usesNumpad),
-          solvedCurrent: canContinue,
+          solvedCurrent: stageState.solvedCurrent,
+          wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
           hasNext,
           isEvaluation: isEval
         })}
