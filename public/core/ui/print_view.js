@@ -8,6 +8,7 @@ import { escapeHTML } from './standard_renderers.js';
 export function buildPrintableItems({ registry, printState, yearGroup }) {
   const count = 12;
   const items = [];
+  const usedKeys = new Set();
 
   if (printState.gapSpecs?.length) {
     for (let i = 0; i < count; i++) {
@@ -17,8 +18,10 @@ export function buildPrintableItems({ registry, printState, yearGroup }) {
       const q = mod.generateQuestion({
         yearGroup: spec.yearGroup || yearGroup,
         objectiveId: spec.objectiveId,
-        tier: spec.tier || 1
+        tier: spec.tier || 1,
+        excludeKeys: usedKeys
       });
+      usedKeys.add(q.contentKey || q.promptText);
       items.push({ q, mod });
     }
     return items;
@@ -35,8 +38,10 @@ export function buildPrintableItems({ registry, printState, yearGroup }) {
     const q = mod.generateQuestion({
       yearGroup,
       topicId: topic?.id,
-      tier
+      tier,
+      excludeKeys: usedKeys
     });
+    usedKeys.add(q.contentKey || q.promptText);
     items.push({ q, mod });
   }
   return items;

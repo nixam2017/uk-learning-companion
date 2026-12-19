@@ -49,6 +49,7 @@ function makeMultiSubjectFixtures() {
     generateQuestion(req) {
       return {
         id: `q_${req.objectiveId}_t${req.tier}`,
+        contentKey: `key_${req.objectiveId}_t${req.tier}`,
         moduleId: 'maths',
         objectiveId: req.objectiveId,
         yearGroup: 'year6',
@@ -173,4 +174,5 @@ test('random evaluation samples across domains, adapts depth on solo pass, steps
   assert.equal(report.totalQuestions, 5);
   assert.ok(report.domainBreakdown.length >= 2, 'Expected multi-domain stratified coverage');
   assert.ok(report.remediationSpecs.length >= 1, 'Expected tailored remediation plan from diagnosed gap');
+  assert.ok(session.seenContentKeys.size >= 5, 'Expected diagnostic session to track seenContentKeys for deduplication');
 });

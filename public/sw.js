@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v1';
+const CACHE_NAME = 'uk-primary-companion-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,9 @@ const CORE_ASSETS = [
   './modules/maths/year6_utils.js',
   './modules/english-spag/module.js',
   './modules/english-spag/curriculum.js',
-  './modules/english-spag/generators.js'
+  './modules/english-spag/generators.js',
+  './modules/english-spag/spelling_data.js',
+  './modules/english-spag/grammar_templates.js'
 ];
 
 self.addEventListener('install', event => {

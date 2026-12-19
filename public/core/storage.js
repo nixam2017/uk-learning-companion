@@ -97,9 +97,31 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
     sprintHistoryByProfile: {
       learner_1: []
     },
+    recentlySeenByProfile: {
+      learner_1: []
+    },
     upcomingTests: getDefaultStatutoryTests(referenceDate),
     customModules: []
   };
+}
+
+/**
+ * Appends recently presented content keys to a bounded per-profile rolling window.
+ */
+export function pushRecentlySeen(workspace, profileId, keys = [], limit = 100) {
+  if (!workspace || !profileId) return [];
+  if (!workspace.recentlySeenByProfile) workspace.recentlySeenByProfile = {};
+  const existing = workspace.recentlySeenByProfile[profileId] || [];
+  const next = [...existing];
+  for (const k of keys) {
+    if (!k) continue;
+    const idx = next.indexOf(k);
+    if (idx !== -1) next.splice(idx, 1);
+    next.push(k);
+  }
+  const trimmed = next.slice(-limit);
+  workspace.recentlySeenByProfile[profileId] = trimmed;
+  return trimmed;
 }
 
 /**
@@ -221,6 +243,7 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     masteryByProfile: raw.masteryByProfile || base.masteryByProfile,
     evaluationHistoryByProfile: raw.evaluationHistoryByProfile || base.evaluationHistoryByProfile,
     sprintHistoryByProfile: raw.sprintHistoryByProfile || base.sprintHistoryByProfile,
+    recentlySeenByProfile: raw.recentlySeenByProfile || base.recentlySeenByProfile,
     upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
     customModules: Array.isArray(raw.customModules) ? raw.customModules : []
   };

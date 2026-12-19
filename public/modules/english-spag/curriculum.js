@@ -50,14 +50,14 @@ export const SPAG_TOPICS = [
     id: 'spag_y3_spelling',
     yearGroup: 'year3',
     domain: 'Spelling',
-    title: 'Prefixes & Word Families',
-    subtitle: 'un-, dis-, mis-, re- & root word families',
-    sample: 'disagree · replay',
+    title: 'Prefixes, Families & Y3/4 List',
+    subtitle: 'un-/dis-/mis-/il-/im-/ir-, -ous/-ly & DfE Y3/4 statutory words',
+    sample: 'disappear · separate',
     examTags: ['uk-nc-year3'],
     rungs: [
-      { id: 'warmup', label: 'Warm-up', desc: 'Choose the opposite prefix' },
-      { id: 'core', label: 'Core', desc: 'Match root word families' },
-      { id: 'stretch', label: 'Stretch', desc: 'Suffixes -ly, -ous & tricky roots' }
+      { id: 'warmup', label: 'Warm-up', desc: 'Prefixes & Y3/4 cloze recognition' },
+      { id: 'core', label: 'Core', desc: 'Word families & audio dictation typing' },
+      { id: 'stretch', label: 'Stretch', desc: 'DfE Y3/4 statutory spelling dictation' }
     ]
   },
 
@@ -112,14 +112,14 @@ export const SPAG_TOPICS = [
     yearGroup: 'year6',
     paper: 'Paper 2: Spelling',
     domain: 'Spelling',
-    title: 'KS2 Suffixes & Homophones',
-    subtitle: '-cial/-tial, -ible/-able, silent letters & affect/effect',
-    sample: 'essential · practice',
+    title: 'KS2 Suffixes, Y5/6 List & Homophones',
+    subtitle: '-cial/-tial, -ible/-able, DfE Y5/6 statutory words & homophones',
+    sample: 'accommodate · practise',
     examTags: ['ks2-sats-gps-p2'],
     rungs: [
-      { id: 'warmup', label: 'Warm-up', desc: 'Common KS2 suffix endings' },
-      { id: 'core', label: 'Core', desc: '-ible/-able & silent letters' },
-      { id: 'stretch', label: 'Stretch', desc: 'SATs homophones in context' }
+      { id: 'warmup', label: 'Warm-up', desc: 'Suffix rules & Y5/6 recognition' },
+      { id: 'core', label: 'Core', desc: 'Silent letters, homophones & dictation' },
+      { id: 'stretch', label: 'Stretch', desc: 'DfE Y5/6 SATs Paper 2 dictation' }
     ]
   }
 ];
@@ -205,9 +205,18 @@ export const SPAG_OBJECTIVES = [
     yearGroup: 'year3',
     domain: 'Spelling',
     topicId: 'spag_y3_spelling',
-    title: 'Recognise word families and apply -ly/-ous suffixes',
+    title: 'Recognise word families and apply -ly/-ous/-ation suffixes',
     prerequisites: ['spag.year3.spelling.prefixes'],
     tiers: [2, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year3.spelling.statutory_y34',
+    yearGroup: 'year3',
+    domain: 'Spelling',
+    topicId: 'spag_y3_spelling',
+    title: 'Spell words from the DfE Year 3/4 statutory word list',
+    tiers: [1, 2, 3],
     examTags: ['uk-nc-year3']
   },
 
@@ -289,6 +298,16 @@ export const SPAG_OBJECTIVES = [
     topicId: 'spag_y6_spelling',
     title: 'Select the accurate KS2 homophone in sentence context',
     tiers: [2, 3],
+    examTags: ['ks2-sats-gps-p2']
+  },
+  {
+    id: 'spag.year6.spelling.statutory_y56',
+    yearGroup: 'year6',
+    domain: 'Spelling',
+    topicId: 'spag_y6_spelling',
+    title: 'Spell words from the DfE Year 5/6 statutory word list',
+    prerequisites: ['spag.year3.spelling.statutory_y34'],
+    tiers: [1, 2, 3],
     examTags: ['ks2-sats-gps-p2']
   }
 ];

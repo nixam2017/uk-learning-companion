@@ -24,6 +24,7 @@ export const VALID_INTERACTION_MODES = new Set([
   'mcq',
   'cloze',
   'token-select',
+  'spell-input',
   'custom'
 ]);
 

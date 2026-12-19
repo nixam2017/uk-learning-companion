@@ -50,6 +50,7 @@ export function createEvaluationSession({
   curriculumGraph,
   masteryMap = {},
   upcomingTests = [],
+  recentKeys = [],
   getModule,
   rng = Math.random,
   now = Date.now(),
@@ -149,6 +150,7 @@ export function createEvaluationSession({
     maxAdaptations: mode === 'deep' ? 4 : 2,
     adaptedCount: 0,
     probedKeys: new Set(),
+    seenContentKeys: new Set(recentKeys || []),
     plannedSlots,
     responses: [],
     currentIndex: 0,
@@ -178,8 +180,12 @@ function materializeSlot(session, slot, curriculumGraph, getModule, rng) {
     topicId: obj.topicId,
     objectiveId: obj.id,
     tier: slot.tier,
+    excludeKeys: session.seenContentKeys,
     rng
   });
+
+  const cKey = q.contentKey || q.promptText;
+  if (cKey) session.seenContentKeys.add(cKey);
 
   return {
     ...q,

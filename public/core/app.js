@@ -12,7 +12,8 @@ import {
   saveWorkspace,
   exportWorkspaceSnapshot,
   importWorkspaceSnapshot,
-  createDefaultWorkspace
+  createDefaultWorkspace,
+  pushRecentlySeen
 } from './storage.js';
 import { platform } from './platform.js';
 import { escapeHTML } from './ui/standard_renderers.js';
@@ -148,7 +149,18 @@ function startPracticeSprint({ label, items, timerEnabled = false }) {
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if (workspace.settings.readAloud) speakCurrentQuestion(items[0]);
+  if (workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') {
+    speakCurrentQuestion(items[0]);
+  }
+}
+
+function activeRecentlySeen() {
+  const pid = activeProfile().id;
+  return workspace.recentlySeenByProfile?.[pid] || [];
+}
+
+function recordSeenKeys(keys) {
+  pushRecentlySeen(workspace, activeProfile().id, keys);
 }
 
 function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
@@ -161,6 +173,7 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
     curriculumGraph: registry.curriculum,
     masteryMap: activeMastery(),
     upcomingTests: workspace.upcomingTests,
+    recentKeys: activeRecentlySeen(),
     getModule: id => registry.getModule(id)
   });
 
@@ -180,19 +193,25 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if (workspace.settings.readAloud) speakCurrentQuestion(session.currentQuestion);
+  if (workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') {
+    speakCurrentQuestion(session.currentQuestion);
+  }
 }
 
 function buildItemsFromSpecs(specs) {
   const items = [];
+  const seen = new Set(activeRecentlySeen());
   for (const s of specs) {
     const mod = registry.getModule(s.moduleId);
     if (!mod) continue;
-    items.push(mod.generateQuestion({
+    const q = mod.generateQuestion({
       yearGroup: s.yearGroup,
       objectiveId: s.objectiveId,
-      tier: s.tier || 2
-    }));
+      tier: s.tier || 2,
+      excludeKeys: seen
+    });
+    seen.add(q.contentKey || q.promptText);
+    items.push(q);
   }
   return items;
 }
@@ -203,9 +222,13 @@ function startTopicSprint(moduleId, topicId, rung) {
   const yg = activeProfile().yearGroup || 'year3';
   const tier = normalizeTier(rung);
   const count = workspace.settings.sprintLength || 6;
-  const items = Array.from({ length: count }, () =>
-    mod.generateQuestion({ yearGroup: yg, topicId, tier })
-  );
+  const seen = new Set(activeRecentlySeen());
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const q = mod.generateQuestion({ yearGroup: yg, topicId, tier, excludeKeys: seen });
+    seen.add(q.contentKey || q.promptText);
+    items.push(q);
+  }
   const topicMeta = registry.curriculum.getTopic(moduleId, yg, topicId);
   startPracticeSprint({
     label: topicMeta?.title || mod.title,
@@ -316,6 +339,7 @@ function handleNextStageItem(forceMissed = false) {
     if (res.finished) {
       stopTimer();
       workspace.masteryByProfile[activeProfile().id] = session.masterySnapshot;
+      recordSeenKeys(session.responses.map(r => r.question?.contentKey || r.question?.promptText));
       const report = buildGapReport(session, registry.curriculum, session.masterySnapshot);
       uiState.lastGapReport = report;
       const hist = workspace.evaluationHistoryByProfile[activeProfile().id] || [];
@@ -336,7 +360,9 @@ function handleNextStageItem(forceMissed = false) {
 
     prepareCurrentQuestion(res.session.currentQuestion);
     render();
-    if (workspace.settings.readAloud) speakCurrentQuestion(res.session.currentQuestion);
+    if (workspace.settings.readAloud || res.session.currentQuestion?.interactionMode === 'spell-input') {
+      speakCurrentQuestion(res.session.currentQuestion);
+    }
     return;
   }
 
@@ -345,9 +371,12 @@ function handleNextStageItem(forceMissed = false) {
     uiState.stage.currentIdx += 1;
     prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
     render();
-    if (workspace.settings.readAloud) speakCurrentQuestion(uiState.stage.currentQuestion);
+    if (workspace.settings.readAloud || uiState.stage.currentQuestion?.interactionMode === 'spell-input') {
+      speakCurrentQuestion(uiState.stage.currentQuestion);
+    }
   } else {
     stopTimer();
+    recordSeenKeys(uiState.stage.items.map(it => it.contentKey || it.promptText));
     const outcomes = uiState.stage.outcomes.filter(Boolean);
     const solo = outcomes.filter(o => o.correct && !o.usedHint && o.firstTry !== false).length;
     const hinted = outcomes.length - solo;
@@ -929,6 +958,7 @@ function bindEvents() {
       workspace.masteryByProfile[pid] = {};
       workspace.evaluationHistoryByProfile[pid] = [];
       workspace.sprintHistoryByProfile[pid] = [];
+      if (workspace.recentlySeenByProfile) workspace.recentlySeenByProfile[pid] = [];
       uiState.lastGapReport = null;
       persistWorkspace();
       render();
@@ -945,7 +975,17 @@ async function reloadModules() {
 
 window.addEventListener('keydown', e => {
   if (uiState.screen !== 'stage') return;
-  const tag = document.activeElement?.tagName;
+  const activeEl = document.activeElement;
+  const tag = activeEl?.tagName;
+  if (activeEl?.id === 'spell-text-input') {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const canContinue = uiState.stage.solvedCurrent || (uiState.stage.mode === 'evaluation' && uiState.stage.wrongAttemptOnCurrent);
+      if (canContinue) handleNextStageItem(uiState.stage.mode === 'evaluation' && !uiState.stage.solvedCurrent);
+      else handleCheckAnswer();
+    }
+    return;
+  }
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
   if (e.key >= '0' && e.key <= '9') {

@@ -4,7 +4,8 @@ import {
   loadWorkspace,
   saveWorkspace,
   exportWorkspaceSnapshot,
-  importWorkspaceSnapshot
+  importWorkspaceSnapshot,
+  pushRecentlySeen
 } from '../../public/core/storage.js';
 
 test('storage migrates legacy year3_math_drills_v1 data and roundtrips JSON workspace snapshots', async () => {
@@ -50,4 +51,7 @@ test('storage migrates legacy year3_math_drills_v1 data and roundtrips JSON work
   const json = exportWorkspaceSnapshot(reloaded);
   const imported = importWorkspaceSnapshot(json);
   assert.equal(imported.masteryByProfile[imported.activeProfileId]['maths.year6.fdp.unlike_add_sub'].firstTrySoloCount, 2);
+
+  pushRecentlySeen(imported, imported.activeProfileId, ['k1', 'k2', 'k3', 'k1'], 3);
+  assert.deepEqual(imported.recentlySeenByProfile[imported.activeProfileId], ['k2', 'k3', 'k1']);
 });

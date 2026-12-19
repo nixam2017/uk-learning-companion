@@ -1,7 +1,9 @@
 /**
- * Core standard renderers ('token-select', 'cloze', 'mcq', 'numeric') + HTML escape helper.
+ * Core standard renderers ('token-select', 'cloze', 'mcq', 'spell-input', 'numeric') + HTML escape helper.
  * Allows any subject module to ship questions with zero custom UI code.
  */
+
+import { platform } from '../platform.js';
 
 export function escapeHTML(str) {
   return String(str ?? '')
@@ -13,7 +15,7 @@ export function escapeHTML(str) {
 }
 
 export function createStandardInputState() {
-  return { choice: null, selectedIndex: null, value: '' };
+  return { choice: null, selectedIndex: null, typed: '', value: '' };
 }
 
 export function renderStandardQuestion(container, question, ctx) {
@@ -104,6 +106,54 @@ export function renderStandardQuestion(container, question, ctx) {
         ctx.requestRender();
       };
     });
+    return;
+  }
+
+  if (mode === 'spell-input') {
+    const parts = payload.sentenceParts || ['', ''];
+    const typedVal = input.typed || '';
+    const wordLen = (payload.word || '').length;
+    const cue = payload.ruleCue ? `<span class="pill">${escapeHTML(payload.ruleCue)}</span>` : '';
+    container.innerHTML = `
+      <div class="problem-title-row">
+        <strong>${escapeHTML(question.promptText)}</strong>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          ${cue}
+          <button type="button" class="btn btn-sm" id="spell-dictate-btn">🔊 Hear Word</button>
+        </div>
+      </div>
+      <div class="cloze-sentence">
+        ${escapeHTML(parts[0])}<span class="cloze-blank">${escapeHTML(typedVal || `${wordLen} letters`)}</span>${escapeHTML(parts.slice(1).join(''))}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <input
+          type="text"
+          id="spell-text-input"
+          class="spell-input-box"
+          value="${escapeHTML(typedVal)}"
+          placeholder="Type the spelling here…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <span class="brand-sub">Press Enter or tap Check Answer when ready</span>
+      </div>
+    `;
+    const dictateBtn = container.querySelector('#spell-dictate-btn');
+    if (dictateBtn) {
+      dictateBtn.onclick = () => platform.speakText(question.speechText);
+    }
+    const textInp = container.querySelector('#spell-text-input');
+    if (textInp) {
+      textInp.oninput = () => {
+        const next = { ...ctx.getInputState(), typed: textInp.value };
+        ctx.setInputState(next);
+        ctx.setSubmission({ text: textInp.value });
+        const blankEl = container.querySelector('.cloze-blank');
+        if (blankEl) blankEl.textContent = textInp.value || `${wordLen} letters`;
+      };
+    }
     return;
   }
 

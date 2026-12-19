@@ -281,16 +281,27 @@ const mathsModule = {
   generateQuestion(req = {}) {
     const target = resolveGeneratorTarget(req);
     const rng = req.rng || Math.random;
-    const raw = target.yearGroup === 'year6'
-      ? generateYear6Problem(target.topicId, target.rung, rng)
-      : generateYear3Problem(target.topicId, target.rung, rng, target.patternTag);
+    const excludeSet = req.excludeKeys instanceof Set
+      ? req.excludeKeys
+      : Array.isArray(req.excludeKeys) ? new Set(req.excludeKeys) : null;
+
+    let raw = null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      raw = target.yearGroup === 'year6'
+        ? generateYear6Problem(target.topicId, target.rung, rng)
+        : generateYear3Problem(target.topicId, target.rung, rng, target.patternTag);
+      const candKey = `maths:${raw.kind}:${raw.promptText}:${JSON.stringify(raw.answer ?? '')}`;
+      if (!excludeSet || !excludeSet.has(candKey)) break;
+    }
 
     const objectiveId = req.objectiveId || resolveObjectiveIdFromProblem(raw);
     const objMeta = getObjectiveMeta(objectiveId);
     const marks = (raw.kind === 'long-multiplication' || raw.kind === 'two-step-reasoning') ? 2 : 1;
+    const contentKey = `maths:${raw.kind}:${raw.promptText}:${JSON.stringify(raw.answer ?? '')}`;
 
     return {
       id: raw.id,
+      contentKey,
       moduleId: 'maths',
       objectiveId,
       yearGroup: raw.year || target.yearGroup,

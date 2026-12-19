@@ -1,10 +1,11 @@
 /**
  * KS2 English SPaG (GPS) SubjectModule v1.0 entrypoint.
- * Uses Core's built-in standard renderers ('token-select', 'cloze', 'mcq') with zero custom DOM boilerplate.
+ * Uses Core's built-in standard renderers ('token-select', 'cloze', 'mcq', 'spell-input').
  */
 
 import { SPAG_TOPICS, SPAG_OBJECTIVES } from './curriculum.js';
 import { generateSpagQuestion } from './generators.js';
+import { escapeHTML } from '../../core/ui/standard_renderers.js';
 
 export function checkSpagSubmission(question, submission = {}) {
   const mode = question.interactionMode;
@@ -51,6 +52,27 @@ export function checkSpagSubmission(question, submission = {}) {
     };
   }
 
+  if (mode === 'spell-input') {
+    const raw = String(submission.text ?? submission.value ?? '').trim();
+    if (!raw) {
+      return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Type the missing word first (tap Hear Word to listen again).' };
+    }
+    const target = String(payload.word || '');
+    if (raw.toLowerCase() === target.toLowerCase()) {
+      return { correct: true, marksAwarded: 1, maxMarks: 1, message: `Spot on! "${target}" is spelled accurately.` };
+    }
+    const lenCue = raw.length !== target.length
+      ? `You typed ${raw.length} letters; the target word has ${target.length} letters.`
+      : `Same length (${target.length} letters) — check vowels, silent letters, or double consonants!`;
+    return {
+      correct: false,
+      marksAwarded: 0,
+      maxMarks: 1,
+      misconceptionTag: 'spelling_pattern_error',
+      message: `Not quite ("${raw}"). ${lenCue}`
+    };
+  }
+
   // MCQ
   if (!submission.choice) {
     return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Select an option below.' };
@@ -72,8 +94,8 @@ const spagModule = {
   contractVersion: '1.0',
   id: 'english-spag',
   title: 'English SPaG',
-  description: 'UK National Curriculum Year 3 & Year 6 KS2 GPS (Grammar, Punctuation & Spelling).',
-  version: '1.0.0',
+  description: 'UK National Curriculum Year 3/4 & Year 5/6 KS2 GPS (Grammar, Punctuation & DfE Statutory Spelling).',
+  version: '1.1.0',
   accentColor: '#7c3aed',
   supportedYears: ['year3', 'year6'],
 
@@ -94,19 +116,23 @@ const spagModule = {
 
   formatPrintable(question, idx) {
     const p = question.payload || {};
-    let body = question.promptText;
+    let body = escapeHTML(question.promptText);
     let displayAnswer = '';
 
     if (question.interactionMode === 'token-select') {
-      body = `${question.promptText}<br/><span style="font-weight:500;">${p.tokens.join(' ')}</span>`;
-      displayAnswer = (p.answerIndices || []).map(i => p.tokens[i]).join(', ');
+      body = `${escapeHTML(question.promptText)}<br/><span style="font-weight:500;">${escapeHTML(p.tokens.join(' '))}</span>`;
+      displayAnswer = escapeHTML((p.answerIndices || []).map(i => p.tokens[i]).join(', '));
     } else if (question.interactionMode === 'cloze') {
-      body = `${question.promptText}<br/><span style="font-weight:500;">${p.sentenceParts.join(' ______ ')}</span>`;
-      displayAnswer = String(p.answer);
+      body = `${escapeHTML(question.promptText)}<br/><span style="font-weight:500;">${escapeHTML(p.sentenceParts.join(' ______ '))}</span>`;
+      displayAnswer = escapeHTML(String(p.answer));
+    } else if (question.interactionMode === 'spell-input') {
+      const cue = p.ruleCue ? ` (${escapeHTML(p.ruleCue)} · ${p.word.length} letters)` : '';
+      body = `Dictation Spelling${cue}:<br/><span style="font-weight:500;">${escapeHTML(p.sentenceParts.join(' ____________ '))}</span>`;
+      displayAnswer = escapeHTML(String(p.word));
     } else {
-      const opts = (p.options || []).map(o => `${o.id}) ${o.label}`).join('<br/>');
-      body = `${question.promptText}<br/><span style="font-size:0.82rem;font-weight:500;">${opts}</span>`;
-      displayAnswer = String(p.answer);
+      const opts = (p.options || []).map(o => `${escapeHTML(o.id)}) ${escapeHTML(o.label)}`).join('<br/>');
+      body = `${escapeHTML(question.promptText)}<br/><span style="font-size:0.82rem;font-weight:500;">${opts}</span>`;
+      displayAnswer = escapeHTML(String(p.answer));
     }
 
     return {

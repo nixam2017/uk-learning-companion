@@ -362,6 +362,20 @@
   font-weight: 800;
 }
 
+.spell-input-box {
+  width: min(340px, 100%);
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--primary);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  font-family: inherit;
+}
+
 /* Maths Vertical & Manipulative Widgets */
 .vert-grid {
   display: inline-grid;
