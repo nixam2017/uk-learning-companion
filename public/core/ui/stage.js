@@ -4,7 +4,13 @@
 
 import { DEPTH_TIERS, normalizeHint } from '../contracts.js';
 import { platform } from '../platform.js';
-import { escapeHTML, createStandardInputState, renderStandardQuestion, renderPassageBookletHTML } from './standard_renderers.js';
+import {
+  escapeHTML,
+  createStandardInputState,
+  renderStandardQuestion,
+  renderPassageBookletHTML,
+  renderReadFirstScreen
+} from './standard_renderers.js';
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
 import { findConceptLesson } from './lesson_view.js';
 
@@ -31,6 +37,9 @@ export function renderStageScreen(ctx) {
   const isMock = isEval && stageState.evalSession?.mode === 'mock';
   const totalCount = isEval ? stageState.evalSession.targetCount : stageState.items.length;
   const currentIdx = isEval ? stageState.evalSession.currentIndex : stageState.currentIdx;
+  const hasPassage = Boolean(q.passage);
+  const needsReadFirst = hasPassage && !stageState.acknowledgedPassages?.[q.passage.id];
+  const hidePassage = hasPassage && Boolean(stageState.hidePassage);
 
   const dots = Array.from({ length: totalCount }, (_, i) => {
     const out = stageState.outcomes[i];
@@ -40,7 +49,7 @@ export function renderStageScreen(ctx) {
     else if (out?.correct && !out.usedHint && out.firstTry !== false) { cls += ' solo'; label = '★'; }
     else if (out?.correct) { cls += ' hinted'; label = '💡'; }
     else if (out && !out.correct) { cls += ' missed'; label = '✕'; }
-    return `<button class="${cls}" data-stage-jump="${i}" ${isEval ? 'disabled' : ''}>${label}</button>`;
+    return `<button class="${cls}" data-stage-jump="${i}" ${isEval || needsReadFirst ? 'disabled' : ''}>${label}</button>`;
   }).join('');
 
   const tierInfo = DEPTH_TIERS[q.tier] || DEPTH_TIERS[2];
@@ -70,27 +79,127 @@ export function renderStageScreen(ctx) {
     : '';
 
   const hasNext = currentIdx + 1 < totalCount;
-  const hasPassage = Boolean(q.passage);
-  const passageHTML = hasPassage ? renderPassageBookletHTML(q, stageState.inputState) : '';
+  const nextLabel = hasNext ? 'Next Question →' : (isEval ? 'View Gap Report →' : 'Finish Sprint →');
+
+  const sub = stageState.submission;
+  const hasAnyInput = Boolean(
+    sub && (sub.choice || sub.text || (sub.sentenceIndex !== undefined && sub.sentenceIndex !== null))
+  );
+
+  const readingActionsHTML = hasPassage && !needsReadFirst
+    ? `
+    <div class="reading-action-row">
+      ${!stageState.solvedCurrent ? `
+        <button class="btn btn-primary" id="check-answer-btn" style="flex:1;min-height:48px;font-size:1rem;">
+          Check Answer
+        </button>
+      ` : `
+        <button class="btn btn-primary" id="next-problem-btn" style="flex:1;min-height:48px;font-size:1rem;background:var(--success);border-color:var(--success);">
+          ${nextLabel}
+        </button>
+      `}
+      ${!stageState.solvedCurrent && stageState.wrongAttemptOnCurrent ? `
+        <button class="btn" id="skip-wrong-next-btn" style="min-height:48px;font-size:0.95rem;">
+          ${isEval ? `Record Gap &amp; ${nextLabel}` : `Skip &amp; ${nextLabel}`}
+        </button>
+      ` : ''}
+      ${!stageState.solvedCurrent && hasAnyInput ? `
+        <button class="btn btn-sm" id="pad-clear-btn">Clear</button>
+      ` : ''}
+    </div>
+  `
+    : '';
+
+  const headerRightHTML = needsReadFirst
+    ? `
+      <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
+        ${escapeHTML(mod?.title || q.moduleId)} · Step 1: Read First
+      </span>
+    `
+    : `
+      <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
+        ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · Tier ${q.tier} (${escapeHTML(tierInfo.label)})
+      </span>
+      ${q.adaptiveReason && isEval ? `<span class="pill">${escapeHTML(q.adaptiveReason)}</span>` : ''}
+      <button class="btn btn-sm" id="read-aloud-btn">🔊 Read</button>
+      <button class="btn btn-sm btn-warning" id="hint-advance-btn" ${hintsDisabled ? 'disabled title="Locked until first check in evaluation mode"' : ''}>
+        ${hintsDisabled ? '🔒 Hint' : `Hint (${hintIdx}/${q.hints.length})`}
+      </button>
+    `;
+
+  const passageHTML = hasPassage && !needsReadFirst && !hidePassage
+    ? renderPassageBookletHTML(q, stageState.inputState, { showHideBtn: true })
+    : '';
+
+  const collapsedPassageBarHTML = hasPassage && hidePassage
+    ? `
+      <div class="card passage-collapsed-bar">
+        <div>
+          <span class="pill pill-accent">Reading Text Hidden</span>
+          <strong style="margin-left:8px;">${escapeHTML(q.passage.title)}</strong>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
+          <button type="button" class="btn btn-sm btn-primary" id="toggle-passage-btn">📖 Show Passage</button>
+        </div>
+      </div>
+    `
+    : '';
 
   const questionColumnHTML = `
     <div>
       <div class="card problem-card">
+        ${hasPassage ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="brand-sub" style="font-weight:700;">Question ${currentIdx + 1} of ${totalCount}</span>
+            ${!hidePassage ? '<span class="brand-sub">Use the text on the left to check clues</span>' : ''}
+          </div>
+        ` : ''}
         <div id="module-question-mount"></div>
         ${feedbackHTML}
+        ${hasPassage ? readingActionsHTML : ''}
       </div>
       ${hintDrawerHTML}
     </div>
   `;
 
-  const dockHTML = renderDockHTML({
-    dockMode: stageState.dockMode,
-    usesNumpad: Boolean(q.usesNumpad),
-    solvedCurrent: stageState.solvedCurrent,
-    wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
-    hasNext,
-    isEvaluation: isEval
-  });
+  const dockHTML = !hasPassage
+    ? renderDockHTML({
+        dockMode: stageState.dockMode,
+        usesNumpad: Boolean(q.usesNumpad),
+        solvedCurrent: stageState.solvedCurrent,
+        wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
+        hasNext,
+        isEvaluation: isEval
+      })
+    : '';
+
+  let bodyStageHTML = '';
+  if (needsReadFirst) {
+    bodyStageHTML = renderReadFirstScreen({
+      question: q,
+      totalCount,
+      currentIdx,
+      isEvaluation: isEval
+    });
+  } else if (hasPassage) {
+    bodyStageHTML = `
+      <div class="reading-stage-layout${hidePassage ? ' passage-hidden' : ''}">
+        ${!hidePassage ? `<div>${passageHTML}</div>` : ''}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          ${collapsedPassageBarHTML}
+          ${questionColumnHTML}
+        </div>
+      </div>
+    `;
+  } else {
+    bodyStageHTML = `
+      <div class="stage-layout">
+        ${questionColumnHTML}
+        ${dockHTML}
+      </div>
+    `;
+  }
 
   return `
     <section>
@@ -101,31 +210,11 @@ export function renderStageScreen(ctx) {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           ${stageState.timerEnabled ? `<span class="pacing-badge tabular-nums">⏱ <span id="sats-timer-readout">${formatClockSeconds(stageState.elapsedSeconds)}</span></span>` : ''}
-          <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
-            ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · Tier ${q.tier} (${escapeHTML(tierInfo.label)})
-          </span>
-          ${q.adaptiveReason && isEval ? `<span class="pill">${escapeHTML(q.adaptiveReason)}</span>` : ''}
-          <button class="btn btn-sm" id="read-aloud-btn">🔊 Read</button>
-          <button class="btn btn-sm btn-warning" id="hint-advance-btn" ${hintsDisabled ? 'disabled title="Locked until first check in evaluation mode"' : ''}>
-            ${hintsDisabled ? '🔒 Hint' : `Hint (${hintIdx}/${q.hints.length})`}
-          </button>
+          ${headerRightHTML}
         </div>
       </div>
 
-      ${hasPassage ? `
-        <div class="reading-stage-layout">
-          <div>${passageHTML}</div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            ${questionColumnHTML}
-            ${dockHTML}
-          </div>
-        </div>
-      ` : `
-        <div class="stage-layout">
-          ${questionColumnHTML}
-          ${dockHTML}
-        </div>
-      `}
+      ${bodyStageHTML}
     </section>
   `;
 }
@@ -133,25 +222,27 @@ export function renderStageScreen(ctx) {
 export function mountStageQuestion(ctx) {
   const { stageState, registry, settings, onRender } = ctx;
   const q = stageState.currentQuestion;
+  if (!q) return;
+
   const mount = document.getElementById('module-question-mount');
-  if (!q || !mount) return;
+  if (mount) {
+    const mod = registry.getModule(q.moduleId);
+    const rendererCtx = {
+      settings,
+      getInputState: () => stageState.inputState,
+      setInputState: next => { stageState.inputState = next; },
+      setSubmission: sub => { stageState.submission = sub; },
+      requestRender: () => onRender()
+    };
 
-  const mod = registry.getModule(q.moduleId);
-  const rendererCtx = {
-    settings,
-    getInputState: () => stageState.inputState,
-    setInputState: next => { stageState.inputState = next; },
-    setSubmission: sub => { stageState.submission = sub; },
-    requestRender: () => onRender()
-  };
-
-  if (q.interactionMode === 'custom' && typeof mod?.renderCustomQuestion === 'function') {
-    mod.renderCustomQuestion(mount, q, rendererCtx);
-  } else {
-    renderStandardQuestion(mount, q, rendererCtx);
+    if (q.interactionMode === 'custom' && typeof mod?.renderCustomQuestion === 'function') {
+      mod.renderCustomQuestion(mount, q, rendererCtx);
+    } else {
+      renderStandardQuestion(mount, q, rendererCtx);
+    }
   }
 
-  // Bind Passage Booklet interactions (evidence sentence selection & passage read-aloud)
+  // Bind Passage Booklet & Read-First interactions (evidence sentence clicks & passage read-aloud)
   document.querySelectorAll('[data-evidence-idx]').forEach(btn => {
     btn.onclick = () => {
       const idx = Number(btn.dataset.evidenceIdx);

@@ -9,14 +9,14 @@
   <title>UK Primary Learning Companion (KS2 National Curriculum &amp; SATs)</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles/tokens.css" />
-  <link rel="stylesheet" href="./styles/shell.css" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=7" />
+  <link rel="stylesheet" href="./styles/shell.css?v=7" />
 </head>
 <body>
   <div id="app" class="app-shell">
     <div class="card" style="padding:24px;text-align:center;">Loading UK Primary Learning Companion...</div>
   </div>
-  <script type="module" src="./core/app.js"></script>
+  <script type="module" src="./core/app.js?v=7"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const hadController = Boolean(navigator.serviceWorker.controller);
@@ -27,8 +27,15 @@
           location.reload();
         }
       });
+      let swReg = null;
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+          swReg = reg;
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }).catch(() => {});
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && swReg) swReg.update().catch(() => {});
       });
     }
   </script>

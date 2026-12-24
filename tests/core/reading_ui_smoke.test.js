@@ -22,7 +22,7 @@ function makeContainer() {
   };
 }
 
-test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and shared-passage print view', () => {
+test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage toggle, lesson, and print view', () => {
   const registry = {
     curriculum: new CurriculumGraph([readingModule]),
     modules: [readingModule],
@@ -31,7 +31,7 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   };
   const settings = { evalHintPolicy: 'locked_until_miss', scratchpadOpen: false };
 
-  // 1. passage-evidence question in Stage (split-pane booklet + clickable sentences)
+  // Find a passage-evidence question
   const seenEv = new Set();
   let evQ = null;
   for (let i = 0; i < 12; i++) {
@@ -49,18 +49,48 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   }
   assert.ok(evQ, 'Expected a passage-evidence question in year6 fiction');
 
+  // Phase 1: Unacknowledged passage opens calm Read-First cover screen before Question 1
+  const readFirstHTML = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: 'KS2 SATs Fiction Reading',
+      items: [evQ],
+      currentIdx: 0,
+      currentQuestion: evQ,
+      outcomes: [],
+      inputState: createStandardInputState(),
+      acknowledgedPassages: {},
+      hidePassage: false,
+      hintStep: 0,
+      feedback: null,
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.match(readFirstHTML, /read-first-card/);
+  assert.match(readFirstHTML, /id="start-reading-questions-btn"/);
+  assert.match(readFirstHTML, /id="passage-read-aloud-btn"/);
+  assert.doesNotMatch(readFirstHTML, /id="module-question-mount"/);
+  assert.doesNotMatch(readFirstHTML, /id="check-answer-btn"/);
+
+  // Phase 2: After clicking Start Questions -> streamlined Open-Book split-pane without Maths dock clutter
   const evInput = { ...createStandardInputState(), selectedSentenceIdx: 2 };
   const stageHTML = renderStageScreen({
     registry,
     settings,
     stageState: {
       mode: 'practice',
-      label: 'Year 6 Reading',
+      label: 'KS2 SATs Fiction Reading',
       items: [evQ],
       currentIdx: 0,
       currentQuestion: evQ,
       outcomes: [],
       inputState: evInput,
+      submission: { sentenceIndex: 2 },
+      acknowledgedPassages: { [evQ.passage.id]: true },
+      hidePassage: false,
       hintStep: 0,
       feedback: null,
       locked: false,
@@ -69,9 +99,13 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   });
   assert.match(stageHTML, /reading-stage-layout/);
   assert.match(stageHTML, /passage-booklet/);
+  assert.match(stageHTML, /active-cue/);
   assert.match(stageHTML, /data-evidence-idx="0"/);
   assert.match(stageHTML, /passage-sent-btn selected/);
-  assert.match(stageHTML, /passage-read-aloud-btn/);
+  assert.match(stageHTML, /id="toggle-passage-btn"/);
+  assert.match(stageHTML, /id="check-answer-btn"/);
+  assert.doesNotMatch(stageHTML, /dock-scratch-panel/);
+  assert.doesNotMatch(stageHTML, /Interactive Selection/);
 
   const evMount = makeContainer();
   renderStandardQuestion(evMount, evQ, {
@@ -82,7 +116,31 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   });
   assert.match(evMount.innerHTML, /Selected Evidence/);
 
-  // 2. find-and-copy question in Stage + Standard Renderer
+  // Collapsed Passage toggle view
+  const collapsedHTML = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: 'KS2 SATs Fiction Reading',
+      items: [evQ],
+      currentIdx: 0,
+      currentQuestion: evQ,
+      outcomes: [],
+      inputState: evInput,
+      acknowledgedPassages: { [evQ.passage.id]: true },
+      hidePassage: true,
+      hintStep: 0,
+      feedback: null,
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.match(collapsedHTML, /reading-stage-layout passage-hidden/);
+  assert.match(collapsedHTML, /passage-collapsed-bar/);
+  assert.match(collapsedHTML, /Show Passage/);
+
+  // find-and-copy question in Stage + Standard Renderer
   const seenCopy = new Set();
   let copyQ = null;
   for (let i = 0; i < 12; i++) {
@@ -110,6 +168,8 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
       currentQuestion: copyQ,
       outcomes: [],
       inputState: createStandardInputState(),
+      acknowledgedPassages: { [copyQ.passage.id]: true },
+      hidePassage: false,
       hintStep: 0,
       feedback: null,
       locked: false,
@@ -127,7 +187,7 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   });
   assert.match(copyMount.innerHTML, /id="copy-text-input"/);
 
-  // 3. Animated Reading Concept Lesson view
+  // Animated Reading Concept Lesson view
   const lesson = findConceptLesson(registry, 'reading.year6.inference_2d');
   assert.ok(lesson);
   const lessonHTML = renderLessonView({
@@ -139,7 +199,7 @@ test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and
   assert.match(lessonHTML, /lesson-play-btn/);
   assert.match(lessonHTML, /anim-flow-pop/);
 
-  // 4. Shared-passage Print Sheet renders full passage box above questions
+  // Shared-passage Print Sheet renders full passage box above questions
   const printState = {
     moduleId: 'english-reading',
     topicId: 'reading_y6_fiction',

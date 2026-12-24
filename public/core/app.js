@@ -64,6 +64,8 @@ const uiState = {
     hintState: { regrouped: false },
     parallelAdded: 0,
     dockMode: 'numpad',
+    acknowledgedPassages: {},
+    hidePassage: false,
     feedback: null,
     solvedCurrent: false,
     wrongAttemptOnCurrent: false,
@@ -161,6 +163,10 @@ function navigate(screen) {
 }
 
 function prepareCurrentQuestion(q) {
+  const prevPassageId = uiState.stage.currentQuestion?.passage?.id;
+  if (prevPassageId !== q?.passage?.id) {
+    uiState.stage.hidePassage = false;
+  }
   const mod = q ? registry.getModule(q.moduleId) : null;
   uiState.stage.currentQuestion = q;
   uiState.stage.inputState = q ? initQuestionInput(q, mod, workspace.settings) : {};
@@ -186,13 +192,15 @@ function startPracticeSprint({ label, items, timerEnabled = false }) {
     outcomes: Array(items.length).fill(null),
     parallelAdded: 0,
     dockMode: 'numpad',
+    acknowledgedPassages: {},
+    hidePassage: false,
     timerEnabled: Boolean(timerEnabled)
   };
   prepareCurrentQuestion(items[0]);
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if (workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') {
+  if ((workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') && !items[0]?.passage) {
     speakCurrentQuestion(items[0]);
   }
 }
@@ -230,13 +238,15 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
     outcomes: Array(session.targetCount).fill(null),
     parallelAdded: 0,
     dockMode: 'numpad',
+    acknowledgedPassages: {},
+    hidePassage: false,
     timerEnabled: mode === 'mock' || (yg === 'year6' && workspace.settings.satsPacing)
   };
   prepareCurrentQuestion(session.currentQuestion);
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if (workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') {
+  if ((workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') && !session.currentQuestion?.passage) {
     speakCurrentQuestion(session.currentQuestion);
   }
 }
@@ -774,6 +784,28 @@ function bindEvents() {
   const aloudBtn = document.getElementById('read-aloud-btn');
   if (aloudBtn) aloudBtn.onclick = () => speakCurrentQuestion(uiState.stage.currentQuestion);
 
+  const startReadBtn = document.getElementById('start-reading-questions-btn');
+  if (startReadBtn && uiState.stage.currentQuestion?.passage?.id) {
+    startReadBtn.onclick = () => {
+      if (!uiState.stage.acknowledgedPassages) uiState.stage.acknowledgedPassages = {};
+      uiState.stage.acknowledgedPassages[uiState.stage.currentQuestion.passage.id] = true;
+      uiState.stage.questionStartedAt = Date.now();
+      platform.stopSpeech();
+      render();
+      if (workspace.settings.readAloud) {
+        speakCurrentQuestion(uiState.stage.currentQuestion);
+      }
+    };
+  }
+
+  const togglePassBtn = document.getElementById('toggle-passage-btn');
+  if (togglePassBtn) {
+    togglePassBtn.onclick = () => {
+      uiState.stage.hidePassage = !uiState.stage.hidePassage;
+      render();
+    };
+  }
+
   const scratchClear = document.getElementById('scratch-clear-btn');
   if (scratchClear) scratchClear.onclick = () => { uiState.stage.strokes = []; redrawScratchpad(uiState.stage.strokes); };
 
@@ -1194,7 +1226,9 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     handleBackspace();
   } else if (e.key === 'Enter') {
-    if (uiState.stage.solvedCurrent) handleNextStageItem(false);
+    const startReadBtn = document.getElementById('start-reading-questions-btn');
+    if (startReadBtn) startReadBtn.click();
+    else if (uiState.stage.solvedCurrent) handleNextStageItem(false);
     else handleCheckAnswer();
   }
 });

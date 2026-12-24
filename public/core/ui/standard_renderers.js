@@ -18,16 +18,15 @@ export function createStandardInputState() {
   return { choice: null, selectedIndex: null, selectedSentenceIdx: null, typed: '', value: '' };
 }
 
-export function renderPassageBookletHTML(question, inputState = {}) {
-  const passage = question?.passage;
-  if (!passage) return '';
+export function getCueParaIndex(question) {
+  const cueSrc = `${question?.payload?.paraCue || ''} ${question?.promptText || ''}`;
+  const match = cueSrc.match(/\b(?:paragraph|stanza)\s+(\d+)/i);
+  if (!match) return null;
+  const num = Number(match[1]);
+  return Number.isInteger(num) && num >= 1 ? num - 1 : null;
+}
 
-  const isEvidenceMode = question.interactionMode === 'passage-evidence';
-  const pickedIdx = inputState.selectedSentenceIdx;
-  const highlightTerm = question.payload?.highlightTerm
-    ? String(question.payload.highlightTerm).toLowerCase()
-    : null;
-
+function formatPassageParagraphsHTML(passage, { isEvidenceMode = false, pickedIdx = null, highlightTerm = null, cueParaIdx = null } = {}) {
   const formatSentenceText = text => {
     const escaped = escapeHTML(text);
     if (!highlightTerm) return escaped;
@@ -35,8 +34,6 @@ export function renderPassageBookletHTML(question, inputState = {}) {
     return escaped.replace(new RegExp(`\\b(${safeTerm})\\b`, 'gi'), '<mark class="passage-vocab-mark">$1</mark>');
   };
 
-  // Group sentences by paragraph index if provided, otherwise fall back to paragraphs[]
-  let bodyHTML = '';
   if (Array.isArray(passage.sentences) && passage.sentences.length) {
     const byPara = new Map();
     passage.sentences.forEach((s, idx) => {
@@ -45,23 +42,93 @@ export function renderPassageBookletHTML(question, inputState = {}) {
       byPara.get(pIdx).push({ ...s, idx });
     });
 
-    bodyHTML = [...byPara.entries()].map(([pIdx, sentList]) => `
-      <p class="passage-para">
-        <span class="passage-para-num">${pIdx + 1}</span>
-        ${sentList.map(s => {
-          if (isEvidenceMode) {
-            const selected = pickedIdx === s.idx;
-            return `<button type="button" class="passage-sent-btn ${selected ? 'selected' : ''}" data-evidence-idx="${s.idx}">${formatSentenceText(s.text)}</button>`;
-          }
-          return `<span>${formatSentenceText(s.text)}</span>`;
-        }).join(' ')}
-      </p>
-    `).join('');
-  } else if (Array.isArray(passage.paragraphs)) {
-    bodyHTML = passage.paragraphs.map((para, pIdx) => `
-      <p class="passage-para"><span class="passage-para-num">${pIdx + 1}</span>${formatSentenceText(para)}</p>
-    `).join('');
+    return [...byPara.entries()].map(([pIdx, sentList]) => {
+      const cueCls = cueParaIdx === pIdx ? ' active-cue' : '';
+      return `
+        <p class="passage-para${cueCls}">
+          <span class="passage-para-num${cueCls}">${pIdx + 1}</span>
+          ${sentList.map(s => {
+            if (isEvidenceMode) {
+              const selected = pickedIdx === s.idx;
+              return `<button type="button" class="passage-sent-btn ${selected ? 'selected' : ''}" data-evidence-idx="${s.idx}">${formatSentenceText(s.text)}</button>`;
+            }
+            return `<span>${formatSentenceText(s.text)}</span>`;
+          }).join(' ')}
+        </p>
+      `;
+    }).join('');
   }
+
+  if (Array.isArray(passage.paragraphs)) {
+    return passage.paragraphs.map((para, pIdx) => {
+      const cueCls = cueParaIdx === pIdx ? ' active-cue' : '';
+      return `<p class="passage-para${cueCls}"><span class="passage-para-num${cueCls}">${pIdx + 1}</span>${formatSentenceText(para)}</p>`;
+    }).join('');
+  }
+
+  return '';
+}
+
+export function renderReadFirstScreen({ question, totalCount = 6, currentIdx = 0, isEvaluation = false } = {}) {
+  const passage = question?.passage;
+  if (!passage) return '';
+
+  const fullText = (passage.paragraphs || []).join(' ');
+  const wordCount = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+  const readMinutes = Math.max(1, Math.round(wordCount / 130));
+  const paraCount = (passage.paragraphs || []).length;
+  const isMidSession = currentIdx > 0;
+  const remainingCount = Math.max(1, totalCount - currentIdx);
+  const ctaLabel = isMidSession
+    ? (isEvaluation ? `I’ve Finished Reading — Continue Question ${currentIdx + 1} →` : `I’ve Finished Reading — Next Questions (${remainingCount}) →`)
+    : `I’ve Finished Reading — Start Questions (${totalCount}) →`;
+
+  return `
+    <article class="card read-first-card">
+      <div class="passage-header">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+            <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
+            <span class="pill">~${readMinutes} min read · ${paraCount} paragraphs</span>
+          </div>
+          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${escapeHTML(passage.title)}</h2>
+          <div class="brand-sub">
+            ${isMidSession ? 'New passage ahead — take a moment to read carefully before answering.' : 'Read the text carefully first. It will stay open beside every question so you can check clues.'}
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
+      </div>
+
+      <div class="read-first-body">
+        ${formatPassageParagraphsHTML(passage)}
+      </div>
+
+      <div class="read-first-footer">
+        <span class="brand-sub">Paragraph numbers <strong>[1]–[${paraCount}]</strong> help you find evidence quickly later.</span>
+        <button type="button" class="btn btn-primary" id="start-reading-questions-btn" style="min-height:48px;font-size:1rem;">
+          ${escapeHTML(ctaLabel)}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+export function renderPassageBookletHTML(question, inputState = {}, { showHideBtn = false } = {}) {
+  const passage = question?.passage;
+  if (!passage) return '';
+
+  const isEvidenceMode = question.interactionMode === 'passage-evidence';
+  const pickedIdx = inputState.selectedSentenceIdx;
+  const highlightTerm = question.payload?.highlightTerm
+    ? String(question.payload.highlightTerm).toLowerCase()
+    : null;
+  const cueParaIdx = getCueParaIndex(question);
+  const bodyHTML = formatPassageParagraphsHTML(passage, {
+    isEvidenceMode,
+    pickedIdx,
+    highlightTerm,
+    cueParaIdx
+  });
 
   return `
     <article class="card passage-booklet">
@@ -70,7 +137,10 @@ export function renderPassageBookletHTML(question, inputState = {}) {
           <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
           <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(passage.title)}</h3>
         </div>
-        <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
+          ${showHideBtn ? '<button type="button" class="btn btn-sm" id="toggle-passage-btn">Hide Text</button>' : ''}
+        </div>
       </div>
       ${isEvidenceMode ? '<div class="brand-sub" style="color:var(--primary);font-weight:700;">Tap a sentence below to select your evidence:</div>' : ''}
       <div class="passage-body">${bodyHTML}</div>

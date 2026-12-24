@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v6';
+const CACHE_NAME = 'uk-primary-companion-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -61,6 +61,10 @@ self.addEventListener('activate', event => {
   );
 });
 
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   if (event.request.cache === 'only-if-cached' && event.request.mode !== 'same-origin') return;
@@ -78,6 +82,6 @@ self.addEventListener('fetch', event => {
         }
         return resp;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
