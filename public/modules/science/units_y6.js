@@ -15,6 +15,59 @@ export const Y6_SCIENCE_UNITS = [
     diagramKind: 'circuit_series',
     genre: 'Year 6 Science · Study Guide',
     title: 'Circuit Symbols, Voltage & Brightness in Series Loops',
+    hook: 'Why can two identical 1.5 V cells make a torch bulb gleam twice as fiercely, while unscrewing ONE dusty bulb on old fairy lights plunges the whole Christmas tree dark?',
+    takeaways: [
+      'Draw standard KS2 circuit diagrams cleanly with straight-line symbols',
+      'Predict brightness and buzzer volume when adding cells vs adding bulbs',
+      'Diagnose breaks, reversed cells, conductors, and electrical insulators'
+    ],
+    deepDive: [
+      {
+        heading: 'Standard International Symbols',
+        detail: 'Engineers draw orthogonal straight wires connecting clean symbols: tall-thin/short-thick bar pair = cell (multiple pairs = battery), X inside circle = bulb, diagonal hinged switch = open/closed break, M inside circle = motor.',
+        example: 'An open switch leaves a visible diagonal gap in the line—showing instantly why current stops everywhere.'
+      },
+      {
+        heading: 'Cell Voltage vs Series Load',
+        detail: 'Extra cells aligned + to − sum their voltage push (e.g. 1.5 V + 1.5 V = 3 V), boosting bulb brightness or buzzer loudness. Adding extra bulbs in the same single series path forces components to share voltage, making each glow dimmer.',
+        example: 'Connecting two 1.5 V cells backwards (+ facing +) cancels push to 0 V so nothing lights!'
+      },
+      {
+        heading: 'Conductors, Insulators & Fair Testing',
+        detail: 'Metals (copper, aluminium, steel) plus graphite allow current to flow freely; plastics, rubber, dry wood, and air are insulators keeping dangerous mains currents away from fingers.',
+        example: 'Copper wire sits wrapped inside flexible PVC insulation so electricity stays safely inside cables.'
+      }
+    ],
+    didYouKnow: [
+      'Thomas Edison and Joseph Swan raced to perfect long-lasting incandescent filament bulbs—modern LEDs use a tiny fraction of that wasted heat energy.',
+      'Pencil “lead” is actually graphite (carbon), which conducts electricity smoothly in circuit tests!'
+    ],
+    myths: [
+      {
+        myth: 'Electricity gets “used up” by the first bulb so the second bulb receives less and glows dimmer.',
+        truth: 'The EXACT same current flows past every spot around a series loop; adding a second bulb raises total resistance in the whole path so BOTH bulbs share energy equally and dim identically.'
+      },
+      {
+        myth: 'A single battery and one copper wire touched to just one bottom terminal of a bulb will make it light.',
+        truth: 'Current only moves round a COMPLETE unbroken loop returning from one cell terminal right back to the opposite end.'
+      }
+    ],
+    miniCheck: {
+      question: 'You have 1 cell, 1 buzzer, and 1 bulb in a single series loop. You remove the bulb and connect the wire straight back to the buzzer. How does the buzzer change?',
+      options: [
+        'It sounds louder because the buzzer no longer shares cell voltage with the bulb.',
+        'It stops buzzing completely because the bulb is missing.',
+        'It turns green.'
+      ],
+      correctIndex: 0,
+      explanation: 'Removing the bulb reduces series resistance so the buzzer receives the cell’s full push and buzzes louder!'
+    },
+    glossary: [
+      { term: 'Voltage', meaning: 'Electrical push supplied by cells/batteries, measured in Volts (V).', example: 'Two 1.5 V cells in series supply 3 V.' },
+      { term: 'Series Circuit', meaning: 'A single continuous loop where all current passes through every component one after another.', example: 'One loose bulb breaks an entire series string.' },
+      { term: 'Conductor', meaning: 'Material allowing electrical current to pass easily (metals, graphite).', example: 'Copper core carries household power.' },
+      { term: 'Insulator', meaning: 'Material resisting electric flow safely (rubber, plastic, glass, air).', example: 'Rubber gloves protect line engineers.' }
+    ],
     paragraphs: [
       'A complete circuit requires an unbroken closed loop of conductors connecting a power source (cell or battery) back to itself through components.',
       'Adding extra cells raises total voltage (electrical push), increasing bulb brightness or buzzer volume—though too many cells can blow a delicate filament.',
@@ -228,6 +281,59 @@ export const Y6_SCIENCE_UNITS = [
     diagramKind: 'circulation_loop',
     genre: 'Year 6 Science · Study Guide',
     title: 'Heart, Blood Vessels & Keeping the Body Healthy',
+    hook: 'Your fist-sized heart pumps roughly 7,000 litres of blood every single day across over 95,000 km of tiny branching blood vessels—enough tubing to circle Earth more than twice!',
+    takeaways: [
+      'Trace oxygen-rich vs deoxygenated blood through heart, lungs, and muscles',
+      'Distinguish arteries (away), veins (valves back), and microscopic capillaries',
+      'Explain how diet, exercise, water, and harmful drugs affect heart health'
+    ],
+    deepDive: [
+      {
+        heading: 'The Double Pump Circulation',
+        detail: 'Doctor William Harvey discovered blood travels in one continuous loop driven by two side-by-side heart chambers: the right half pumps used blood gently next door to the lungs to swap waste carbon dioxide for oxygen; the thick left muscle pumps fresh oxygenated blood powerfully round the whole body.',
+        example: 'Your left chest ventricle wall is ~3 times thicker than the right side because it must push blood from your scalp down to your toes!'
+      },
+      {
+        heading: 'Three Vessel Highways: Arteries, Veins, Capillaries',
+        detail: 'Arteries carry high-pressure surging blood AWAY from the heart inside thick elastic walls. Microscopic capillaries just one cell thin reach every tissue to hand off oxygen, water, and digested sugars. Valve-lined veins guide lower-pressure blood safely BACK uphill to the heart.',
+        example: 'Feel your wrist radial artery beat in time with every left-ventricle squeeze!'
+      },
+      {
+        heading: 'Nutrients, Water & Healthy Lifestyle Choices',
+        detail: 'Digested sugars and amino acids cross small-intestine walls straight into capillaries, dissolved in liquid blood plasma. Regular aerobic exercise strengthens heart muscle; whereas smoking, excess alcohol, and saturated fats narrow arteries and starve muscles of oxygen.',
+        example: 'Trained cyclists have lower resting heart rates (~50 bpm) because each stronger heartbeat pumps far more blood per squeeze.'
+      }
+    ],
+    didYouKnow: [
+      'Deoxygenated blood is NOT actually bright blue inside your body—it turns dark maroon-red; veins look bluish only because skin absorbs light wavelengths differently.',
+      'Your body replaces millions of red blood cells inside bone marrow every single second.'
+    ],
+    myths: [
+      {
+        myth: 'Digested food slides through separate hollow pipes directly into leg muscles.',
+        truth: 'Almost all dissolved nutrients and water travel inside liquid bloodstream plasma pumped through arteries and capillaries.'
+      },
+      {
+        myth: 'Your heart beats fast during PE ONLY because lungs need shaking.',
+        truth: 'Working muscle cells burn sugars and oxygen rapidly—faster beats rush oxygen in and sweep waste carbon dioxide out.'
+      }
+    ],
+    miniCheck: {
+      question: 'Which blood vessel matches its exact structural feature?',
+      options: [
+        'Arteries: thin walls containing one-way valves to stop backward sliding',
+        'Capillaries: tiny one-cell-thin exchange network beside tissues where oxygen and sugars pass into cells',
+        'Veins: giant thick elastic hoses spurting straight out from the left heart chamber'
+      ],
+      correctIndex: 1,
+      explanation: 'Microscopic thin-walled capillaries wrap closely around body tissues to exchange oxygen, water, and nutrients!'
+    },
+    glossary: [
+      { term: 'Arteries', meaning: 'Thick-walled elastic blood vessels carrying high-pressure blood AWAY from the heart.', example: 'Feel your carotid neck artery pulse.' },
+      { term: 'Veins', meaning: 'Thinner blood vessels lined with one-way valves returning blood cleanly back toward the heart.', example: 'Leg veins rely on valves and calf squeezing.' },
+      { term: 'Capillaries', meaning: 'Microscopic blood vessels linking arteries to veins right beside cells.', example: 'Oxygen crosses capillary walls into thigh muscle.' },
+      { term: 'Oxygenated', meaning: 'Blood freshly loaded with oxygen after sweeping through air-filled lungs.', example: 'Oxygen-rich red blood nourishes brains and muscles.' }
+    ],
     paragraphs: [
       'The human circulatory system consists of the muscular heart, blood, and branching blood vessels carrying oxygen, water, and nutrients around every cell.',
       'The heart beats continuously in a double pump: one side sends dark deoxygenated blood to the lungs to gather oxygen, while the stronger side pumps oxygen-rich blood to the body.',
@@ -441,6 +547,59 @@ export const Y6_SCIENCE_UNITS = [
     diagramKind: 'evolution_adaptation',
     genre: 'Year 6 Science · Study Guide',
     title: 'Fossils, Inherited Traits & Natural Selection',
+    hook: 'Why do Galapagos giant tortoises, tiny British peppered moths, and Arctic polar bears match their homes so uncannily—and how do fossils hidden inside cliffs tell that epic story?',
+    takeaways: [
+      'Separate genetic inheritance from acquired scars or learned skills',
+      'Connect habitat adaptations directly to survival and reproduction',
+      'Follow how Darwin’s Natural Selection transforms populations across generations'
+    ],
+    deepDive: [
+      {
+        heading: 'Inheritance & Sibling Variation',
+        detail: 'Living organisms pass half their DNA instructions from each parent—so puppies or human brothers look similar without being identical clones! Meanwhile injuries, scars, tattoos, dyed fur, or speaking Japanese are acquired after birth and never pass in DNA.',
+        example: 'Two twin labradors share breeds yet carry slightly different fur patches and paw widths.'
+      },
+      {
+        heading: 'Adaptations Fit Habitats',
+        detail: 'Adaptations are physical or behavioural traits improving survival: polar bears pack white camouflage fur, thick insulating blubber, and snowshoe-wide soles; cacti swap thirsty broad leaves for slim moisture-saving needles and waxy trunks.',
+        example: 'If an extreme adaptation stops matching sudden warming or habitat loss, species struggle to survive.'
+      },
+      {
+        heading: 'Fossils, Darwin & Natural Selection',
+        detail: 'Alfred Wallace and Charles Darwin uncovered how evolution happens over huge timescales: when food, predators, or climate squeeze a population, individuals born with helpful genetic variations survive longer, raise more young, and pass advantageous traits onward—leaving ancient fossil records in deeper strata.',
+        example: 'In soot-blackened Victorian towns, naturally darker moths camouflaged better from hungry birds and soon outnumbered pale moths!'
+      }
+    ],
+    didYouKnow: [
+      'British palaeontologist Mary Anning’s fossil discoveries along Dorset inspired geologists worldwide decades before Darwin published his theory.',
+      'Humans and modern chimpanzees still share roughly 98–99% of matching DNA sequence code!'
+    ],
+    myths: [
+      {
+        myth: 'A giraffe stretches its neck taller trying to nibble leaves, and baby giraffes inherit the stretched muscle.',
+        truth: 'Individuals do not alter their DNA by stretching! Giraffes already born naturally taller reached food better during droughts, survived, and passed taller genes onward.'
+      },
+      {
+        myth: 'Evolution transforms one individual fish into a frog inside its own single lifetime.',
+        truth: 'Individual organisms never evolve—whole populations shift trait frequencies slowly over hundreds or thousands of generations.'
+      }
+    ],
+    miniCheck: {
+      question: 'Which trait below would an adult oak tree or parent fox pass genetically to its offspring?',
+      options: [
+        'A jagged scar on a fox’s left ear from bramble thorns',
+        'A puppy learning how to fetch red rubber balls',
+        'Leaf tooth shape or natural reddish fox tail fur colour'
+      ],
+      correctIndex: 2,
+      explanation: 'Leaf shape and fur pigment sit inside inherited DNA; thorn scars and learned tricks are never genetically inherited.'
+    },
+    glossary: [
+      { term: 'Inherited', meaning: 'Traits carried cleanly inside genetic DNA from biological parents to offspring.', example: 'Dimples and curly petals are inherited.' },
+      { term: 'Variation', meaning: 'Natural small differences among individuals belonging to the same species.', example: 'Galapagos finches showed natural variation in beak thickness.' },
+      { term: 'Adaptation', meaning: 'An inherited feature helping a living thing thrive inside a particular environment.', example: 'Webbed duck feet aid swift swimming.' },
+      { term: 'Natural Selection', meaning: 'Gradual process where individuals better adapted to their environment survive and reproduce more successfully.', example: 'Antibiotic resistance evolves in bacteria via selection.' }
+    ],
     paragraphs: [
       'Living things produce offspring of the same kind, yet normally children vary slightly from their parents rather than being identical clones.',
       'Some characteristics are inherited genetically from parents (like eye colour or beak shape), while acquired skills (like scars, dyed hair, or riding a bike) are NOT passed down in DNA.',
@@ -654,6 +813,59 @@ export const Y6_SCIENCE_UNITS = [
     diagramKind: 'periscope_enquiry',
     genre: 'Year 6 Science · Study Guide',
     title: 'Light Rays, Periscopes & Designing Fair Experiments',
+    hook: 'Submarine crews peek effortlessly above choppy ocean waves using just two flat cardboard-box mirrors—all thanks to one unbreakable physics rule: light marches in straight lines!',
+    takeaways: [
+      'Prove light moves strictly in straight rays from source -> object -> eye',
+      'Trace reflection inside 45° mirror periscopes & predict shadow shape',
+      'Design fair investigations naming Independent, Dependent & Control variables'
+    ],
+    deepDive: [
+      {
+        heading: 'How Human Sight Works (Source -> Object -> Eye)',
+        detail: 'Nothing radiates outward from our eyeballs! Light flies straight from a glowing source (Sun or ceiling lamp), bounces off non-luminous apples or paper, and travels cleanly into our pupils. Arrows on Year 6 diagrams ALWAYS point INTO the eye.',
+        example: 'Even a sparkling silver watch goes utterly invisible inside a windowless locked cupboard.'
+      },
+      {
+        heading: 'Periscopes, Reflection Angles & Shadow Shapes',
+        detail: 'Two flat mirrors angled cleanly at 45° inside a periscope redirect horizontal rays down the shaft and right out into your eye. Meanwhile, because rays graze past blocking corners without curving, cast shadows copy the exact silhouette of the opaque shape.',
+        example: 'Hold a circular coin flat toward a wall vs sideways edge-on: its shadow switches from a wide circle to a thin rectangle!'
+      },
+      {
+        heading: 'Working Scientifically: IV, DV, Control & Outliers',
+        detail: 'Clean investigations alter ONE Independent Variable (changed deliberately), measure ONE Dependent Variable (result observed), and lock Control Variables unchanged. Repeating trials flags sudden human glitches called outliers before drawing smooth continuous line graphs.',
+        example: 'When plotting salt dissolving speed vs water temperature (10°C–50°C), both variables are continuous measurements, calling for a line graph.'
+      }
+    ],
+    didYouKnow: [
+      'Ancient Greek scientist Euclid noticed over 2,300 years ago that mirror angles bounce symmetrically—just like billiard balls striking cushion walls.',
+      'During WWI trench warfare, wooden hand periscopes with 45° mirrors saved thousands of lookout lives.'
+    ],
+    myths: [
+      {
+        myth: 'Ray arrows on eye diagrams go FROM your eye OUTWARD toward whatever you are looking at.',
+        truth: 'Sight works ONLY when real rays enter the eye from a source or sunlit object!'
+      },
+      {
+        myth: 'Any strange giant jump in repeated test results should simply be deleted without re-testing.',
+        truth: 'Scientists investigate strange outliers first—repeating the trial checks whether an equipment slip occurred or something real happened!'
+      }
+    ],
+    miniCheck: {
+      question: 'Why does a periscope need BOTH mirrors slanted at 45° rather than one 90° horizontal mirror at the top?',
+      options: [
+        'Because angled 45° mirrors turn horizontal straight light rays cleanly 90° straight down inside the vertical tube.',
+        'Because glass mirrors bend wavy light rays round sharp corners themselves.',
+        'Because vertical mirrors absorb sunlight into wooden tubes.'
+      ],
+      correctIndex: 0,
+      explanation: 'At 45° incidence, a flat mirror reflects incoming horizontal light perpendicularly downward cleanly!'
+    },
+    glossary: [
+      { term: 'Independent Variable', meaning: 'The single factor deliberately changed by the investigator across tests.', example: 'Distance between torch and puppet (10 cm, 20 cm, 30 cm).' },
+      { term: 'Dependent Variable', meaning: 'The outcome or measurement recorded during the experiment.', example: 'Height of the shadow cast in centimetres.' },
+      { term: 'Control Variables', meaning: 'Factors held strictly identical across every trial so comparison remains fair.', example: 'Same torch brightness, same puppet, dark room.' },
+      { term: 'Periscope', meaning: 'Optical tube using parallel angled mirrors to let viewers see over or around solid obstacles.', example: 'Used in submarines and behind tall crowds.' }
+    ],
     paragraphs: [
       'Light appears to travel strictly in straight lines from a light source; we see non-luminous objects ONLY when straight light rays bounce off them into our eyes.',
       'Because light travels straight, flat 45-degree mirrors inside a periscope reflect rays neatly around solid walls, while shadows retain the exact silhouette of blocking shapes.',
@@ -841,6 +1053,272 @@ export const Y6_SCIENCE_UNITS = [
         },
         hints: ['Trace real light ray journey: Source -> Object -> Eye!', 'Do arrows ever start from human eyeballs or return into bulbs?', 'No! Arrow 1: Lamp -> Book; Arrow 2: Book -> Eye.'],
         explanation: 'Scientific light ray arrows always point from source to object and finally into the viewer’s eye.'
+      }
+    ]
+  },
+
+  // =========================================================================
+  // UNIT 10 — Y6 CLASSIFICATION: Living Things & Habitats
+  // =========================================================================
+  {
+    id: 'sci_unit_y6_classification',
+    yearGroup: 'year6',
+    topicId: 'sci_y6_classification',
+    objectiveId: 'science.year6.classification_habitats',
+    domain: 'Biology',
+    diagramKind: 'classification_key',
+    genre: 'Year 6 Science · Study Guide',
+    title: 'Classifying Kingdoms, Vertebrate Groups & Microorganisms',
+    hook: 'Over 2 million living species inhabit Earth today! Without Swedish botanist Carl Linnaeus’s clever tree-branch sorting system, biologists worldwide couldn’t even agree what creature they were talking about.',
+    takeaways: [
+      'Sort animals, plants, and microorganisms cleanly using observable keys',
+      'Compare all 5 vertebrate classes plus key invertebrate groups',
+      'Separate helpful vs harmful microorganisms (yeast, decomposers, bacteria, viruses)'
+    ],
+    deepDive: [
+      {
+        heading: 'Carl Linnaeus & Branching Keys',
+        detail: 'In 1735, Carl Linnaeus pioneered a nested family hierarchy grouping living things by shared physical traits—broadest kingdoms (Animals, Plants, Fungi, Microorganisms) down to exact twin-word Latin names like Panthera leo (lion). Observers use clear yes/no branching keys built on visible structures rather than guesses like habitat colour.',
+        example: 'Asking “Does it have feathers?” cleanly isolates birds regardless of whether an ostrich runs on sand or a penguin swims in Antarctic ice!'
+      },
+      {
+        heading: 'Five Vertebrate Classes & Main Invertebrates',
+        detail: 'Vertebrates divide cleanly: Mammals (warm-blooded, hair/fur, live birth & milk), Birds (warm-blooded, feathers & hard eggs), Reptiles (cold-blooded, dry scaly skin & leathery land eggs), Amphibians (cold-blooded, moist skin, water tadpole larvae), Fish (cold-blooded, wet scales & gills). Invertebrates include 6-legged insects, 8-legged arachnids (spiders), molluscs (snails), and annelid worms.',
+        example: 'Notice whales look fish-shaped yet breathe lungs, produce milk, and nourish babies—making them aquatic mammals!'
+      },
+      {
+        heading: 'Microorganisms: Microscopic Friends & Foes',
+        detail: 'Microorganisms (bacteria, yeast fungi, algae, viruses) are mostly single-celled life invisible without microscopes. Helpful microbes turn bread dough fluffy (yeast), set creamy yoghurt, clean sewage, rot autumn leaves back into rich humus, and produce antibiotics like penicillin—whereas harmful pathogens cause colds, tummy bugs, or tooth decay.',
+        example: 'Yeast feeds on dough sugars in warm kitchens, burping harmless carbon dioxide bubbles that lift soft loaves!'
+      }
+    ],
+    didYouKnow: [
+      'Alexander Fleming discovered life-saving antibiotic penicillin in 1928 entirely by noticing clean mould killing bacteria on a stray petri dish!',
+      'Mushroom fungi were once mistaken for weird colourless plants—until microscopes proved they cannot photosynthesise at all and form their own Kingdom!'
+    ],
+    myths: [
+      {
+        myth: 'All bacteria and moulds are dangerous germs that harm humans.',
+        truth: 'Most microbes help us survive: gut bacteria digest fibre, yeast bakes bread, soil microbes recycle dead leaves into forest nutrients, and moulds produce medicine.'
+      },
+      {
+        myth: 'Bats are birds because they fly, and dolphins are fish because they live underwater.',
+        truth: 'Classification tracks body traits, not just where they travel! Furred live-birthing bats and lung-breathing dolphins are both warm-blooded mammals.'
+      }
+    ],
+    miniCheck: {
+      question: 'Why are ferns, pine conifers, and green mosses grouped separately from apple trees and dandelions under Plant Classification?',
+      options: [
+        'Non-flowering plants reproduce cleanly via tiny spores or woody pine cones instead of petals and flowers.',
+        'Non-flowering plants live strictly inside dark volcanoes.',
+        'Mosses breathe through scaly lungs rather than roots or leaves.'
+      ],
+      correctIndex: 0,
+      explanation: 'Plants divide broadly into flowering (petals/fruit) vs non-flowering (conifer cones, fern/moss spores).'
+    },
+    glossary: [
+      { term: 'Classification Key', meaning: 'A step-by-step yes/no question tree identifying organisms by clear visible traits.', example: 'Used to separate beetles from spiders cleanly by counting legs (6 vs 8).' },
+      { term: 'Microorganism', meaning: 'Tiny microscopic living organism such as bacteria, yeast fungi, or protists.', example: 'Yeast turns flat flour paste into airy risen bread.' },
+      { term: 'Cold-blooded', meaning: 'Animals (fish, amphibians, reptiles) whose body temperature rises and falls with surroundings.', example: 'Lizards bask on sunny morning stones to warm muscles.' },
+      { term: 'Conifer', meaning: 'Non-flowering tree carrying needle leaves and woody seed cones.', example: 'Scots pine trees thrive through icy Highland winters.' }
+    ],
+    paragraphs: [
+      'Following Carl Linnaeus’s system, scientists sort living organisms cleanly using shared observable features across broad groups: Animals, Plants, Fungi, and Microorganisms.',
+      'Animals split into Vertebrates (Mammals, Birds, Reptiles, Amphibians, Fish—classified by blood warmth, skin covering, gills/lungs, and eggs/milk) versus Invertebrates (Insects with 6 legs, Arachnids with 8 legs, Molluscs, Worms).',
+      'Plants divide mainly into Flowering plants (producing petals and fruit seeds) versus Non-flowering plants (conifers making cones, plus ferns and mosses reproducing via spores).',
+      'Microorganisms are living forms too small for naked eyes: helpful microbes ferment yoghurt, leaven bread with yeast, recycle soil humus, and make antibiotics, whereas harmful pathogens cause illnesses.'
+    ],
+    keyWords: ['Carl Linnaeus', 'vertebrate', 'microorganism', 'yeast', 'non-flowering', 'arachnid'],
+    questions: [
+      {
+        id: 'y6_cl_q01',
+        tier: 1,
+        interactionMode: 'mcq',
+        promptText: 'Which vertebrate class is warm-blooded, covered in hair or fur, breathes air with lungs, and feeds newborns with milk?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Reptiles' },
+            { id: 'B', label: 'Mammals' },
+            { id: 'C', label: 'Amphibians' },
+            { id: 'D', label: 'Fish' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Check Point 2 and the Vertebrate classes in your Core Guide.', 'Humans, foxes, bats, and whales all share milk-feeding and warm blood.', 'Mammals nourish young with milk and have fur or hair.'],
+        explanation: 'Mammals are warm-blooded lung breathers that suckle young on milk.'
+      },
+      {
+        id: 'y6_cl_q02',
+        tier: 1,
+        interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the two-word name of the Swedish scientist in point 1 whose classification system sorts organisms by shared observable features.',
+        payload: { paraCue: 'Point 1', acceptedAnswers: ['carl linnaeus'] },
+        hints: ['Read the opening line of Point 1 carefully.', 'His surname starts with L.', '"Carl Linnaeus" created modern binomial naming and classification ranks.'],
+        explanation: 'Carl Linnaeus introduced modern systematic taxonomy grouping related living organisms.'
+      },
+      {
+        id: 'y6_cl_q03',
+        tier: 1,
+        interactionMode: 'cloze',
+        promptText: 'Classify ferns, pines, and woodland mosses from point 3:',
+        payload: {
+          sentenceParts: ['Ferns, conifers, and mosses belong to ', ' because they produce cones or spores instead of petals.'],
+          options: [
+            'non-flowering plants',
+            'warm-blooded mammals',
+            'eight-legged arachnids',
+            'flowering garden roses'
+          ],
+          answer: 'non-flowering plants'
+        },
+        hints: ['Check Point 3 carefully.', 'Only some plants make brightly coloured blossoms.', 'Conifers, ferns, and mosses are non-flowering plants.'],
+        explanation: 'Plants fall broadly into flowering (angiosperms) and non-flowering groups (conifers, ferns, mosses).'
+      },
+      {
+        id: 'y6_cl_q04',
+        tier: 1,
+        interactionMode: 'mcq',
+        promptText: 'Which everyday kitchen ingredient is actually a helpful microscopic fungus?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Baker’s yeast making bread dough rise with carbon dioxide bubbles' },
+            { id: 'B', label: 'Coarse sedimentary sea salt grains' },
+            { id: 'C', label: 'Refined stainless-steel spoon handles' },
+            { id: 'D', label: 'Pure chalk dust' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Check Point 4 on your Study Guide.', 'Living single-celled fungi wake up in warm sugar water and dough.', 'Yeast fungi ferment sugars gently to aerate spongy bread loaves.'],
+        explanation: 'Yeast is a single-celled fungus whose gas respiration puffs dough light and airy.'
+      },
+      {
+        id: 'y6_cl_q05',
+        tier: 2,
+        interactionMode: 'mcq',
+        promptText: 'You spot a shiny creature beside a pond with 8 jointed legs and 2 body segments (no wings or antennae). Which invertebrate subgroup does it belong to?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Insects (which always have 6 legs and 3 body sections)' },
+            { id: 'B', label: 'Arachnids (such as spiders and scorpions)' },
+            { id: 'C', label: 'Amphibians (which have backbones)' },
+            { id: 'D', label: 'Molluscs (soft boneless slugs/snails with no jointed legs)' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Compare Point 2’s invertebrate leg counts cleanly!', '6 legs = insect; 8 legs = arachnid.', '8 jointed legs without wings places it squarely in Arachnids.'],
+        explanation: 'Arachnids (spiders, ticks, harvestmen) consistently carry 8 jointed legs and 2 main body parts.'
+      },
+      {
+        id: 'y6_cl_q06',
+        tier: 2,
+        interactionMode: 'mcq',
+        promptText: 'Why are frogs, toads, and newts grouped as AMPHIBIANS rather than REPTILES even though both are cold-blooded?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Amphibians have smooth moist permeable skin and begin life breathing underwater as tadpoles before lungs develop, unlike dry scaly land-egg reptiles' },
+            { id: 'B', label: 'Amphibians wear warm dry feathers while reptiles wear wool' },
+            { id: 'C', label: 'Reptiles contain zero backbones inside their tails' },
+            { id: 'D', label: 'Amphibians photosynthesise sugars through mossy leaves' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Notice the word amphibian ("double life": water tadpoles -> land frogs) plus skin difference!', 'Lizards/snakes have dry scaly waterproof skin; frogs have damp porous skin.', 'Both life-cycle water link and moist skin distinguish amphibians clearly.'],
+        explanation: 'Dry scales vs damp skin and metamorphosis cleanly divide reptiles from amphibians.'
+      },
+      {
+        id: 'y6_cl_q07',
+        tier: 2,
+        interactionMode: 'cloze',
+        promptText: 'Evaluate why "Does it live in the ocean?" is a POOR question inside a scientific branching key sorting whales from sharks:',
+        payload: {
+          sentenceParts: ['Good branching key questions test ', ' instead of shared habitats.'],
+          options: [
+            'observable permanent body structures like gills vs lungs or fur vs scales',
+            'random pet nicknames given by school friends',
+            'whether animals feel happy on rainy Tuesdays',
+            'exact depth an animal swam last summer'
+          ],
+          answer: 'observable permanent body structures like gills vs lungs or fur vs scales'
+        },
+        hints: ['Both whales (mammals) and sharks (fish) swim in oceans!', 'To separate them accurately, ask about body anatomy (breathing air through blowhole lungs + hair/milk vs gill slits + wet scales).', 'Classification keys rely on observable anatomical characteristics.'],
+        explanation: 'Shared habitats mislead; permanent anatomy like gills vs lungs sorts whales accurately with mammals.'
+      },
+      {
+        id: 'y6_cl_q08',
+        tier: 2,
+        interactionMode: 'mcq',
+        promptText: 'Imagine ALL soil bacteria and saprotrophic fungi vanished from a British oak woodland overnight. What would happen to autumn’s thick blanket of dead leaves and fallen logs?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Dead leaves and twigs would pile up endlessly without rotting back into rich mineral humus, starving new plant growth' },
+            { id: 'B', label: 'Fallen oak leaves would turn into pure magnetic iron nails' },
+            { id: 'C', label: 'Tree roots would rise upward out of the ground chasing bees' },
+            { id: 'D', label: 'Woodland streams would evaporate instantly into limestone' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Check Point 4 on helpful soil microbes.', 'Who acts as nature’s microscopic recycling crew breaking down dead wood and leaves?', 'Without decomposer microbes, dead matter never returns locked nutrients to forest topsoil!'],
+        explanation: 'Decomposer bacteria and fungi recycle dead organisms into fertile soil minerals essential for ecosystems.'
+      },
+      {
+        id: 'y6_cl_q09',
+        tier: 3,
+        interactionMode: 'mcq',
+        promptText: 'Both a flying bat and a flying barn owl hunt mice at midnight with wide wings. Why do scientists place bats with hedgehogs and whales instead of placing them with owls?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Classification groups shared evolutionary anatomy (bats have warm fur, jaws with teeth, and milk glands like other mammals; owls have feathers, beaks, and hard eggs)' },
+            { id: 'B', label: 'Because bats only fly backwards while owls fly sideways' },
+            { id: 'C', label: 'Because hedgehogs taught bats how to hunt earthworms' },
+            { id: 'D', label: 'Because owls lack backbones while bats carry granite spines' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Look at deeper inherited characteristics rather than just “can it fly?”.', 'Does a bat lay hard-shelled eggs or grow feathers?', 'No—fur, live birth, teeth, and milk put bats squarely with Mammals!'],
+        explanation: 'True taxonomic grouping mirrors shared inherited anatomy and ancestry rather than superficial behaviour like flight.'
+      },
+      {
+        id: 'y6_cl_q10',
+        tier: 3,
+        interactionMode: 'mcq',
+        promptText: 'An investigation sets three identical sealed damp bread slices in Petri dishes for 7 days: Slice 1 chilled at 4°C (fridge), Slice 2 warm at 25°C, Slice 3 dried crisp in a warm oven before sealing. Which question is being explored fairly?',
+        payload: {
+          options: [
+            { id: 'A', label: 'How temperature AND moisture affect how fast microscopic mould fungus grows across bread' },
+            { id: 'B', label: 'Whether bread slices conduct higher voltage than copper cables' },
+            { id: 'C', label: 'Why wheat seeds float across oceans cleanly' },
+            { id: 'D', label: 'How owls classify sedimentary chalk rocks' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Notice what differed between Slice 1 (cold + damp), Slice 2 (warm + damp), vs Slice 3 (warm + dry)!', 'Mould fungi thrive on moisture, food starch, and mild warmth.', 'Comparing cold vs dry shows both moisture and warmth control microbial mould growth.'],
+        explanation: 'Cold refrigeration slows microbial metabolism while drying removes vital moisture required for fungal growth.'
+      },
+      {
+        id: 'y6_cl_q11',
+        tier: 3,
+        interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the single word in point 4 naming helpful medicines made using certain harmless moulds.',
+        payload: { paraCue: 'Point 4', acceptedAnswers: ['antibiotics', 'penicillin'] },
+        hints: ['Check the middle of Point 4 carefully (after yeast and humus).', 'Alexander Fleming discovered penicillin—one of the world’s first _____.', '"antibiotics" fight harmful bacterial infections safely.'],
+        explanation: 'Certain moulds secrete natural chemicals developed into life-saving bacterial antibiotics.'
+      },
+      {
+        id: 'y6_cl_q12',
+        tier: 3,
+        interactionMode: 'mcq',
+        promptText: 'Why do Linnaeus’s scientific two-part Latin names (like *Apis mellifera* for Western honeybee or *Quercus robur* for English oak) still help researchers across the UK, Japan, and Brazil today?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Every species keeps ONE unambiguous international scientific name, preventing confusion from shifting regional nicknames' },
+            { id: 'B', label: 'Because living trees only obey instructions spoken in classical Latin' },
+            { id: 'C', label: 'Because binomial names make small microorganisms grow big enough to see bare-eyed' },
+            { id: 'D', label: 'Because local names like oak and daddy-long-legs mean identical species in every country' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Think of words like "robins" (completely different bird in UK vs USA!) or "daddy-long-legs" (crane fly vs spider)!', 'One strict Latin two-word identifier avoids every translation mix-up.', 'Scientific naming ensures scientists worldwide study the exact same species.'],
+        explanation: 'Unambiguous Latin binomial names bypass conflicting common nicknames across regions and languages.'
       }
     ]
   }

@@ -48,8 +48,9 @@ function buildQuestionSignature(q) {
       ans: p.answer ?? p.answerSentenceIndices ?? p.acceptedAnswers
     });
   }
-  if (q.moduleId === 'science') {
+  if (q.studyCard) {
     return JSON.stringify({
+      moduleId: q.moduleId,
       studyId: q.studyCard?.id,
       mode: q.interactionMode,
       prompt: q.promptText,
@@ -138,7 +139,11 @@ test('Flow 2: Random Evaluations (Pulse 8q, Deep 14q, Mock 10q) produce zero rep
     { label: 'maths', filter: { moduleIds: ['maths'] } },
     { label: 'english-spag', filter: { moduleIds: ['english-spag'] } },
     { label: 'english-reading', filter: { moduleIds: ['english-reading'] } },
-    { label: 'science', filter: { moduleIds: ['science'] } }
+    { label: 'science', filter: { moduleIds: ['science'] } },
+    { label: 'history', filter: { moduleIds: ['history'] } },
+    { label: 'geography', filter: { moduleIds: ['geography'] } },
+    { label: 'computing', filter: { moduleIds: ['computing'] } },
+    { label: 'english-writing', filter: { moduleIds: ['english-writing'] } }
   ];
 
   for (const yearGroup of ['year3', 'year6']) {
@@ -289,6 +294,14 @@ test('Flow 5: Cross-session rolling history prevents repeating questions across 
     { moduleId: 'english-reading', yearGroup: 'year6', topicId: 'reading_y6_poetry', tier: 3 },
     { moduleId: 'science', yearGroup: 'year3', topicId: 'sci_y3_light', tier: 1 },
     { moduleId: 'science', yearGroup: 'year6', topicId: 'sci_y6_circuits', tier: 3 },
+    { moduleId: 'history', yearGroup: 'year3', topicId: 'hist_y3_romans', tier: 1 },
+    { moduleId: 'history', yearGroup: 'year6', topicId: 'hist_y6_greece', tier: 3 },
+    { moduleId: 'geography', yearGroup: 'year3', topicId: 'geo_y3_water_rivers', tier: 1 },
+    { moduleId: 'geography', yearGroup: 'year6', topicId: 'geo_y6_maps_grids', tier: 3 },
+    { moduleId: 'computing', yearGroup: 'year3', topicId: 'comp_y3_algorithms', tier: 1 },
+    { moduleId: 'computing', yearGroup: 'year6', topicId: 'comp_y6_selection_vars', tier: 3 },
+    { moduleId: 'english-writing', yearGroup: 'year3', topicId: 'writ_y3_dialogue_openers', tier: 1 },
+    { moduleId: 'english-writing', yearGroup: 'year6', topicId: 'writ_y6_atmosphere', tier: 3 },
     { moduleId: 'maths', yearGroup: 'year3', topicId: 'fractions', tier: 1 }
   ];
 
@@ -313,7 +326,7 @@ test('Flow 5: Cross-session rolling history prevents repeating questions across 
   }
 });
 
-test('Flow 6: Every individual curriculum objective (59 objectives x all tiers) generates 10 unique items', async () => {
+test('Flow 6: Every individual curriculum objective across all modules (x all tiers) generates 10 unique items', async () => {
   const registry = await loadRealRegistry();
   const objectives = registry.curriculum.getObjectives();
 

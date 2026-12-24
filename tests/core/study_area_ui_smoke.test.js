@@ -5,8 +5,13 @@ import mathsModule from '../../public/modules/maths/module.js';
 import spagModule from '../../public/modules/english-spag/module.js';
 import readingModule from '../../public/modules/english-reading/module.js';
 import scienceModule from '../../public/modules/science/module.js';
+import historyModule from '../../public/modules/history/module.js';
+import geographyModule from '../../public/modules/geography/module.js';
+import computingModule from '../../public/modules/computing/module.js';
+import writingModule from '../../public/modules/english-writing/module.js';
 import { CurriculumGraph } from '../../public/core/curriculum.js';
 import { renderHomeScreen } from '../../public/core/ui/home.js';
+import { renderStudySubjectScreen, renderStudyUnitScreen } from '../../public/core/ui/study_view.js';
 import { renderEvaluateView } from '../../public/core/ui/evaluate_view.js';
 import { renderSettingsView } from '../../public/core/ui/settings_view.js';
 import { renderStageScreen } from '../../public/core/ui/stage.js';
@@ -14,8 +19,17 @@ import { createStandardInputState } from '../../public/core/ui/standard_renderer
 import { buildPrintableItems, renderPrintView } from '../../public/core/ui/print_view.js';
 import { createDefaultWorkspace } from '../../public/core/storage.js';
 
-test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Science Study Area cleanly', () => {
-  const mods = [mathsModule, spagModule, readingModule, scienceModule];
+test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 Study Subjects', () => {
+  const mods = [
+    mathsModule,
+    spagModule,
+    readingModule,
+    scienceModule,
+    historyModule,
+    geographyModule,
+    computingModule,
+    writingModule
+  ];
   const byId = new Map(mods.map(m => [m.id, m]));
   const registry = {
     curriculum: new CurriculumGraph(mods),
@@ -29,7 +43,7 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
   const ws = createDefaultWorkspace();
   const prof = ws.profiles[0];
 
-  // 1. Default Core tab shows Exam Core (3) + Study Area switcher button, and keeps Science cards in Study tab
+  // 1. Core Home keeps SATs & Exam Core (3) separate from Study Area (5)
   const coreHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
@@ -38,11 +52,11 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
     homeArea: 'core'
   });
   assert.match(coreHomeHTML, /Exam Core &amp; SATs \(3\)/);
-  assert.match(coreHomeHTML, /Study Area \(1\)/);
+  assert.match(coreHomeHTML, /Study Area \(5\)/);
   assert.match(coreHomeHTML, /Mathematics/);
-  assert.doesNotMatch(coreHomeHTML, /Plants &amp; Water Transport/);
+  assert.doesNotMatch(coreHomeHTML, /Open History Topics/);
 
-  // 2. Study Area tab shows Science Study cards without Exam SATs countdown pressure
+  // 2. Study Area Level 1 shows Subject Selection Shelf (all 5 subjects, no crowded topic cards)
   const studyHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
@@ -51,11 +65,48 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
     homeArea: 'study'
   });
   assert.match(studyHomeHTML, /Broader Curriculum Study Area/);
-  assert.match(studyHomeHTML, /Plants &amp; Water Transport/);
-  assert.match(studyHomeHTML, /Quick Check: Science/);
+  assert.match(studyHomeHTML, /Choose a Subject to Explore/);
+  assert.match(studyHomeHTML, /Open Science Topics →/);
+  assert.match(studyHomeHTML, /Open History Topics →/);
+  assert.match(studyHomeHTML, /Open Geography Topics →/);
+  assert.match(studyHomeHTML, /Open Computing Topics →/);
+  assert.match(studyHomeHTML, /Open English Writing Topics →/);
+  assert.doesNotMatch(studyHomeHTML, /Plants &amp; Water Transport/);
   assert.doesNotMatch(studyHomeHTML, /Start Today’s Tailored Prep/);
 
-  // 3. Evaluate view shows Core Domain Heatmap separately from Study Area Progress
+  // 3. Study Area Level 2 Subject Page shows Sub-Topics, Takeaways, Visual Lessons & Explore buttons
+  const historySubjectHTML = renderStudySubjectScreen({
+    subjectId: 'history',
+    workspace: ws,
+    profile: prof,
+    registry
+  });
+  assert.match(historySubjectHTML, /← Study Subjects/);
+  assert.match(historySubjectHTML, /Interactive Visual Lessons:/);
+  assert.match(historySubjectHTML, /Stone Age to Iron Age/);
+  assert.match(historySubjectHTML, /data-open-study-unit="hist_y3_romans"/);
+  assert.match(historySubjectHTML, /Explore &amp; Learn →/);
+
+  // 4. Study Area Level 3 Interactive 4-Step Learning Book across all 4 steps
+  for (const [stepIdx, expectedRe] of [
+    [0, /Real-World Wonder/],
+    [1, /Detailed Topic Breakdown/],
+    [2, /Watch Out! Myth vs Truth/],
+    [3, /Key Subject Vocabulary/]
+  ]) {
+    const unitHTML = renderStudyUnitScreen({
+      moduleId: 'history',
+      topicId: 'hist_y3_romans',
+      studyUnitState: { stepIdx, miniAnswer: stepIdx === 2 ? 0 : null },
+      registry
+    });
+    assert.match(unitHTML, expectedRe);
+    if (stepIdx === 0) assert.match(unitHTML, /<svg/);
+    if (stepIdx === 2) assert.match(unitHTML, /Interactive Quick Brain-Teaser/);
+    if (stepIdx === 3) assert.match(unitHTML, /Ready to Check What Stuck\?/);
+  }
+
+  // 5. Evaluate view shows Core Domain Heatmap separately from Study Area Progress
   const evalHTML = renderEvaluateView({
     workspace: ws,
     profile: prof,
@@ -64,18 +115,22 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
   });
   assert.match(evalHTML, /Core Exam Content Domain Depth Heatmap/);
   assert.match(evalHTML, /Study Area Domain Progress/);
-  assert.match(evalHTML, /Eval: Science/);
+  assert.match(evalHTML, /Eval: History/);
+  assert.match(evalHTML, /Eval: Geography/);
+  assert.match(evalHTML, /Eval: Computing/);
+  assert.match(evalHTML, /Eval: English Writing/);
 
-  // 4. Settings allows toggling Study modules on/off cleanly
+  // 6. Settings allows toggling any Study module on/off cleanly
   const settingsHTML = renderSettingsView({
     workspace: ws,
     profile: prof,
     registry
   });
   assert.match(settingsHTML, /data-toggle-module="science"/);
+  assert.match(settingsHTML, /data-toggle-module="history"/);
   assert.match(settingsHTML, /Show in Study Area on Home/);
 
-  ws.settings.hiddenModules = ['science'];
+  ws.settings.hiddenModules = ['history'];
   const hiddenHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
@@ -83,9 +138,10 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
     selectedModuleFilter: 'all',
     homeArea: 'study'
   });
-  assert.doesNotMatch(hiddenHomeHTML, /Plants &amp; Water Transport/);
+  assert.doesNotMatch(hiddenHomeHTML, /Open History Topics/);
+  assert.match(hiddenHomeHTML, /Open Geography Topics/);
 
-  // 5. Stage Phase 1 Study-First Cover + Phase 2 Open-Book Science Check
+  // 7. Stage Phase 1 Study-First Cover + Phase 2 Open-Book Study Check
   const sciQ = scienceModule.generateQuestion({
     yearGroup: 'year6',
     topicId: 'sci_y6_circuits',
@@ -140,10 +196,10 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
   assert.match(sciOpenHTML, /id="toggle-passage-btn"/);
   assert.doesNotMatch(sciOpenHTML, /dock-scratch-panel/);
 
-  // 6. Shared-unit Science Print Worksheet includes illustrated Study Guide box above Q1..Q12
+  // 8. Print Worksheet works across Geography & Science with illustrated Study Guide
   const printState = {
-    moduleId: 'science',
-    topicId: 'sci_y6_circuits',
+    moduleId: 'geography',
+    topicId: 'geo_y6_maps_grids',
     rung: 'core',
     items: [],
     gapSpecs: null
@@ -155,7 +211,7 @@ test('Home, Evaluate, Settings, Stage, and Print separate Core Exam Prep vs Scie
     profile: prof,
     printState
   });
-  assert.match(printHTML, /Circuit Symbols/);
+  assert.match(printHTML, /Ordnance Survey Maps/);
   assert.match(printHTML, /<svg/);
   assert.match(printHTML, /<strong>1\.<\/strong>/);
   assert.doesNotMatch(printHTML, /undefined/);

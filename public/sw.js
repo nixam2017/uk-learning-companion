@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v8';
+const CACHE_NAME = 'uk-primary-companion-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -51,7 +51,33 @@ const CORE_ASSETS = [
   './modules/science/lessons.js',
   './modules/science/widgets.js',
   './modules/science/units_y3.js',
-  './modules/science/units_y6.js'
+  './core/ui/study_view.js',
+  './modules/shared/study_engine.js',
+  './modules/science/units_y6.js',
+  './modules/history/module.js',
+  './modules/history/curriculum.js',
+  './modules/history/widgets.js',
+  './modules/history/lessons.js',
+  './modules/history/units_y3.js',
+  './modules/history/units_y6.js',
+  './modules/geography/module.js',
+  './modules/geography/curriculum.js',
+  './modules/geography/widgets.js',
+  './modules/geography/lessons.js',
+  './modules/geography/units_y3.js',
+  './modules/geography/units_y6.js',
+  './modules/computing/module.js',
+  './modules/computing/curriculum.js',
+  './modules/computing/widgets.js',
+  './modules/computing/lessons.js',
+  './modules/computing/units_y3.js',
+  './modules/computing/units_y6.js',
+  './modules/english-writing/module.js',
+  './modules/english-writing/curriculum.js',
+  './modules/english-writing/widgets.js',
+  './modules/english-writing/lessons.js',
+  './modules/english-writing/units_y3.js',
+  './modules/english-writing/units_y6.js'
 ];
 
 self.addEventListener('install', event => {

@@ -14,7 +14,8 @@ const SCIENCE_LESSONS = [
     y3ObjectiveId: 'science.year3.forces_magnets',
     coversObjectives: [
       'science.year6.electricity_circuits',
-      'science.year3.forces_magnets'
+      'science.year3.forces_magnets',
+      'science.year3.animals_skeletons'
     ],
     practiceTier: 2,
     shortLabel: 'Series Circuits & Brightness',
@@ -86,9 +87,11 @@ const SCIENCE_LESSONS = [
       'science.year3.light_shadows',
       'science.year3.plants_growth',
       'science.year3.rocks_fossils',
+      'science.year3.animals_skeletons',
       'science.year6.light_enquiry',
       'science.year6.circulation_heart',
-      'science.year6.evolution_adaptation'
+      'science.year6.evolution_adaptation',
+      'science.year6.classification_habitats'
     ],
     practiceTier: 2,
     shortLabel: 'Fair Testing & Shadow Size',

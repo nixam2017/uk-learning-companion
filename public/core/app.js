@@ -32,14 +32,22 @@ import { renderPlannerView } from './ui/planner_view.js';
 import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
 import { renderSettingsView } from './ui/settings_view.js';
 import { findConceptLesson, renderLessonView } from './ui/lesson_view.js';
+import { renderStudySubjectScreen, renderStudyUnitScreen } from './ui/study_view.js';
 
 let workspace = null;
 let registry = null;
 
 const uiState = {
-  screen: 'home', // 'home' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings' | 'lesson'
+  screen: 'home', // 'home' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings' | 'lesson'
   homeArea: 'core', // 'core' | 'study'
   moduleFilter: 'all',
+  studySubjectId: null,
+  studyUnit: {
+    moduleId: null,
+    topicId: null,
+    stepIdx: 0,
+    miniAnswer: null
+  },
   lastGapReport: null,
   timerHandle: null,
   lessonTimerHandle: null,
@@ -182,8 +190,12 @@ function prepareCurrentQuestion(q) {
   uiState.stage.questionStartedAt = Date.now();
 }
 
-function startPracticeSprint({ label, items, timerEnabled = false }) {
+function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledgedIds = [] }) {
   if (!items.length) return;
+  const ackMap = {};
+  for (const id of preAcknowledgedIds) {
+    if (id) ackMap[id] = true;
+  }
   uiState.stage = {
     ...uiState.stage,
     mode: 'practice',
@@ -194,7 +206,7 @@ function startPracticeSprint({ label, items, timerEnabled = false }) {
     outcomes: Array(items.length).fill(null),
     parallelAdded: 0,
     dockMode: 'numpad',
-    acknowledgedPassages: {},
+    acknowledgedPassages: ackMap,
     hidePassage: false,
     timerEnabled: Boolean(timerEnabled)
   };
@@ -275,7 +287,7 @@ function buildItemsFromSpecs(specs) {
   return items;
 }
 
-function startTopicSprint(moduleId, topicId, rung) {
+function startTopicSprint(moduleId, topicId, rung, options = {}) {
   const mod = registry.getModule(moduleId);
   if (!mod) return;
   const yg = activeProfile().yearGroup || 'year3';
@@ -301,7 +313,8 @@ function startTopicSprint(moduleId, topicId, rung) {
   startPracticeSprint({
     label: topicMeta?.title || mod.title,
     items,
-    timerEnabled: yg === 'year6' && (workspace.settings.satsPacing || topicMeta?.paper?.includes('Paper 1'))
+    timerEnabled: yg === 'year6' && (workspace.settings.satsPacing || topicMeta?.paper?.includes('Paper 1')),
+    preAcknowledgedIds: options.preAcknowledge && preferredPassageId ? [preferredPassageId] : []
   });
 }
 
@@ -598,6 +611,20 @@ function render() {
       selectedModuleFilter: uiState.moduleFilter,
       homeArea: uiState.homeArea
     });
+  } else if (uiState.screen === 'study-subject') {
+    body = renderStudySubjectScreen({
+      subjectId: uiState.studySubjectId,
+      workspace,
+      profile: prof,
+      registry
+    });
+  } else if (uiState.screen === 'study-unit') {
+    body = renderStudyUnitScreen({
+      moduleId: uiState.studyUnit.moduleId,
+      topicId: uiState.studyUnit.topicId,
+      studyUnitState: uiState.studyUnit,
+      registry
+    });
   } else if (uiState.screen === 'stage') {
     body = renderStageScreen({
       stageState: uiState.stage,
@@ -694,6 +721,97 @@ function bindEvents() {
       uiState.homeArea = btn.dataset.homeArea;
       uiState.moduleFilter = 'all';
       render();
+    };
+  });
+
+  document.querySelectorAll('[data-study-back-subjects]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = 'study';
+      navigate('home');
+    };
+  });
+
+  document.querySelectorAll('[data-open-study-subject]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = 'study';
+      uiState.studySubjectId = btn.dataset.openStudySubject;
+      navigate('study-subject');
+    };
+  });
+
+  document.querySelectorAll('[data-open-study-unit]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = 'study';
+      uiState.studySubjectId = btn.dataset.studyModule;
+      uiState.studyUnit = {
+        moduleId: btn.dataset.studyModule,
+        topicId: btn.dataset.openStudyUnit,
+        stepIdx: 0,
+        miniAnswer: null
+      };
+      navigate('study-unit');
+    };
+  });
+
+  document.querySelectorAll('[data-study-step]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.studyUnit.stepIdx = Number(btn.dataset.studyStep);
+      render();
+    };
+  });
+
+  const studyPrev = document.getElementById('study-prev-btn');
+  if (studyPrev) {
+    studyPrev.onclick = () => {
+      uiState.studyUnit.stepIdx = Math.max(0, (uiState.studyUnit.stepIdx || 0) - 1);
+      render();
+    };
+  }
+
+  const studyNext = document.getElementById('study-next-btn');
+  if (studyNext) {
+    studyNext.onclick = () => {
+      uiState.studyUnit.stepIdx = Math.min(3, (uiState.studyUnit.stepIdx || 0) + 1);
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-study-minicheck]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.studyUnit.miniAnswer = Number(btn.dataset.studyMinicheck);
+      render();
+    };
+  });
+
+  const studySpeak = document.getElementById('study-speak-btn');
+  if (studySpeak) {
+    studySpeak.onclick = () => {
+      const mod = registry.getModule(uiState.studyUnit.moduleId);
+      const unit = mod && typeof mod.getStudyUnit === 'function'
+        ? mod.getStudyUnit(uiState.studyUnit.topicId)
+        : null;
+      if (!unit) return;
+      const parts = [unit.title, unit.hook || '', ...(unit.paragraphs || [])];
+      platform.speakText(parts.filter(Boolean).join('. '));
+    };
+  }
+
+  document.querySelectorAll('[data-start-studied-quiz]').forEach(btn => {
+    btn.onclick = () => startTopicSprint(
+      btn.dataset.studyModule,
+      btn.dataset.studyTopic,
+      btn.dataset.startStudiedQuiz || 'core',
+      { preAcknowledge: true }
+    );
+  });
+
+  document.querySelectorAll('[data-print-study-topic]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.print.gapSpecs = null;
+      uiState.print.moduleId = btn.dataset.printStudyModule;
+      uiState.print.topicId = btn.dataset.printStudyTopic;
+      uiState.print.items = [];
+      navigate('print');
     };
   });
 

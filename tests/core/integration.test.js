@@ -7,7 +7,7 @@ import { loadModuleRegistry } from '../../public/core/registry.js';
 import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from '../../public/core/diagnostic.js';
 import { getDefaultStatutoryTests, generateTodayPrepPlan } from '../../public/core/planner.js';
 
-test('end-to-end multi-module registry loads real maths and english-spag modules and runs cross-subject evaluation & SATs prep', async () => {
+test('end-to-end multi-module registry loads all 8 Core and Study modules cleanly and separates SATs prep', async () => {
   const publicDir = path.resolve(process.cwd(), 'public');
   const manifestPath = path.join(publicDir, 'modules.json');
   const manifestJson = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
@@ -23,12 +23,15 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
   });
 
   assert.equal(registry.loadErrors.length, 0, JSON.stringify(registry.loadErrors));
-  assert.equal(registry.listModules().length, 4);
-  assert.ok(registry.getModule('maths'));
-  assert.ok(registry.getModule('english-spag'));
-  assert.ok(registry.getModule('english-reading'));
-  assert.ok(registry.getModule('science'));
-  assert.equal(registry.getModuleRole('science'), 'study');
+  assert.equal(registry.listModules().length, 8);
+  for (const coreId of ['maths', 'english-spag', 'english-reading']) {
+    assert.ok(registry.getModule(coreId), `missing core ${coreId}`);
+    assert.equal(registry.getModuleRole(coreId), 'core');
+  }
+  for (const studyId of ['science', 'history', 'geography', 'computing', 'english-writing']) {
+    assert.ok(registry.getModule(studyId), `missing study ${studyId}`);
+    assert.equal(registry.getModuleRole(studyId), 'study');
+  }
 
   // Cross-subject Year 6 evaluation across Core modules (excludes Study Area science)
   const tests = getDefaultStatutoryTests(new Date(Date.UTC(2026, 11, 19)));
@@ -64,7 +67,9 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
   assert.equal(seenModules.has('maths'), true);
   assert.equal(seenModules.has('english-spag'), true);
   assert.equal(seenModules.has('english-reading'), true);
-  assert.equal(seenModules.has('science'), false);
+  for (const studyId of ['science', 'history', 'geography', 'computing', 'english-writing']) {
+    assert.equal(seenModules.has(studyId), false, `Core eval leaked study module ${studyId}`);
+  }
 
   const report = buildGapReport(session, registry.curriculum);
   assert.ok(report.totalQuestions >= 10);

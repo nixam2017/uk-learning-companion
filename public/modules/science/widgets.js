@@ -144,6 +144,48 @@ export function renderScienceDiagramSVG(kind, opts = {}) {
         </svg>
       `;
 
+    case 'skeleton_muscles':
+      return `
+        <svg viewBox="0 0 380 142" width="100%" style="max-width:400px;" aria-label="Skeleton and paired muscles diagram">
+          <rect x="24" y="18" width="136" height="106" rx="10" fill="var(--surface-alt)" stroke="var(--border)" />
+          <text x="92" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--primary)">Skeleton: 3 Jobs</text>
+          <text x="36" y="58" font-size="10.5" font-weight="700" fill="var(--text)">1. Support upright spine</text>
+          <text x="36" y="80" font-size="10.5" font-weight="700" fill="var(--text)">2. Protect brain &amp; heart</text>
+          <text x="36" y="102" font-size="10.5" font-weight="700" fill="var(--text)">3. Joints enable movement</text>
+
+          <rect x="180" y="18" width="176" height="106" rx="10" fill="var(--accent-bg)" stroke="var(--primary)" />
+          <text x="268" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--primary)">Paired Muscles Pull</text>
+          <line x1="205" y1="62" x2="255" y2="62" stroke="#475569" stroke-width="6" stroke-linecap="round" />
+          <line x1="255" y1="62" x2="295" y2="38" stroke="#475569" stroke-width="5" stroke-linecap="round" />
+          <ellipse cx="232" cy="52" rx="22" ry="9" fill="#ef4444" class="anim-flow-pulse" />
+          <text x="268" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Biceps contracts (shortens)</text>
+          <text x="268" y="105" text-anchor="middle" font-size="10" fill="var(--muted)">Triceps relaxes to bend arm!</text>
+        </svg>
+      `;
+
+    case 'classification_key':
+      return `
+        <svg viewBox="0 0 380 140" width="100%" style="max-width:400px;" aria-label="Carl Linnaeus classification branching key">
+          <rect x="122" y="10" width="136" height="26" rx="6" fill="var(--accent-bg)" stroke="var(--primary)" class="anim-flow-pop" />
+          <text x="190" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--primary)">All Living Things</text>
+          <line x1="190" y1="36" x2="75" y2="60" stroke="var(--border)" stroke-width="2" />
+          <line x1="190" y1="36" x2="190" y2="60" stroke="var(--border)" stroke-width="2" />
+          <line x1="190" y1="36" x2="305" y2="60" stroke="var(--border)" stroke-width="2" />
+          <rect x="20" y="60" width="110" height="28" rx="6" fill="#dcfce7" stroke="#16a34a" class="anim-flow-pop" style="animation-delay:0.2s;" />
+          <text x="75" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">Animals</text>
+          <rect x="140" y="60" width="100" height="28" rx="6" fill="#fef3c7" stroke="#d97706" class="anim-flow-pop" style="animation-delay:0.35s;" />
+          <text x="190" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Plants</text>
+          <rect x="250" y="60" width="116" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" class="anim-flow-pop" style="animation-delay:0.5s;" />
+          <text x="308" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">Microorganisms</text>
+          <text x="75" y="108" text-anchor="middle" font-size="9.5" fill="var(--muted)">Backbone (Vertebrates)</text>
+          <text x="75" y="122" text-anchor="middle" font-size="9.5" fill="var(--muted)">vs Invertebrates</text>
+          <text x="190" y="108" text-anchor="middle" font-size="9.5" fill="var(--muted)">Flowering vs</text>
+          <text x="190" y="122" text-anchor="middle" font-size="9.5" fill="var(--muted)">Non-flowering (Ferns)</text>
+          <text x="308" y="108" text-anchor="middle" font-size="9.5" fill="var(--muted)">Yeast, Bacteria,</text>
+          <text x="308" y="122" text-anchor="middle" font-size="9.5" fill="var(--muted)">Moulds (Microscopic)</text>
+        </svg>
+      `;
+
     case 'periscope_enquiry':
     default:
       return `

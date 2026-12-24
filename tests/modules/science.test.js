@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 
 import scienceModule from '../../public/modules/science/module.js';
 import { validateModuleContract } from '../../public/core/contracts.js';
-import { getAllScienceUnits } from '../../public/modules/science/generators.js';
-import { renderScienceDiagramSVG } from '../../public/modules/science/widgets.js';
 
 function normText(s) {
   return String(s || '')
@@ -21,15 +19,24 @@ test('Science module conforms to SubjectModule v1.0 contract with role study', (
   assert.deepEqual(scienceModule.supportedYears, ['year3', 'year6']);
 });
 
-test('All 8 Science Study Units and 96 questions pass integrity and checkSubmission roundtrips', () => {
-  const units = getAllScienceUnits();
-  assert.equal(units.length, 8);
+test('All 10 statutory Science Study Units and 120 questions pass integrity, rich UI & checkSubmission checks', () => {
+  const units = scienceModule.getStudyUnits();
+  assert.equal(units.length, 10);
 
   let total = 0;
   for (const unit of units) {
     assert.equal(unit.questions.length, 12, `${unit.id} should have 12 questions`);
-    const svg = renderScienceDiagramSVG(unit.diagramKind);
-    assert.match(svg, /<svg/);
+
+    const richUnit = scienceModule.getStudyUnit(unit.topicId);
+    assert.ok(richUnit.diagramHTML.includes('<svg'), `${unit.id} missing SVG diagram`);
+    assert.ok(unit.hook?.length > 15, `${unit.id} missing hook`);
+    assert.ok(unit.takeaways?.length >= 3, `${unit.id} missing takeaways`);
+    assert.ok(unit.deepDive?.length >= 3, `${unit.id} missing deepDive cards`);
+    assert.ok(unit.didYouKnow?.length >= 2, `${unit.id} missing didYouKnow facts`);
+    assert.ok(unit.myths?.length >= 2, `${unit.id} missing myth vs truth pairs`);
+    assert.ok(unit.miniCheck?.options?.length >= 3, `${unit.id} missing miniCheck`);
+    assert.ok(unit.glossary?.length >= 4, `${unit.id} missing glossary`);
+
     const joined = normText(unit.paragraphs.join(' '));
 
     for (const q of unit.questions) {
@@ -66,12 +73,12 @@ test('All 8 Science Study Units and 96 questions pass integrity and checkSubmiss
     }
   }
 
-  assert.equal(total, 96);
+  assert.equal(total, 120);
 });
 
-test('Science objectives yield >= 12 unique items each and animated Concept Lessons work cleanly', () => {
+test('All 10 Science objectives yield >= 12 unique items and animated Concept Lessons work cleanly', () => {
   const { objectives } = scienceModule.getCurriculum();
-  assert.equal(objectives.length, 8);
+  assert.equal(objectives.length, 10);
 
   for (const obj of objectives) {
     const keys = new Set();
@@ -97,7 +104,6 @@ test('Science objectives yield >= 12 unique items each and animated Concept Less
 
   const circuitLesson = scienceModule.getConceptLesson('science.year6.electricity_circuits');
   assert.equal(circuitLesson.tryIt.check({ choice: 'dim' }).correct, true);
-
   const shadowLesson = scienceModule.getConceptLesson('science.year3.light_shadows');
   assert.equal(shadowLesson.tryIt.check({ choice: 'height' }).correct, true);
   assert.equal(scienceModule.listConceptLessons('year3').length, 2);
@@ -106,7 +112,7 @@ test('Science objectives yield >= 12 unique items each and animated Concept Less
 
 test('Science formatPrintable produces clean HTML and displayAnswer across all modes', () => {
   for (const mode of ['mcq', 'cloze', 'find-and-copy']) {
-    const u = getAllScienceUnits('year6').find(unit => unit.questions.some(q => q.interactionMode === mode));
+    const u = scienceModule.getStudyUnits('year6').find(unit => unit.questions.some(q => q.interactionMode === mode));
     const q = u.questions.find(item => item.interactionMode === mode);
     const printed = scienceModule.formatPrintable({ ...q, studyCard: u }, 0);
     assert.ok(printed.html.includes('<strong>1.</strong>'));

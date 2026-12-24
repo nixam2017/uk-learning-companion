@@ -30,6 +30,38 @@
       "version": "1.0.0",
       "role": "study",
       "enabled": true
+    },
+    {
+      "id": "history",
+      "title": "History",
+      "entry": "./modules/history/module.js",
+      "version": "1.0.0",
+      "role": "study",
+      "enabled": true
+    },
+    {
+      "id": "geography",
+      "title": "Geography",
+      "entry": "./modules/geography/module.js",
+      "version": "1.0.0",
+      "role": "study",
+      "enabled": true
+    },
+    {
+      "id": "computing",
+      "title": "Computing",
+      "entry": "./modules/computing/module.js",
+      "version": "1.0.0",
+      "role": "study",
+      "enabled": true
+    },
+    {
+      "id": "english-writing",
+      "title": "English Writing",
+      "entry": "./modules/english-writing/module.js",
+      "version": "1.0.0",
+      "role": "study",
+      "enabled": true
     }
   ]
 }

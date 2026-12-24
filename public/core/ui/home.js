@@ -9,6 +9,7 @@ import { generateTodayPrepPlan } from '../planner.js';
 import { summarizeDomainMastery } from '../mastery.js';
 import { escapeHTML } from './standard_renderers.js';
 import { findConceptLessonForTopic } from './lesson_view.js';
+import { renderStudySubjectDirectoryHTML } from './study_view.js';
 
 export function renderHomeScreen({
   workspace,
@@ -206,9 +207,22 @@ export function renderHomeScreen({
   return `
     <section>
       ${areaSwitchHTML}
-      <div class="hero-grid">${activeArea === 'study' ? studyHeroHTML : `${prepCardHTML}${evalCardHTML}`}</div>
-      ${moduleTabs}
-      <div class="topic-grid">${topicCardsHTML || '<div class="card" style="padding:20px;">No topics enabled for this section and year group.</div>'}</div>
+      ${activeArea === 'study'
+        ? `
+          <div class="hero-grid">${studyHeroHTML}</div>
+          ${renderStudySubjectDirectoryHTML({
+            studyModules,
+            yearGroup: yg,
+            registry,
+            masteryMap,
+            now
+          })}
+        `
+        : `
+          <div class="hero-grid">${prepCardHTML}${evalCardHTML}</div>
+          ${moduleTabs}
+          <div class="topic-grid">${topicCardsHTML || '<div class="card" style="padding:20px;">No topics enabled for this section and year group.</div>'}</div>
+        `}
     </section>
   `;
 }
