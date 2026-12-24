@@ -20,7 +20,7 @@ export function createStandardInputState() {
 
 export function getCueParaIndex(question) {
   const cueSrc = `${question?.payload?.paraCue || ''} ${question?.promptText || ''}`;
-  const match = cueSrc.match(/\b(?:paragraph|stanza)\s+(\d+)/i);
+  const match = cueSrc.match(/\b(?:paragraph|stanza|point)\s+(\d+)/i);
   if (!match) return null;
   const num = Number(match[1]);
   return Number.isInteger(num) && num >= 1 ? num - 1 : null;
@@ -109,6 +109,108 @@ export function renderReadFirstScreen({ question, totalCount = 6, currentIdx = 0
           ${escapeHTML(ctaLabel)}
         </button>
       </div>
+    </article>
+  `;
+}
+
+export function getReferenceBlock(question) {
+  if (question?.passage?.id) {
+    return { kind: 'passage', ...question.passage };
+  }
+  if (question?.studyCard?.id) {
+    return { kind: 'study', ...question.studyCard };
+  }
+  return null;
+}
+
+export function renderStudyFirstScreen({ question, totalCount = 6, currentIdx = 0, isEvaluation = false } = {}) {
+  const card = question?.studyCard;
+  if (!card) return '';
+
+  const points = Array.isArray(card.paragraphs) ? card.paragraphs : [];
+  const keyWords = Array.isArray(card.keyWords) ? card.keyWords : [];
+  const isMidSession = currentIdx > 0;
+  const remainingCount = Math.max(1, totalCount - currentIdx);
+  const ctaLabel = isMidSession
+    ? (isEvaluation ? `I’ve Studied This — Continue Question ${currentIdx + 1} →` : `I’ve Studied This — Next Questions (${remainingCount}) →`)
+    : `I’ve Studied This — Start Questions (${totalCount}) →`;
+
+  return `
+    <article class="card read-first-card" style="border-top-color:#0284c7;">
+      <div class="passage-header">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+            <span class="pill pill-accent">${escapeHTML(card.genre || 'Study Guide')}</span>
+            <span class="pill">Study First · ${points.length} key points</span>
+          </div>
+          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${escapeHTML(card.title)}</h2>
+          <div class="brand-sub">
+            Review the diagram and key ideas before checking what stuck. This study card stays open beside every question.
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Guide</button>
+      </div>
+
+      ${card.diagramHTML ? `<div class="lesson-visual-box">${card.diagramHTML}</div>` : ''}
+
+      <div class="read-first-body">
+        ${points.map((pt, i) => `
+          <p class="passage-para"><span class="passage-para-num" style="background:#e0f2fe;color:#0369a1;">${i + 1}</span>${escapeHTML(pt)}</p>
+        `).join('')}
+      </div>
+
+      ${keyWords.length ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="brand-sub" style="font-weight:700;">Key Vocabulary:</span>
+          ${keyWords.map(kw => `<span class="pill">${escapeHTML(kw)}</span>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="read-first-footer">
+        <span class="brand-sub">Self-paced Study Area — does not lower your SATs Exam score.</span>
+        <button type="button" class="btn btn-primary" id="start-reading-questions-btn" style="min-height:48px;font-size:1rem;">
+          ${escapeHTML(ctaLabel)}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+export function renderStudyBookletHTML(question, { showHideBtn = false } = {}) {
+  const card = question?.studyCard;
+  if (!card) return '';
+
+  const points = Array.isArray(card.paragraphs) ? card.paragraphs : [];
+  const keyWords = Array.isArray(card.keyWords) ? card.keyWords : [];
+  const cueIdx = getCueParaIndex(question);
+
+  return `
+    <article class="card passage-booklet" style="border-top-color:#0284c7;">
+      <div class="passage-header">
+        <div>
+          <span class="pill pill-accent">${escapeHTML(card.genre || 'Study Guide')}</span>
+          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(card.title)}</h3>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Guide</button>
+          ${showHideBtn ? '<button type="button" class="btn btn-sm" id="toggle-passage-btn">Hide Guide</button>' : ''}
+        </div>
+      </div>
+
+      ${card.diagramHTML ? `<div class="lesson-visual-box" style="padding:10px;">${card.diagramHTML}</div>` : ''}
+
+      <div class="passage-body">
+        ${points.map((pt, pIdx) => {
+          const cueCls = cueIdx === pIdx ? ' active-cue' : '';
+          return `<p class="passage-para${cueCls}"><span class="passage-para-num${cueCls}">${pIdx + 1}</span>${escapeHTML(pt)}</p>`;
+        }).join('')}
+      </div>
+
+      ${keyWords.length ? `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${keyWords.map(kw => `<span class="pill">${escapeHTML(kw)}</span>`).join('')}
+        </div>
+      ` : ''}
     </article>
   `;
 }

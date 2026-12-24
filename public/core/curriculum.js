@@ -2,7 +2,7 @@
  * Unified UK National Curriculum Graph (KS1/KS2, Years 1–6) aggregated from registered modules.
  */
 
-import { YEAR_GROUPS } from './contracts.js';
+import { normalizeModuleRole, YEAR_GROUPS } from './contracts.js';
 
 export class CurriculumGraph {
   constructor(modules = []) {
@@ -19,12 +19,14 @@ export class CurriculumGraph {
 
   registerModuleCurriculum(mod) {
     this.modules.set(mod.id, mod);
+    const modRole = normalizeModuleRole(mod.role);
     const curr = mod.getCurriculum();
 
     for (const topic of curr.topics || []) {
       const enriched = {
         ...topic,
         moduleId: mod.id,
+        moduleRole: modRole,
         moduleTitle: mod.title,
         accentColor: mod.accentColor || '#2563eb'
       };
@@ -36,6 +38,7 @@ export class CurriculumGraph {
       const enrichedObj = {
         ...obj,
         moduleId: mod.id,
+        moduleRole: modRole,
         moduleTitle: mod.title,
         keyStage: obj.keyStage || (obj.yearGroup === 'year1' || obj.yearGroup === 'year2' ? 'ks1' : 'ks2'),
         prerequisites: Array.isArray(obj.prerequisites) ? obj.prerequisites : [],
@@ -64,6 +67,7 @@ export class CurriculumGraph {
    */
   getObjectives(filter = {}) {
     const modSet = filter.moduleIds?.length ? new Set(filter.moduleIds) : null;
+    const roleSet = filter.roles?.length ? new Set(filter.roles) : null;
     const domSet = filter.domains?.length ? new Set(filter.domains) : null;
     const tagSet = filter.examTags?.length ? new Set(filter.examTags) : null;
     const idSet = filter.objectiveIds?.length ? new Set(filter.objectiveIds) : null;
@@ -72,6 +76,7 @@ export class CurriculumGraph {
     for (const obj of this.objectives.values()) {
       if (filter.moduleId && obj.moduleId !== filter.moduleId) continue;
       if (modSet && !modSet.has(obj.moduleId)) continue;
+      if (roleSet && !roleSet.has(obj.moduleRole || 'core')) continue;
       if (filter.yearGroup && obj.yearGroup !== filter.yearGroup) continue;
       if (filter.keyStage && obj.keyStage !== filter.keyStage) continue;
       if (filter.domain && obj.domain !== filter.domain) continue;
@@ -85,8 +90,10 @@ export class CurriculumGraph {
   }
 
   getTopics(filter = {}) {
+    const roleSet = filter.roles?.length ? new Set(filter.roles) : null;
     return this.topics.filter(t => {
       if (filter.moduleId && t.moduleId !== filter.moduleId) return false;
+      if (roleSet && !roleSet.has(t.moduleRole || 'core')) return false;
       if (filter.yearGroup && t.yearGroup !== filter.yearGroup) return false;
       if (filter.domain && t.domain !== filter.domain) return false;
       return true;

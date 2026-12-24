@@ -8,8 +8,11 @@ import {
   escapeHTML,
   createStandardInputState,
   renderStandardQuestion,
+  getReferenceBlock,
   renderPassageBookletHTML,
-  renderReadFirstScreen
+  renderReadFirstScreen,
+  renderStudyBookletHTML,
+  renderStudyFirstScreen
 } from './standard_renderers.js';
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
 import { findConceptLesson } from './lesson_view.js';
@@ -37,9 +40,11 @@ export function renderStageScreen(ctx) {
   const isMock = isEval && stageState.evalSession?.mode === 'mock';
   const totalCount = isEval ? stageState.evalSession.targetCount : stageState.items.length;
   const currentIdx = isEval ? stageState.evalSession.currentIndex : stageState.currentIdx;
-  const hasPassage = Boolean(q.passage);
-  const needsReadFirst = hasPassage && !stageState.acknowledgedPassages?.[q.passage.id];
-  const hidePassage = hasPassage && Boolean(stageState.hidePassage);
+  const refBlock = getReferenceBlock(q);
+  const hasReference = Boolean(refBlock);
+  const isPassageRef = refBlock?.kind === 'passage';
+  const needsReadFirst = hasReference && !stageState.acknowledgedPassages?.[refBlock.id];
+  const hidePassage = hasReference && Boolean(stageState.hidePassage);
 
   const dots = Array.from({ length: totalCount }, (_, i) => {
     const out = stageState.outcomes[i];
@@ -86,7 +91,7 @@ export function renderStageScreen(ctx) {
     sub && (sub.choice || sub.text || (sub.sentenceIndex !== undefined && sub.sentenceIndex !== null))
   );
 
-  const readingActionsHTML = hasPassage && !needsReadFirst
+  const readingActionsHTML = hasReference && !needsReadFirst
     ? `
     <div class="reading-action-row">
       ${!stageState.solvedCurrent ? `
@@ -113,7 +118,7 @@ export function renderStageScreen(ctx) {
   const headerRightHTML = needsReadFirst
     ? `
       <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
-        ${escapeHTML(mod?.title || q.moduleId)} · Step 1: Read First
+        ${escapeHTML(mod?.title || q.moduleId)} · Step 1: ${isPassageRef ? 'Read First' : 'Study Guide First'}
       </span>
     `
     : `
@@ -127,20 +132,22 @@ export function renderStageScreen(ctx) {
       </button>
     `;
 
-  const passageHTML = hasPassage && !needsReadFirst && !hidePassage
-    ? renderPassageBookletHTML(q, stageState.inputState, { showHideBtn: true })
+  const referenceBookletHTML = hasReference && !needsReadFirst && !hidePassage
+    ? (isPassageRef
+        ? renderPassageBookletHTML(q, stageState.inputState, { showHideBtn: true })
+        : renderStudyBookletHTML(q, { showHideBtn: true }))
     : '';
 
-  const collapsedPassageBarHTML = hasPassage && hidePassage
+  const collapsedPassageBarHTML = hasReference && hidePassage
     ? `
       <div class="card passage-collapsed-bar">
         <div>
-          <span class="pill pill-accent">Reading Text Hidden</span>
-          <strong style="margin-left:8px;">${escapeHTML(q.passage.title)}</strong>
+          <span class="pill pill-accent">${isPassageRef ? 'Reading Text Hidden' : 'Study Guide Hidden'}</span>
+          <strong style="margin-left:8px;">${escapeHTML(refBlock.title)}</strong>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
-          <button type="button" class="btn btn-sm btn-primary" id="toggle-passage-btn">📖 Show Passage</button>
+          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 ${isPassageRef ? 'Read Passage' : 'Read Guide'}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="toggle-passage-btn">📖 ${isPassageRef ? 'Show Passage' : 'Show Guide'}</button>
         </div>
       </div>
     `
@@ -149,21 +156,21 @@ export function renderStageScreen(ctx) {
   const questionColumnHTML = `
     <div>
       <div class="card problem-card">
-        ${hasPassage ? `
+        ${hasReference ? `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <span class="brand-sub" style="font-weight:700;">Question ${currentIdx + 1} of ${totalCount}</span>
-            ${!hidePassage ? '<span class="brand-sub">Use the text on the left to check clues</span>' : ''}
+            ${!hidePassage ? `<span class="brand-sub">Use the ${isPassageRef ? 'text' : 'study guide'} on the left to check clues</span>` : ''}
           </div>
         ` : ''}
         <div id="module-question-mount"></div>
         ${feedbackHTML}
-        ${hasPassage ? readingActionsHTML : ''}
+        ${hasReference ? readingActionsHTML : ''}
       </div>
       ${hintDrawerHTML}
     </div>
   `;
 
-  const dockHTML = !hasPassage
+  const dockHTML = !hasReference
     ? renderDockHTML({
         dockMode: stageState.dockMode,
         usesNumpad: Boolean(q.usesNumpad),
@@ -176,16 +183,13 @@ export function renderStageScreen(ctx) {
 
   let bodyStageHTML = '';
   if (needsReadFirst) {
-    bodyStageHTML = renderReadFirstScreen({
-      question: q,
-      totalCount,
-      currentIdx,
-      isEvaluation: isEval
-    });
-  } else if (hasPassage) {
+    bodyStageHTML = isPassageRef
+      ? renderReadFirstScreen({ question: q, totalCount, currentIdx, isEvaluation: isEval })
+      : renderStudyFirstScreen({ question: q, totalCount, currentIdx, isEvaluation: isEval });
+  } else if (hasReference) {
     bodyStageHTML = `
       <div class="reading-stage-layout${hidePassage ? ' passage-hidden' : ''}">
-        ${!hidePassage ? `<div>${passageHTML}</div>` : ''}
+        ${!hidePassage ? `<div>${referenceBookletHTML}</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:14px;">
           ${collapsedPassageBarHTML}
           ${questionColumnHTML}
@@ -253,11 +257,12 @@ export function mountStageQuestion(ctx) {
   });
 
   const readPassageBtn = document.getElementById('passage-read-aloud-btn');
-  if (readPassageBtn && q.passage) {
+  const activeRef = getReferenceBlock(q);
+  if (readPassageBtn && activeRef) {
     readPassageBtn.onclick = () => {
-      const fullText = q.passage.paragraphs
-        ? `${q.passage.title}. ${q.passage.paragraphs.join(' ')}`
-        : `${q.passage.title}. ${(q.passage.sentences || []).map(s => s.text).join(' ')}`;
+      const fullText = activeRef.paragraphs
+        ? `${activeRef.title}. ${activeRef.paragraphs.join(' ')}`
+        : `${activeRef.title}. ${(activeRef.sentences || []).map(s => s.text).join(' ')}`;
       platform.speakText(fullText);
     };
   }

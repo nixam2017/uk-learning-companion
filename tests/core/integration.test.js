@@ -23,16 +23,18 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
   });
 
   assert.equal(registry.loadErrors.length, 0, JSON.stringify(registry.loadErrors));
-  assert.equal(registry.listModules().length, 3);
+  assert.equal(registry.listModules().length, 4);
   assert.ok(registry.getModule('maths'));
   assert.ok(registry.getModule('english-spag'));
   assert.ok(registry.getModule('english-reading'));
+  assert.ok(registry.getModule('science'));
+  assert.equal(registry.getModuleRole('science'), 'study');
 
-  // Cross-subject Year 6 evaluation across Maths, English SPaG, and English Reading
+  // Cross-subject Year 6 evaluation across Core modules (excludes Study Area science)
   const tests = getDefaultStatutoryTests(new Date(Date.UTC(2026, 11, 19)));
   const session = createEvaluationSession({
     mode: 'deep',
-    scope: { yearGroup: 'year6' },
+    scope: { yearGroup: 'year6', roles: ['core'] },
     count: 12,
     curriculumGraph: registry.curriculum,
     masteryMap: {},
@@ -62,6 +64,7 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
   assert.equal(seenModules.has('maths'), true);
   assert.equal(seenModules.has('english-spag'), true);
   assert.equal(seenModules.has('english-reading'), true);
+  assert.equal(seenModules.has('science'), false);
 
   const report = buildGapReport(session, registry.curriculum);
   assert.ok(report.totalQuestions >= 10);

@@ -93,12 +93,18 @@ export function renderSettingsView({ workspace, profile, registry }) {
         <div class="stat-grid">
           ${loaded.map(m => {
             const entry = registry.moduleEntries.get(m.id);
+            const role = typeof registry.getModuleRole === 'function' ? registry.getModuleRole(m.id) : (m.role || 'core');
+            const hiddenSet = new Set(s.hiddenModules || []);
+            const isVisible = !hiddenSet.has(m.id);
             const objCount = registry.curriculum.getObjectives({ moduleId: m.id }).length;
             return `
               <div class="stat-box" style="border-top:4px solid ${escapeHTML(m.accentColor || 'var(--primary)')};">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong>${escapeHTML(m.title)}</strong>
-                  <span class="pill pill-ok">v${escapeHTML(m.version)}</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="pill ${role === 'core' ? 'pill-accent' : ''}">${role === 'core' ? 'Exam Core' : 'Study Area'}</span>
+                    <span class="pill pill-ok">v${escapeHTML(m.version)}</span>
+                  </div>
                 </div>
                 <div class="brand-sub" style="margin-top:4px;">${escapeHTML(m.description || '')}</div>
                 <div class="brand-sub" style="margin-top:6px;">
@@ -107,6 +113,12 @@ export function renderSettingsView({ workspace, profile, registry }) {
                 <div class="brand-sub" style="margin-top:4px;word-break:break-all;font-size:0.75rem;">
                   Entry: ${escapeHTML(entry?.resolvedEntry || '')}
                 </div>
+                ${role !== 'core' ? `
+                  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:0.86rem;font-weight:600;cursor:pointer;">
+                    <input type="checkbox" data-toggle-module="${escapeHTML(m.id)}" ${isVisible ? 'checked' : ''} />
+                    <span>Show in Study Area on Home</span>
+                  </label>
+                ` : ''}
               </div>
             `;
           }).join('')}

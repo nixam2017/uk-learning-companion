@@ -1,7 +1,7 @@
 /**
  * Companion Home Launchpad:
- * - Today's Test Prep Plan (driven by SATs & Upcoming Tests)
- * - Random Evaluation Quick Launcher
+ * - Core & Exam Prep (Today's Test Prep + Core Random Evaluations)
+ * - Dedicated Study Area for broader UK National Curriculum subjects (e.g. Science)
  * - Subject-filterable Curriculum Topic Grid
  */
 
@@ -14,22 +14,38 @@ export function renderHomeScreen({
   workspace,
   profile,
   registry,
-  selectedModuleFilter,
+  selectedModuleFilter = 'all',
+  homeArea = 'core',
   now = Date.now()
 }) {
   const yg = profile.yearGroup || 'year3';
   const masteryMap = workspace.masteryByProfile[profile.id] || {};
-  const modules = registry.listModules();
+  const hiddenSet = new Set(workspace.settings?.hiddenModules || []);
+  const getRole = m => (typeof registry.getModuleRole === 'function' ? registry.getModuleRole(m.id) : m.role || 'core');
+
+  const allModules = registry.listModules().filter(m => !hiddenSet.has(m.id));
+  const coreModules = allModules.filter(m => getRole(m) === 'core');
+  const studyModules = allModules.filter(m => getRole(m) !== 'core');
+
+  const activeArea = homeArea === 'study' && studyModules.length > 0 ? 'study' : 'core';
+  const visibleModules = activeArea === 'study' ? studyModules : coreModules;
+  const visibleIds = new Set(visibleModules.map(m => m.id));
+
   const prepPlan = generateTodayPrepPlan(workspace.upcomingTests, registry.curriculum, masteryMap, {
     yearGroup: yg,
     now,
     count: workspace.settings.sprintLength || 6
   });
 
+  const effectiveFilter = selectedModuleFilter !== 'all' && visibleIds.has(selectedModuleFilter)
+    ? selectedModuleFilter
+    : 'all';
+
   const topics = registry.curriculum.getTopics({
     yearGroup: yg,
-    moduleId: selectedModuleFilter === 'all' ? undefined : selectedModuleFilter
-  });
+    moduleId: effectiveFilter === 'all' ? undefined : effectiveFilter,
+    roles: activeArea === 'study' ? ['study', 'optional'] : ['core']
+  }).filter(t => visibleIds.has(t.moduleId));
 
   const domainStats = summarizeDomainMastery(registry.curriculum, masteryMap, { yearGroup: yg }, now);
   const domainByModDom = new Map(domainStats.map(d => [`${d.moduleId}::${d.domain}`, d]));
@@ -68,7 +84,7 @@ export function renderHomeScreen({
         <div>
           <span class="pill pill-accent" style="margin-bottom:8px;">UK National Curriculum · ${yg.toUpperCase()}</span>
           <h2 style="margin:0 0 6px;font-size:1.25rem;">Daily Learning Companion</h2>
-          <div class="brand-sub">Add an upcoming test date or run a mixed practice sprint across all loaded subjects.</div>
+          <div class="brand-sub">Add an upcoming test date or run a mixed practice sprint across core subjects.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button class="btn" data-nav="planner">+ Add Upcoming Test</button>
@@ -85,7 +101,7 @@ export function renderHomeScreen({
         </div>
         <h2 style="margin:0 0 6px;font-size:1.25rem;">Random Evaluation &amp; Gap Finder</h2>
         <div class="brand-sub">
-          Samples randomly across domains, steps up to Tier 3 reasoning on solo passes, and traces back to prerequisite foundations when gaps appear.
+          Samples randomly across Maths, SPaG &amp; Reading, steps up to Tier 3 reasoning on solo passes, and traces prerequisite gaps.
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -96,18 +112,59 @@ export function renderHomeScreen({
     </div>
   `;
 
+  const studyHeroHTML = `
+    <div class="card hero-card" style="grid-column:1 / -1;border-top:4px solid #0284c7;">
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-accent">Broader Curriculum Study Area</span>
+          <span class="pill">Study Guide First · Self-Paced</span>
+        </div>
+        <h2 style="margin:0 0 6px;font-size:1.25rem;">Explore &amp; Study Subjects (${yg === 'year6' ? 'Year 6' : 'Year 3'})</h2>
+        <div class="brand-sub">
+          Practise non-SATs subjects like Science at your own pace without affecting SATs Exam readiness. Read each visual study guide first, then check what stuck.
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${studyModules.map(m => `
+          <button class="btn btn-primary" data-start-eval="pulse" data-eval-scope="${escapeHTML(m.id)}">
+            Quick Check: ${escapeHTML(m.title)} →
+          </button>
+        `).join('')}
+        <button class="btn" data-nav="settings">Configure Study Subjects</button>
+      </div>
+    </div>
+  `;
+
+  const areaSwitchHTML = studyModules.length > 0
+    ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="tab-switch">
+          <button class="tab-btn ${activeArea === 'core' ? 'active' : ''}" data-home-area="core">
+            Exam Core &amp; SATs (${coreModules.length})
+          </button>
+          <button class="tab-btn ${activeArea === 'study' ? 'active' : ''}" data-home-area="study">
+            📚 Study Area (${studyModules.length})
+          </button>
+        </div>
+        <span class="brand-sub">${activeArea === 'study' ? 'Teacher-assessed & wider National Curriculum topics' : 'Statutory SATs & Core Maths, SPaG, Reading'}</span>
+      </div>
+    `
+    : '';
+
   const moduleTabs = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:1rem;">Curriculum Topics</strong>
+        <strong style="font-size:1rem;">${activeArea === 'study' ? 'Study Topics' : 'Curriculum Topics'}</strong>
         <div class="tab-switch">
-          <button class="tab-btn ${selectedModuleFilter === 'all' ? 'active' : ''}" data-filter-module="all">All Subjects (${modules.length})</button>
-          ${modules.map(m => `
-            <button class="tab-btn ${selectedModuleFilter === m.id ? 'active' : ''}" data-filter-module="${escapeHTML(m.id)}">${escapeHTML(m.title)}</button>
+          <button class="tab-btn ${effectiveFilter === 'all' ? 'active' : ''}" data-filter-module="all">
+            ${activeArea === 'study' ? `All Study (${visibleModules.length})` : `All Core (${visibleModules.length})`}
+          </button>
+          ${visibleModules.map(m => `
+            <button class="tab-btn ${effectiveFilter === m.id ? 'active' : ''}" data-filter-module="${escapeHTML(m.id)}">${escapeHTML(m.title)}</button>
           `).join('')}
         </div>
       </div>
-      <span class="brand-sub">Warm-up = Fluency · Core = Application · Stretch = Reasoning</span>
+      <span class="brand-sub">${activeArea === 'study' ? 'Visual Study Card -> Recall, Apply & Challenge' : 'Warm-up = Fluency · Core = Application · Stretch = Reasoning'}</span>
     </div>
   `;
 
@@ -148,9 +205,10 @@ export function renderHomeScreen({
 
   return `
     <section>
-      <div class="hero-grid">${prepCardHTML}${evalCardHTML}</div>
+      ${areaSwitchHTML}
+      <div class="hero-grid">${activeArea === 'study' ? studyHeroHTML : `${prepCardHTML}${evalCardHTML}`}</div>
       ${moduleTabs}
-      <div class="topic-grid">${topicCardsHTML || '<div class="card" style="padding:20px;">No topics loaded for this year group yet.</div>'}</div>
+      <div class="topic-grid">${topicCardsHTML || '<div class="card" style="padding:20px;">No topics enabled for this section and year group.</div>'}</div>
     </section>
   `;
 }

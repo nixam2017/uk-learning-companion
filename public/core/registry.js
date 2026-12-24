@@ -61,10 +61,12 @@ export async function loadModuleRegistry({
       }
 
       seenIds.add(mod.id);
+      const role = entry.role || mod.role || 'core';
       modules.push(mod);
       moduleEntries.set(mod.id, {
         ...entry,
         id: mod.id,
+        role,
         title: mod.title,
         version: mod.version || entry.version || '1.0.0',
         resolvedEntry
@@ -88,6 +90,9 @@ export async function loadModuleRegistry({
     loadErrors,
     getModule(id) {
       return byId.get(id) || null;
+    },
+    getModuleRole(id) {
+      return moduleEntries.get(id)?.role || byId.get(id)?.role || 'core';
     },
     listModules() {
       return modules;

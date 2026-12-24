@@ -15,9 +15,16 @@ export function renderEvaluateView({
 }) {
   const yg = profile.yearGroup || 'year3';
   const masteryMap = workspace.masteryByProfile[profile.id] || {};
-  const modules = registry.listModules();
-  const domainSummary = summarizeDomainMastery(registry.curriculum, masteryMap, { yearGroup: yg }, now);
-  const allObjectives = registry.curriculum.getObjectives({ yearGroup: yg });
+  const hiddenSet = new Set(workspace.settings?.hiddenModules || []);
+  const getRole = m => (typeof registry.getModuleRole === 'function' ? registry.getModuleRole(m.id) : m.role || 'core');
+  const modules = registry.listModules().filter(m => !hiddenSet.has(m.id));
+  const coreModIds = modules.filter(m => getRole(m) === 'core').map(m => m.id);
+  const studyModIds = modules.filter(m => getRole(m) !== 'core').map(m => m.id);
+  const coreDomainSummary = summarizeDomainMastery(registry.curriculum, masteryMap, { yearGroup: yg, moduleIds: coreModIds }, now);
+  const studyDomainSummary = studyModIds.length
+    ? summarizeDomainMastery(registry.curriculum, masteryMap, { yearGroup: yg, moduleIds: studyModIds }, now)
+    : [];
+  const allObjectives = registry.curriculum.getObjectives({ yearGroup: yg, roles: ['core'] });
 
   const allGaps = allObjectives
     .map(obj => ({
@@ -124,11 +131,11 @@ export function renderEvaluateView({
 
       <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <h3 style="margin:0;font-size:1.05rem;">DfE Content Domain Depth Heatmap</h3>
+          <h3 style="margin:0;font-size:1.05rem;">Core Exam Content Domain Depth Heatmap</h3>
           ${allGaps.length ? `<button class="btn btn-sm btn-primary" id="practice-all-gaps-btn">Practice Top Priority Gaps (${Math.min(6, allGaps.length)} Qs)</button>` : ''}
         </div>
         <div class="stat-grid">
-          ${domainSummary.map(d => `
+          ${coreDomainSummary.map(d => `
             <div class="stat-box">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <strong>${escapeHTML(d.moduleTitle)} · ${escapeHTML(d.domain)}</strong>
@@ -144,6 +151,33 @@ export function renderEvaluateView({
           `).join('')}
         </div>
       </div>
+
+      ${studyDomainSummary.length ? `
+        <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;border-top:4px solid #0284c7;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;">Study Area Domain Progress (Non-Exam Subjects)</h3>
+              <div class="brand-sub">Tracked independently from Core SATs readiness.</div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            ${studyDomainSummary.map(d => `
+              <div class="stat-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong>${escapeHTML(d.moduleTitle)} · ${escapeHTML(d.domain)}</strong>
+                  <span class="pill ${d.readinessPct >= 75 ? 'pill-ok' : d.assessedCount ? 'pill-accent' : ''}">
+                    ${d.assessedCount ? `${d.readinessPct}%` : 'Unstudied'}
+                  </span>
+                </div>
+                <div class="meter-track" style="margin:8px 0;"><div class="meter-fill" style="width:${d.readinessPct}%;background:#0284c7;"></div></div>
+                <div class="brand-sub">
+                  Studied ${d.assessedCount}/${d.objectiveCount} · Avg Depth Tier: ${d.avgDepthTier || '–'}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
       ${(() => {
         const lessons = listAvailableLessons(registry, yg);
         if (!lessons.length) return '';

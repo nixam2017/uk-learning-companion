@@ -30,6 +30,12 @@ export const VALID_INTERACTION_MODES = new Set([
   'custom'
 ]);
 
+export const VALID_MODULE_ROLES = new Set(['core', 'study', 'optional']);
+
+export function normalizeModuleRole(role) {
+  return VALID_MODULE_ROLES.has(role) ? role : 'core';
+}
+
 const VALID_YEAR_IDS = new Set(YEAR_GROUPS.map(y => y.id));
 
 /**
@@ -89,7 +95,10 @@ export function validateModuleContract(mod) {
     warnings.push('Module "version" is missing; defaulting to "0.0.0".');
   }
   if (!Array.isArray(mod.supportedYears) || mod.supportedYears.some(y => !VALID_YEAR_IDS.has(y))) {
-    errors.push('Module "supportedYears" must be an array of valid year1..year6 identifiers.');
+    errors.push('Module "supportedYears" must be a valid year1..year6 array.');
+  }
+  if (mod.role && !VALID_MODULE_ROLES.has(mod.role)) {
+    errors.push(`Invalid module role "${mod.role}"; expected core, study, or optional.`);
   }
 
   if (typeof mod.getCurriculum !== 'function') {

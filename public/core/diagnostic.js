@@ -209,13 +209,14 @@ function materializeSlot(session, slot, curriculumGraph, getModule, rng) {
     rng
   });
 
-  if (q.passage?.id) {
+  const refId = q.passage?.id || q.studyCard?.id;
+  if (refId) {
     if (!session.activePassageByModule) session.activePassageByModule = {};
     if (!session.passageUseCountByModule) session.passageUseCountByModule = {};
-    if (session.activePassageByModule[obj.moduleId] === q.passage.id) {
+    if (session.activePassageByModule[obj.moduleId] === refId) {
       session.passageUseCountByModule[obj.moduleId] += 1;
     } else {
-      session.activePassageByModule[obj.moduleId] = q.passage.id;
+      session.activePassageByModule[obj.moduleId] = refId;
       session.passageUseCountByModule[obj.moduleId] = 1;
     }
   }

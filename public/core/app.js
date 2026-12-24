@@ -38,6 +38,7 @@ let registry = null;
 
 const uiState = {
   screen: 'home', // 'home' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings' | 'lesson'
+  homeArea: 'core', // 'core' | 'study'
   moduleFilter: 'all',
   lastGapReport: null,
   timerHandle: null,
@@ -163,8 +164,9 @@ function navigate(screen) {
 }
 
 function prepareCurrentQuestion(q) {
-  const prevPassageId = uiState.stage.currentQuestion?.passage?.id;
-  if (prevPassageId !== q?.passage?.id) {
+  const prevRefId = uiState.stage.currentQuestion?.passage?.id || uiState.stage.currentQuestion?.studyCard?.id;
+  const nextRefId = q?.passage?.id || q?.studyCard?.id;
+  if (prevRefId !== nextRefId) {
     uiState.stage.hidePassage = false;
   }
   const mod = q ? registry.getModule(q.moduleId) : null;
@@ -200,7 +202,7 @@ function startPracticeSprint({ label, items, timerEnabled = false }) {
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if ((workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') && !items[0]?.passage) {
+  if ((workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') && !items[0]?.passage && !items[0]?.studyCard) {
     speakCurrentQuestion(items[0]);
   }
 }
@@ -246,7 +248,7 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
   uiState.screen = 'stage';
   startTimerIfEnabled();
   render();
-  if ((workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') && !session.currentQuestion?.passage) {
+  if ((workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') && !session.currentQuestion?.passage && !session.currentQuestion?.studyCard) {
     speakCurrentQuestion(session.currentQuestion);
   }
 }
@@ -265,7 +267,8 @@ function buildItemsFromSpecs(specs) {
       preferredPassageId: passageByMod[s.moduleId] || null,
       excludeKeys: seen
     });
-    if (q.passage?.id && !passageByMod[s.moduleId]) passageByMod[s.moduleId] = q.passage.id;
+    const refId = q.passage?.id || q.studyCard?.id;
+    if (refId && !passageByMod[s.moduleId]) passageByMod[s.moduleId] = refId;
     seen.add(q.contentKey || q.promptText);
     items.push(q);
   }
@@ -289,7 +292,8 @@ function startTopicSprint(moduleId, topicId, rung) {
       preferredPassageId,
       excludeKeys: seen
     });
-    if (q.passage?.id && !preferredPassageId) preferredPassageId = q.passage.id;
+    const refId = q.passage?.id || q.studyCard?.id;
+    if (refId && !preferredPassageId) preferredPassageId = refId;
     seen.add(q.contentKey || q.promptText);
     items.push(q);
   }
@@ -591,7 +595,8 @@ function render() {
       workspace,
       profile: prof,
       registry,
-      selectedModuleFilter: uiState.moduleFilter
+      selectedModuleFilter: uiState.moduleFilter,
+      homeArea: uiState.homeArea
     });
   } else if (uiState.screen === 'stage') {
     body = renderStageScreen({
@@ -684,6 +689,14 @@ function bindEvents() {
   }
 
   // Home interactions
+  document.querySelectorAll('[data-home-area]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = btn.dataset.homeArea;
+      uiState.moduleFilter = 'all';
+      render();
+    };
+  });
+
   document.querySelectorAll('[data-filter-module]').forEach(btn => {
     btn.onclick = () => {
       uiState.moduleFilter = btn.dataset.filterModule;
@@ -718,7 +731,14 @@ function bindEvents() {
   document.querySelectorAll('[data-start-eval]').forEach(btn => {
     btn.onclick = () => {
       const scopeVal = btn.dataset.evalScope;
-      const scope = scopeVal === 'all' ? {} : { moduleIds: [scopeVal] };
+      const hiddenSet = new Set(workspace.settings?.hiddenModules || []);
+      const coreIds = registry.listModules()
+        .filter(m => {
+          const role = typeof registry.getModuleRole === 'function' ? registry.getModuleRole(m.id) : (m.role || 'core');
+          return role === 'core' && !hiddenSet.has(m.id);
+        })
+        .map(m => m.id);
+      const scope = scopeVal === 'all' ? { roles: ['core'], moduleIds: coreIds } : { moduleIds: [scopeVal] };
       startEvaluationSession({ mode: btn.dataset.startEval, scope });
     };
   });
@@ -785,10 +805,11 @@ function bindEvents() {
   if (aloudBtn) aloudBtn.onclick = () => speakCurrentQuestion(uiState.stage.currentQuestion);
 
   const startReadBtn = document.getElementById('start-reading-questions-btn');
-  if (startReadBtn && uiState.stage.currentQuestion?.passage?.id) {
+  const activeRefId = uiState.stage.currentQuestion?.passage?.id || uiState.stage.currentQuestion?.studyCard?.id;
+  if (startReadBtn && activeRefId) {
     startReadBtn.onclick = () => {
       if (!uiState.stage.acknowledgedPassages) uiState.stage.acknowledgedPassages = {};
-      uiState.stage.acknowledgedPassages[uiState.stage.currentQuestion.passage.id] = true;
+      uiState.stage.acknowledgedPassages[activeRefId] = true;
       uiState.stage.questionStartedAt = Date.now();
       platform.stopSpeech();
       render();
@@ -836,7 +857,7 @@ function bindEvents() {
       const yg = activeProfile().yearGroup || 'year3';
       const mm = activeMastery();
       const specs = registry.curriculum
-        .getObjectives({ yearGroup: yg })
+        .getObjectives({ yearGroup: yg, roles: ['core'] })
         .map(obj => ({ obj, gap: classifyGap(mm[obj.id], obj, registry.curriculum, mm) }))
         .filter(x => x.gap.status !== 'secure_mastery' && x.gap.status !== 'unassessed')
         .sort((a, b) => b.gap.priority - a.gap.priority)
@@ -1129,6 +1150,19 @@ function bindEvents() {
 
   const lenSel = document.getElementById('set-length');
   if (lenSel) lenSel.onchange = () => { workspace.settings.sprintLength = Number(lenSel.value); persistWorkspace(); };
+
+  document.querySelectorAll('[data-toggle-module]').forEach(box => {
+    box.onchange = () => {
+      const id = box.dataset.toggleModule;
+      const hidden = new Set(workspace.settings.hiddenModules || []);
+      if (box.checked) hidden.delete(id);
+      else hidden.add(id);
+      workspace.settings.hiddenModules = [...hidden];
+      if (!box.checked && uiState.moduleFilter === id) uiState.moduleFilter = 'all';
+      persistWorkspace();
+      render();
+    };
+  });
 
   const addModForm = document.getElementById('add-module-form');
   if (addModForm) {

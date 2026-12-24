@@ -20,6 +20,15 @@
       "title": "English Reading",
       "entry": "./modules/english-reading/module.js",
       "version": "1.0.0",
+      "role": "core",
+      "enabled": true
+    },
+    {
+      "id": "science",
+      "title": "Science",
+      "entry": "./modules/science/module.js",
+      "version": "1.0.0",
+      "role": "study",
       "enabled": true
     }
   ]

@@ -43,8 +43,9 @@ export function buildPrintableItems({ registry, printState, yearGroup }) {
       preferredPassageId,
       excludeKeys: usedKeys
     });
-    if (q.passage?.id && !preferredPassageId) {
-      preferredPassageId = q.passage.id;
+    const refId = q.passage?.id || q.studyCard?.id;
+    if (refId && !preferredPassageId) {
+      preferredPassageId = refId;
     }
     usedKeys.add(q.contentKey || q.promptText);
     items.push({ q, mod });
@@ -63,13 +64,15 @@ export function renderPrintView({ registry, profile, printState }) {
     printState.items = buildPrintableItems({ registry, printState, yearGroup: yg });
   }
 
-  const sharedPassage = printState.items.length && printState.items.every(e => e.q.passage?.id && e.q.passage.id === printState.items[0].q.passage.id)
-    ? printState.items[0].q.passage
+  const firstRef = printState.items[0]?.q?.passage || printState.items[0]?.q?.studyCard;
+  const sharedPassage = firstRef && printState.items.every(e => (e.q.passage?.id || e.q.studyCard?.id) === firstRef.id)
+    ? firstRef
     : null;
   const passagePrintHTML = sharedPassage
     ? `
       <div style="border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:0.92rem;line-height:1.5;">
-        <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${escapeHTML(sharedPassage.title)} <span style="font-weight:500;color:#555;">(${escapeHTML(sharedPassage.genre || 'Reading Passage')})</span></div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${escapeHTML(sharedPassage.title)} <span style="font-weight:500;color:#555;">(${escapeHTML(sharedPassage.genre || 'Reference')})</span></div>
+        ${sharedPassage.diagramHTML ? `<div style="margin:8px 0;text-align:center;">${sharedPassage.diagramHTML}</div>` : ''}
         ${(sharedPassage.paragraphs || []).map((p, idx) => `<p style="margin:6px 0;"><strong>[${idx + 1}]</strong> ${escapeHTML(p)}</p>`).join('')}
       </div>
     `
