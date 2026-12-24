@@ -46,6 +46,7 @@ export function getDefaultStatutoryTests(referenceDate = new Date()) {
     satsMon = getSecondMondayOfMay(satsYear);
   }
 
+  const satsTue = new Date(satsMon.getTime() + 1 * DAY_MS);
   const satsWed = new Date(satsMon.getTime() + 2 * DAY_MS);
   const satsThuFinal = new Date(satsMon.getTime() + 3 * DAY_MS);
 
@@ -65,6 +66,16 @@ export function getDefaultStatutoryTests(referenceDate = new Date()) {
       scope: { yearGroup: 'year6', examTags: ['ks2-sats-gps-p1', 'ks2-sats-gps-p2'] },
       targetMasteryPct: 80,
       dailyTargetQuestions: 8,
+      isStatutoryPreset: true
+    },
+    {
+      id: 'preset_ks2_sats_reading',
+      title: `KS2 SATs: English Reading`,
+      targetDate: toISODate(satsTue),
+      yearGroup: 'year6',
+      scope: { yearGroup: 'year6', examTags: ['ks2-sats-reading'] },
+      targetMasteryPct: 80,
+      dailyTargetQuestions: 6,
       isStatutoryPreset: true
     },
     {

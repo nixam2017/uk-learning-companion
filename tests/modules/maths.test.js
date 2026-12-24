@@ -144,6 +144,7 @@ test('Maths CPA concept lessons render visual models and validate Try-It interac
   const acrossZero = mathsModule.getConceptLesson('maths.year3.addsub.across_zero');
   assert.equal(acrossZero.tryIt.check({ tens: '9', ans: '155' }).correct, true);
   assert.equal(acrossZero.tryIt.check({ tens: '0', ans: '155' }).correct, false);
+  assert.ok(acrossZero.steps[2].renderVisual().includes('anim-draw-arc'));
 
   const areaGrid = mathsModule.getConceptLesson('maths.year3.multdiv.grid_2x1');
   assert.equal(areaGrid.tryIt.check({ p1: '120', p2: '24', total: '144' }).correct, true);

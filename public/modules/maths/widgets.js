@@ -368,11 +368,11 @@ export function renderAreaPartitionSVG({ topParts, leftParts, highlightRow = nul
   });
 
   let svgParts = '';
-  cols.forEach(c => {
-    svgParts += `<text x="${(c.x + c.w / 2).toFixed(1)}" y="${padT - 10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">${c.val}</text>`;
+  cols.forEach((c, ci) => {
+    svgParts += `<text class="anim-flow-pop" style="animation-delay:${(ci * 0.14).toFixed(2)}s;" x="${(c.x + c.w / 2).toFixed(1)}" y="${padT - 10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">${c.val}</text>`;
   });
-  rows.forEach(r => {
-    svgParts += `<text x="${padL - 10}" y="${(r.y + r.h / 2 + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800" fill="var(--success)">${r.val}</text>`;
+  rows.forEach((r, ri) => {
+    svgParts += `<text class="anim-flow-pop" style="animation-delay:${(ri * 0.18).toFixed(2)}s;" x="${padL - 10}" y="${(r.y + r.h / 2 + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800" fill="var(--success)">${r.val}</text>`;
     cols.forEach((c, ci) => {
       const isActive = highlightRow === null || highlightRow === r.idx;
       const fill = highlightRow === r.idx
@@ -380,13 +380,16 @@ export function renderAreaPartitionSVG({ topParts, leftParts, highlightRow = nul
         : (ci === 0 ? 'var(--accent-bg)' : 'var(--success-bg)');
       const stroke = isActive ? 'var(--primary)' : 'var(--border)';
       const prod = c.val * r.val;
+      const delay = isActive ? ((ri * cols.length + ci) * 0.18).toFixed(2) : '0';
       svgParts += `
-        <rect x="${c.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${c.w.toFixed(1)}" height="${r.h.toFixed(1)}"
-              fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 2.5 : 1.5}" opacity="${isActive ? 1 : 0.45}" />
-        <text x="${(c.x + c.w / 2).toFixed(1)}" y="${(r.y + r.h / 2 + 5).toFixed(1)}"
-              text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity="${isActive ? 1 : 0.45}">
-          ${showProducts ? `${c.val} × ${r.val} = ${prod}` : `${c.val} × ${r.val}`}
-        </text>
+        <g class="${isActive ? 'anim-flow-pop' : ''}" style="${isActive ? `animation-delay:${delay}s;` : ''}">
+          <rect x="${c.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${c.w.toFixed(1)}" height="${r.h.toFixed(1)}"
+                fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 2.5 : 1.5}" opacity="${isActive ? 1 : 0.45}" />
+          <text x="${(c.x + c.w / 2).toFixed(1)}" y="${(r.y + r.h / 2 + 5).toFixed(1)}"
+                text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity="${isActive ? 1 : 0.45}">
+            ${showProducts ? `${c.val} × ${r.val} = ${prod}` : `${c.val} × ${r.val}`}
+          </text>
+        </g>
       `;
     });
   });
@@ -415,16 +418,22 @@ export function renderOpenNumberLineSVG({ start, jumps }) {
     const b = nodes[i + 1];
     const midX = (a.x + b.x) / 2;
     const arcY = lineY - 46;
+    const arcDelay = (i * 0.55 + 0.1).toFixed(2);
+    const lblDelay = (i * 0.55 + 0.35).toFixed(2);
     arcs += `
-      <path d="M ${a.x.toFixed(1)} ${lineY} Q ${midX.toFixed(1)} ${arcY} ${b.x.toFixed(1)} ${lineY}"
+      <path class="anim-draw-arc" pathLength="100" style="animation-delay:${arcDelay}s;"
+            d="M ${a.x.toFixed(1)} ${lineY} Q ${midX.toFixed(1)} ${arcY} ${b.x.toFixed(1)} ${lineY}"
             fill="none" stroke="var(--primary)" stroke-width="2.5" />
-      <text x="${midX.toFixed(1)}" y="${arcY + 12}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">${b.label}</text>
+      <text class="anim-flow-pop" style="animation-delay:${lblDelay}s;" x="${midX.toFixed(1)}" y="${arcY + 12}"
+            text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">${b.label}</text>
     `;
   }
 
-  const ticks = nodes.map(n => `
-    <circle cx="${n.x.toFixed(1)}" cy="${lineY}" r="4.5" fill="currentColor" />
-    <text x="${n.x.toFixed(1)}" y="${lineY + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${n.val}</text>
+  const ticks = nodes.map((n, idx) => `
+    <g class="${idx > 0 ? 'anim-flow-pop' : ''}" style="${idx > 0 ? `animation-delay:${((idx - 1) * 0.55 + 0.45).toFixed(2)}s;` : ''}">
+      <circle cx="${n.x.toFixed(1)}" cy="${lineY}" r="4.5" fill="currentColor" />
+      <text x="${n.x.toFixed(1)}" y="${lineY + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${n.val}</text>
+    </g>
   `).join('');
 
   return `
@@ -457,11 +466,14 @@ export function renderSingaporeBarModelSVG({ totalLabel, rows }) {
     body += `<text x="${padL - 8}" y="${y + rowH / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${r.label}</text>`;
     for (let p = 0; p < r.parts; p++) {
       const x = padL + p * unitW;
+      const delay = ((ri * 0.25) + p * 0.1).toFixed(2);
       body += `
-        <rect x="${x.toFixed(1)}" y="${y}" width="${(unitW - 3).toFixed(1)}" height="${rowH}" rx="6"
-              fill="${r.color || 'var(--accent-bg)'}" stroke="var(--border)" stroke-width="1.5" />
-        <text x="${(x + (unitW - 3) / 2).toFixed(1)}" y="${y + rowH / 2 + 5}" text-anchor="middle"
-              font-size="12" font-weight="800" fill="${r.textColor || 'currentColor'}">${r.partValue ?? '?'}</text>
+        <g class="anim-flow-pop" style="animation-delay:${delay}s;">
+          <rect x="${x.toFixed(1)}" y="${y}" width="${(unitW - 3).toFixed(1)}" height="${rowH}" rx="6"
+                fill="${r.color || 'var(--accent-bg)'}" stroke="var(--border)" stroke-width="1.5" />
+          <text x="${(x + (unitW - 3) / 2).toFixed(1)}" y="${y + rowH / 2 + 5}" text-anchor="middle"
+                font-size="12" font-weight="800" fill="${r.textColor || 'currentColor'}">${r.partValue ?? '?'}</text>
+        </g>
       `;
     }
   });

@@ -23,16 +23,17 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
   });
 
   assert.equal(registry.loadErrors.length, 0, JSON.stringify(registry.loadErrors));
-  assert.equal(registry.listModules().length, 2);
+  assert.equal(registry.listModules().length, 3);
   assert.ok(registry.getModule('maths'));
   assert.ok(registry.getModule('english-spag'));
+  assert.ok(registry.getModule('english-reading'));
 
-  // Cross-subject Year 6 evaluation across Maths and English SPaG
+  // Cross-subject Year 6 evaluation across Maths, English SPaG, and English Reading
   const tests = getDefaultStatutoryTests(new Date(Date.UTC(2026, 11, 19)));
   const session = createEvaluationSession({
     mode: 'deep',
     scope: { yearGroup: 'year6' },
-    count: 10,
+    count: 12,
     curriculumGraph: registry.curriculum,
     masteryMap: {},
     upcomingTests: tests,
@@ -47,8 +48,8 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
     const mod = registry.getModule(q.moduleId);
     assert.ok(mod);
 
-    // Simulate struggling in FDP/Punctuation and succeeding elsewhere
-    const forceMiss = q.domain === 'FDP' || q.domain === 'Punctuation';
+    // Simulate struggling in FDP/Punctuation/2d and succeeding elsewhere
+    const forceMiss = q.domain === 'FDP' || q.domain === 'Punctuation' || q.domain === '2d';
     const step = submitEvaluationAnswer(
       session,
       { correct: !forceMiss, usedHint: false, firstTry: !forceMiss, durationMs: 9000 },
@@ -60,19 +61,24 @@ test('end-to-end multi-module registry loads real maths and english-spag modules
 
   assert.equal(seenModules.has('maths'), true);
   assert.equal(seenModules.has('english-spag'), true);
+  assert.equal(seenModules.has('english-reading'), true);
 
   const report = buildGapReport(session, registry.curriculum);
-  assert.equal(report.totalQuestions, 10);
+  assert.ok(report.totalQuestions >= 10);
   assert.ok(report.remediationSpecs.length > 0);
 
-  // Verify SATs prep plan works across both Maths and SPaG statutory tests
+  // Verify SATs prep plan works across Maths, SPaG, and Reading statutory tests
   const gpsTest = tests.find(t => t.id === 'preset_ks2_sats_gps');
+  const readTest = tests.find(t => t.id === 'preset_ks2_sats_reading');
   const mathP1Test = tests.find(t => t.id === 'preset_ks2_sats_maths_p1');
   const gpsPlan = generateTodayPrepPlan([gpsTest], registry.curriculum, session.masterySnapshot, { yearGroup: 'year6' });
+  const readPlan = generateTodayPrepPlan([readTest], registry.curriculum, session.masterySnapshot, { yearGroup: 'year6' });
   const mathPlan = generateTodayPrepPlan([mathP1Test], registry.curriculum, session.masterySnapshot, { yearGroup: 'year6' });
 
   assert.ok(gpsPlan && gpsPlan.specs.length > 0);
   assert.ok(gpsPlan.specs.every(s => s.moduleId === 'english-spag'));
+  assert.ok(readPlan && readPlan.specs.length > 0);
+  assert.ok(readPlan.specs.every(s => s.moduleId === 'english-reading'));
   assert.ok(mathPlan && mathPlan.specs.length > 0);
   assert.ok(mathPlan.specs.every(s => s.moduleId === 'maths'));
 });

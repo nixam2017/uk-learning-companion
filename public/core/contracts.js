@@ -25,6 +25,8 @@ export const VALID_INTERACTION_MODES = new Set([
   'cloze',
   'token-select',
   'spell-input',
+  'passage-evidence',
+  'find-and-copy',
   'custom'
 ]);
 

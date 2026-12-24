@@ -155,12 +155,15 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   const lesson = findConceptLesson(registry, 'maths.year6.written.long_mult');
   assert.ok(lesson);
   const lessonHTML = renderLessonView({
-    lessonState: { lesson, stepIdx: 0, tryInput: {}, tryFeedback: null, returnScreen: 'evaluate' },
+    lessonState: { lesson, stepIdx: 0, playing: false, tryInput: {}, tryFeedback: null, returnScreen: 'evaluate' },
     registry,
     yearGroup: 'year6'
   });
   assert.ok(lessonHTML.includes('Why Long Multiplication Needs a 0 Placeholder'));
   assert.ok(lessonHTML.includes('<svg'));
+  assert.ok(lessonHTML.includes('lesson-play-btn'));
+  assert.ok(lessonHTML.includes('lesson-replay-btn'));
+  assert.ok(lessonHTML.includes('anim-flow-pop'));
 
   const longMultQ = registry.getModule('maths').generateQuestion({ yearGroup: 'year6', objectiveId: 'maths.year6.written.long_mult', tier: 2 });
   const missedSummaryHTML = renderPracticeSummary({

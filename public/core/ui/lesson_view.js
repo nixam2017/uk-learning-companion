@@ -74,10 +74,22 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
     `] : [])
   ].join('');
 
+  const isPlaying = Boolean(lessonState.playing);
+
   const bodyHTML = !isTryStep && currentStep
     ? `
       <div class="lesson-stage">
-        <div class="lesson-step-title">${escapeHTML(currentStep.label)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="lesson-step-title">${escapeHTML(currentStep.label)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="lesson-replay-btn" title="Replay this step’s animation">↻ Replay Step</button>
+            ${steps.length > 1 ? `
+              <button class="btn btn-sm ${isPlaying ? 'btn-warning' : 'btn-primary'}" id="lesson-play-btn">
+                ${isPlaying ? '⏸ Pause Flow' : '▶ Play Flow'}
+              </button>
+            ` : ''}
+          </div>
+        </div>
         <div class="lesson-visual-box">
           ${currentStep.renderVisual()}
         </div>

@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import readingModule from '../../public/modules/english-reading/module.js';
+import { CurriculumGraph } from '../../public/core/curriculum.js';
+import { renderStageScreen } from '../../public/core/ui/stage.js';
+import { createStandardInputState, renderStandardQuestion } from '../../public/core/ui/standard_renderers.js';
+import { findConceptLesson, renderLessonView } from '../../public/core/ui/lesson_view.js';
+import { buildPrintableItems, renderPrintView } from '../../public/core/ui/print_view.js';
+
+function makeContainer() {
+  return {
+    innerHTML: '',
+    textContent: '',
+    style: {},
+    querySelectorAll() {
+      return [];
+    },
+    querySelector() {
+      return null;
+    }
+  };
+}
+
+test('Reading UI renders split-pane passage booklet, evidence, copy, lesson, and shared-passage print view', () => {
+  const registry = {
+    curriculum: new CurriculumGraph([readingModule]),
+    modules: [readingModule],
+    getModule: id => (id === 'english-reading' ? readingModule : null),
+    listModules: () => [readingModule]
+  };
+  const settings = { evalHintPolicy: 'locked_until_miss', scratchpadOpen: false };
+
+  // 1. passage-evidence question in Stage (split-pane booklet + clickable sentences)
+  const seenEv = new Set();
+  let evQ = null;
+  for (let i = 0; i < 12; i++) {
+    const q = readingModule.generateQuestion({
+      yearGroup: 'year6',
+      topicId: 'reading_y6_fiction',
+      tier: 1,
+      excludeKeys: seenEv
+    });
+    seenEv.add(q.contentKey);
+    if (q.interactionMode === 'passage-evidence') {
+      evQ = q;
+      break;
+    }
+  }
+  assert.ok(evQ, 'Expected a passage-evidence question in year6 fiction');
+
+  const evInput = { ...createStandardInputState(), selectedSentenceIdx: 2 };
+  const stageHTML = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: 'Year 6 Reading',
+      items: [evQ],
+      currentIdx: 0,
+      currentQuestion: evQ,
+      outcomes: [],
+      inputState: evInput,
+      hintStep: 0,
+      feedback: null,
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.match(stageHTML, /reading-stage-layout/);
+  assert.match(stageHTML, /passage-booklet/);
+  assert.match(stageHTML, /data-evidence-idx="0"/);
+  assert.match(stageHTML, /passage-sent-btn selected/);
+  assert.match(stageHTML, /passage-read-aloud-btn/);
+
+  const evMount = makeContainer();
+  renderStandardQuestion(evMount, evQ, {
+    getInputState: () => evInput,
+    setInputState() {},
+    setSubmission() {},
+    requestRender() {}
+  });
+  assert.match(evMount.innerHTML, /Selected Evidence/);
+
+  // 2. find-and-copy question in Stage + Standard Renderer
+  const seenCopy = new Set();
+  let copyQ = null;
+  for (let i = 0; i < 12; i++) {
+    const q = readingModule.generateQuestion({
+      yearGroup: 'year3',
+      topicId: 'reading_y3_nonfiction',
+      tier: 1,
+      excludeKeys: seenCopy
+    });
+    seenCopy.add(q.contentKey);
+    if (q.interactionMode === 'find-and-copy') {
+      copyQ = q;
+      break;
+    }
+  }
+  assert.ok(copyQ, 'Expected a find-and-copy question in year3 nonfiction');
+  const stageCopyHTML = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: 'Year 3 Reading',
+      items: [copyQ],
+      currentIdx: 0,
+      currentQuestion: copyQ,
+      outcomes: [],
+      inputState: createStandardInputState(),
+      hintStep: 0,
+      feedback: null,
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.match(stageCopyHTML, /reading-stage-layout/);
+
+  const copyMount = makeContainer();
+  renderStandardQuestion(copyMount, copyQ, {
+    getInputState: () => createStandardInputState(),
+    setInputState() {},
+    setSubmission() {},
+    requestRender() {}
+  });
+  assert.match(copyMount.innerHTML, /id="copy-text-input"/);
+
+  // 3. Animated Reading Concept Lesson view
+  const lesson = findConceptLesson(registry, 'reading.year6.inference_2d');
+  assert.ok(lesson);
+  const lessonHTML = renderLessonView({
+    registry,
+    lessonState: { lesson, stepIdx: 1, playing: false, tryInput: lesson.tryIt.initialInput, tryFeedback: null },
+    yearGroup: 'year6'
+  });
+  assert.match(lessonHTML, /Inference Equation/);
+  assert.match(lessonHTML, /lesson-play-btn/);
+  assert.match(lessonHTML, /anim-flow-pop/);
+
+  // 4. Shared-passage Print Sheet renders full passage box above questions
+  const printState = {
+    moduleId: 'english-reading',
+    topicId: 'reading_y6_fiction',
+    rung: 'core',
+    items: [],
+    gapSpecs: null
+  };
+  printState.items = buildPrintableItems({ registry, printState, yearGroup: 'year6' });
+  assert.equal(printState.items.length, 12);
+  const printHTML = renderPrintView({
+    registry,
+    profile: { name: 'Tester', yearGroup: 'year6' },
+    printState
+  });
+  assert.match(printHTML, /print-sheet/);
+  assert.match(printHTML, /<strong>\[1\]<\/strong>/);
+  assert.match(printHTML, /<strong>1\.<\/strong>/);
+  assert.doesNotMatch(printHTML, /undefined/);
+  assert.match(printHTML, /Answer Key/);
+});

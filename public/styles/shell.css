@@ -288,6 +288,98 @@
   }
 }
 
+.reading-stage-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .reading-stage-layout {
+    grid-template-columns: 1.05fr 1fr;
+  }
+}
+
+.passage-booklet {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 70vh;
+  overflow-y: auto;
+  border-top: 4px solid #0f766e;
+}
+
+.passage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.passage-body {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.passage-para {
+  margin: 0 0 12px;
+}
+
+.passage-para-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-right: 8px;
+}
+
+.passage-sent-btn {
+  display: inline;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 2px 5px;
+  margin: 0 1px;
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.passage-sent-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--primary);
+}
+
+.passage-sent-btn.selected {
+  background: var(--accent-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.passage-vocab-mark {
+  background: var(--warning-bg);
+  color: var(--text);
+  padding: 1px 4px;
+  border-radius: 5px;
+  border-bottom: 2px solid var(--warning);
+  font-weight: 700;
+}
+
 .problem-card {
   padding: 22px;
   display: flex;
@@ -948,4 +1040,50 @@
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight Pure-CSS Concept Flow Animations */
+@keyframes flowFadeUp {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes flowDrawArc {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes flowPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+.anim-flow-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flowFadeUp 0.42s ease forwards;
+}
+
+.anim-draw-arc {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: flowDrawArc 0.65s ease forwards;
+}
+
+.anim-flow-pulse {
+  display: inline-block;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flowPulse 1.3s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-flow-pop,
+  .anim-draw-arc,
+  .anim-flow-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
 }

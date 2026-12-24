@@ -43,11 +43,13 @@ const MATHS_LESSONS = [
         label: '2. Trade 1 Hundred → 10 Tens, then 1 Ten → 10 Ones',
         renderVisual: () => `
           <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;" class="tabular-nums">
-            <span class="pill pill-accent">4 H → 3 H</span>
-            <span class="pill pill-accent">0 T → 10 T → 9 T</span>
-            <span class="pill pill-ok">3 O → 13 O</span>
+            <span class="pill pill-accent anim-flow-pop" style="animation-delay:0.05s;">4 H → 3 H</span>
+            <span class="pill pill-accent anim-flow-pop" style="animation-delay:0.35s;">0 T → 10 T → 9 T</span>
+            <span class="pill pill-ok anim-flow-pop" style="animation-delay:0.65s;">3 O → 13 O</span>
           </div>
-          ${renderBaseTenHTML({ hundreds: 3, tens: 9, ones: 13 })}
+          <div class="anim-flow-pop" style="animation-delay:0.85s;width:100%;display:flex;justify-content:center;">
+            ${renderBaseTenHTML({ hundreds: 3, tens: 9, ones: 13 })}
+          </div>
         `,
         explanation: 'Trading 1 Hundred gives 10 Tens (leaving 3 Hundreds). Taking 1 of those Tens for Ones leaves 9 Tens and makes 13 Ones. Now every column subtracts cleanly: 13−8 = 5, 9−5 = 4, 3−1 = 2 → 245.'
       },
@@ -203,7 +205,9 @@ const MATHS_LESSONS = [
         label: '3. Row 2 multiplies 24 by 10 (that’s why we write the 0!)',
         renderVisual: () => `
           ${renderAreaPartitionSVG({ topParts: [20, 4], leftParts: [3, 10], highlightRow: 1, showProducts: true })}
-          <div class="tabular-nums" style="font-weight:800;">Row 2: 24 × 10 = 240 · Total = 72 + 240 = 312</div>
+          <div class="tabular-nums anim-flow-pop" style="animation-delay:0.45s;font-weight:800;">
+            Row 2: 24 × 10 = 24<span class="pill pill-warn anim-flow-pulse" style="padding:1px 7px;margin:0 2px;">0</span> · Total = 72 + 240 = 312
+          </div>
         `,
         explanation: 'The 1 in 13 stands for 1 Ten (10), NOT 1! Writing the 0 placeholder shifts 24 into 240 before adding 72 + 240 = 312.'
       }
@@ -367,8 +371,12 @@ const MATHS_LESSONS = [
         shortLabel: 'Equal Twelfths',
         label: '2. Cut both bars into twelfths (common denominator 12)',
         renderVisual: () => `
-          ${renderFractionCompareHTML({ num: 2, den: 3, eqNum: 8, eqDen: 12 })}
-          ${renderFractionCompareHTML({ num: 1, den: 4, eqNum: 3, eqDen: 12 })}
+          <div class="anim-flow-pop" style="animation-delay:0.05s;width:100%;">
+            ${renderFractionCompareHTML({ num: 2, den: 3, eqNum: 8, eqDen: 12 })}
+          </div>
+          <div class="anim-flow-pop" style="animation-delay:0.45s;width:100%;">
+            ${renderFractionCompareHTML({ num: 1, den: 4, eqNum: 3, eqDen: 12 })}
+          </div>
         `,
         explanation: 'Splitting each 1/3 into 4 equal parts turns 2/3 into 8/12. Splitting each 1/4 into 3 equal parts turns 1/4 into 3/12.'
       },

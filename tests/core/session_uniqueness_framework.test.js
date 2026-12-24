@@ -40,6 +40,14 @@ function buildQuestionSignature(q) {
       opts: p.options
     });
   }
+  if (q.moduleId === 'english-reading') {
+    return JSON.stringify({
+      passageId: q.passage?.id,
+      mode: q.interactionMode,
+      prompt: q.promptText,
+      ans: p.answer ?? p.answerSentenceIndices ?? p.acceptedAnswers
+    });
+  }
   return JSON.stringify({
     kind: q.kind,
     prompt: q.promptText,
@@ -120,7 +128,8 @@ test('Flow 2: Random Evaluations (Pulse 8q, Deep 14q, Mock 10q) produce zero rep
   const scopes = [
     { label: 'all', filter: {} },
     { label: 'maths', filter: { moduleIds: ['maths'] } },
-    { label: 'english-spag', filter: { moduleIds: ['english-spag'] } }
+    { label: 'english-spag', filter: { moduleIds: ['english-spag'] } },
+    { label: 'english-reading', filter: { moduleIds: ['english-reading'] } }
   ];
 
   for (const yearGroup of ['year3', 'year6']) {
@@ -267,6 +276,8 @@ test('Flow 5: Cross-session rolling history prevents repeating questions across 
   const targets = [
     { moduleId: 'english-spag', yearGroup: 'year3', topicId: 'spag_y3_spelling', tier: 1 },
     { moduleId: 'english-spag', yearGroup: 'year6', topicId: 'spag_y6_spelling', tier: 3 },
+    { moduleId: 'english-reading', yearGroup: 'year3', topicId: 'reading_y3_fiction', tier: 1 },
+    { moduleId: 'english-reading', yearGroup: 'year6', topicId: 'reading_y6_poetry', tier: 3 },
     { moduleId: 'maths', yearGroup: 'year3', topicId: 'fractions', tier: 1 }
   ];
 

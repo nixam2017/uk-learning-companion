@@ -1,6 +1,6 @@
 /**
- * Core standard renderers ('token-select', 'cloze', 'mcq', 'spell-input', 'numeric') + HTML escape helper.
- * Allows any subject module to ship questions with zero custom UI code.
+ * Core standard renderers ('token-select', 'cloze', 'mcq', 'spell-input', 'passage-evidence', 'find-and-copy', 'numeric')
+ * plus shared Passage Booklet renderer and HTML escape helper.
  */
 
 import { platform } from '../platform.js';
@@ -15,7 +15,67 @@ export function escapeHTML(str) {
 }
 
 export function createStandardInputState() {
-  return { choice: null, selectedIndex: null, typed: '', value: '' };
+  return { choice: null, selectedIndex: null, selectedSentenceIdx: null, typed: '', value: '' };
+}
+
+export function renderPassageBookletHTML(question, inputState = {}) {
+  const passage = question?.passage;
+  if (!passage) return '';
+
+  const isEvidenceMode = question.interactionMode === 'passage-evidence';
+  const pickedIdx = inputState.selectedSentenceIdx;
+  const highlightTerm = question.payload?.highlightTerm
+    ? String(question.payload.highlightTerm).toLowerCase()
+    : null;
+
+  const formatSentenceText = text => {
+    const escaped = escapeHTML(text);
+    if (!highlightTerm) return escaped;
+    const safeTerm = highlightTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return escaped.replace(new RegExp(`\\b(${safeTerm})\\b`, 'gi'), '<mark class="passage-vocab-mark">$1</mark>');
+  };
+
+  // Group sentences by paragraph index if provided, otherwise fall back to paragraphs[]
+  let bodyHTML = '';
+  if (Array.isArray(passage.sentences) && passage.sentences.length) {
+    const byPara = new Map();
+    passage.sentences.forEach((s, idx) => {
+      const pIdx = s.para ?? 0;
+      if (!byPara.has(pIdx)) byPara.set(pIdx, []);
+      byPara.get(pIdx).push({ ...s, idx });
+    });
+
+    bodyHTML = [...byPara.entries()].map(([pIdx, sentList]) => `
+      <p class="passage-para">
+        <span class="passage-para-num">${pIdx + 1}</span>
+        ${sentList.map(s => {
+          if (isEvidenceMode) {
+            const selected = pickedIdx === s.idx;
+            return `<button type="button" class="passage-sent-btn ${selected ? 'selected' : ''}" data-evidence-idx="${s.idx}">${formatSentenceText(s.text)}</button>`;
+          }
+          return `<span>${formatSentenceText(s.text)}</span>`;
+        }).join(' ')}
+      </p>
+    `).join('');
+  } else if (Array.isArray(passage.paragraphs)) {
+    bodyHTML = passage.paragraphs.map((para, pIdx) => `
+      <p class="passage-para"><span class="passage-para-num">${pIdx + 1}</span>${formatSentenceText(para)}</p>
+    `).join('');
+  }
+
+  return `
+    <article class="card passage-booklet">
+      <div class="passage-header">
+        <div>
+          <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
+          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(passage.title)}</h3>
+        </div>
+        <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
+      </div>
+      ${isEvidenceMode ? '<div class="brand-sub" style="color:var(--primary);font-weight:700;">Tap a sentence below to select your evidence:</div>' : ''}
+      <div class="passage-body">${bodyHTML}</div>
+    </article>
+  `;
 }
 
 export function renderStandardQuestion(container, question, ctx) {
@@ -152,6 +212,61 @@ export function renderStandardQuestion(container, question, ctx) {
         ctx.setSubmission({ text: textInp.value });
         const blankEl = container.querySelector('.cloze-blank');
         if (blankEl) blankEl.textContent = textInp.value || `${wordLen} letters`;
+      };
+    }
+    return;
+  }
+
+  if (mode === 'passage-evidence') {
+    const pickedIdx = input.selectedSentenceIdx;
+    const sentences = question.passage?.sentences || [];
+    const pickedText = pickedIdx !== null && pickedIdx !== undefined && sentences[pickedIdx]
+      ? sentences[pickedIdx].text
+      : null;
+    container.innerHTML = `
+      <div class="problem-title-row">
+        <strong>${escapeHTML(question.promptText)}</strong>
+        <span class="brand-sub">Tap the proving sentence in the reading passage</span>
+      </div>
+      <div class="stat-box" style="border-left:4px solid var(--primary);">
+        <div class="brand-sub" style="margin-bottom:4px;">Selected Evidence</div>
+        <div style="font-weight:600;font-style:${pickedText ? 'normal' : 'italic'};">
+          ${pickedText ? `“${escapeHTML(pickedText)}”` : 'No sentence selected yet — tap a sentence in the passage.'}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (mode === 'find-and-copy') {
+    const typedVal = input.typed || '';
+    const hintCue = payload.paraCue ? `<span class="pill">${escapeHTML(payload.paraCue)}</span>` : '';
+    container.innerHTML = `
+      <div class="problem-title-row">
+        <strong>${escapeHTML(question.promptText)}</strong>
+        ${hintCue}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
+        <input
+          type="text"
+          id="copy-text-input"
+          class="spell-input-box"
+          value="${escapeHTML(typedVal)}"
+          placeholder="Copy exact word or phrase…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <span class="brand-sub">Copy directly from the passage, then press Enter or Check Answer</span>
+      </div>
+    `;
+    const copyInp = container.querySelector('#copy-text-input');
+    if (copyInp) {
+      copyInp.oninput = () => {
+        const next = { ...ctx.getInputState(), typed: copyInp.value };
+        ctx.setInputState(next);
+        ctx.setSubmission({ text: copyInp.value });
       };
     }
     return;

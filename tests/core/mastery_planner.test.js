@@ -95,8 +95,12 @@ test('planner projects upcoming SATs dates and produces phase-aware daily prep p
   const dec2026 = new Date(Date.UTC(2026, 11, 19));
   const presets = getDefaultStatutoryTests(dec2026);
   const p1 = presets.find(t => t.id === 'preset_ks2_sats_maths_p1');
+  const readTue = presets.find(t => t.id === 'preset_ks2_sats_reading');
   assert.ok(p1);
+  assert.ok(readTue);
   assert.ok(p1.targetDate.startsWith('2027-05-'), `Expected May 2027 SATs date, got ${p1.targetDate}`);
+  assert.ok(readTue.targetDate.startsWith('2027-05-'), `Expected May 2027 Reading date, got ${readTue.targetDate}`);
+  assert.equal(new Date(readTue.targetDate).getUTCDay(), 2, 'Reading SATs paper should sit on Tuesday');
 
   // Test taper phase (< 7 days out)
   const may2027Near = Date.UTC(2027, 4, 9);

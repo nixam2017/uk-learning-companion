@@ -34,13 +34,18 @@ export function buildPrintableItems({ registry, printState, yearGroup }) {
   const topic = topics.find(t => t.id === printState.topicId) || topics[0];
   const tier = normalizeTier(printState.rung);
 
+  let preferredPassageId = null;
   for (let i = 0; i < count; i++) {
     const q = mod.generateQuestion({
       yearGroup,
       topicId: topic?.id,
       tier,
+      preferredPassageId,
       excludeKeys: usedKeys
     });
+    if (q.passage?.id && !preferredPassageId) {
+      preferredPassageId = q.passage.id;
+    }
     usedKeys.add(q.contentKey || q.promptText);
     items.push({ q, mod });
   }
@@ -57,6 +62,18 @@ export function renderPrintView({ registry, profile, printState }) {
   if (!printState.items.length) {
     printState.items = buildPrintableItems({ registry, printState, yearGroup: yg });
   }
+
+  const sharedPassage = printState.items.length && printState.items.every(e => e.q.passage?.id && e.q.passage.id === printState.items[0].q.passage.id)
+    ? printState.items[0].q.passage
+    : null;
+  const passagePrintHTML = sharedPassage
+    ? `
+      <div style="border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:0.92rem;line-height:1.5;">
+        <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${escapeHTML(sharedPassage.title)} <span style="font-weight:500;color:#555;">(${escapeHTML(sharedPassage.genre || 'Reading Passage')})</span></div>
+        ${(sharedPassage.paragraphs || []).map((p, idx) => `<p style="margin:6px 0;"><strong>[${idx + 1}]</strong> ${escapeHTML(p)}</p>`).join('')}
+      </div>
+    `
+    : '';
 
   const rendered = printState.items.map((entry, idx) => {
     if (typeof entry.mod?.formatPrintable === 'function') {
@@ -108,6 +125,7 @@ export function renderPrintView({ registry, profile, printState }) {
           <span>Date: ____________</span>
           <span>Score: ____ / ${printState.items.length}</span>
         </div>
+        ${passagePrintHTML}
         <div class="print-grid">${itemsHTML}</div>
 
         <div class="print-page-break">

@@ -105,10 +105,27 @@ export function createEvaluationSession({
     // Sort domain buckets by highest-priority item so weakest/uncertain strands appear early
     domainBuckets.sort((a, b) => b[0].priority - a[0].priority);
 
+    // Interleave across modules so multi-subject evaluations cover every active subject fairly
+    const bucketsByModule = new Map();
+    for (const bucket of domainBuckets) {
+      const mid = bucket[0].obj.moduleId;
+      if (!bucketsByModule.has(mid)) bucketsByModule.set(mid, []);
+      bucketsByModule.get(mid).push(bucket);
+    }
+    const moduleLists = [...bucketsByModule.values()];
+    const balancedBuckets = [];
+    let bIdx = 0;
+    while (balancedBuckets.length < domainBuckets.length) {
+      for (const mList of moduleLists) {
+        if (bIdx < mList.length) balancedBuckets.push(mList[bIdx]);
+      }
+      bIdx += 1;
+    }
+
     let depth = 0;
     while (plannedSlots.length < targetCount) {
       let addedInPass = false;
-      for (const bucket of domainBuckets) {
+      for (const bucket of balancedBuckets) {
         if (plannedSlots.length >= targetCount) break;
         if (depth < bucket.length) {
           const obj = bucket[depth].obj;
@@ -151,6 +168,8 @@ export function createEvaluationSession({
     adaptedCount: 0,
     probedKeys: new Set(),
     seenContentKeys: new Set(recentKeys || []),
+    activePassageByModule: {},
+    passageUseCountByModule: {},
     plannedSlots,
     responses: [],
     currentIndex: 0,
@@ -175,14 +194,31 @@ function materializeSlot(session, slot, curriculumGraph, getModule, rng) {
   }
 
   session.probedKeys.add(`${obj.id}:${slot.tier}`);
+  const modPassCount = session.passageUseCountByModule?.[obj.moduleId] || 0;
+  const preferredPassageId = modPassCount > 0 && modPassCount < 4
+    ? session.activePassageByModule?.[obj.moduleId] || null
+    : null;
+
   const q = mod.generateQuestion({
     yearGroup: obj.yearGroup,
     topicId: obj.topicId,
     objectiveId: obj.id,
     tier: slot.tier,
+    preferredPassageId,
     excludeKeys: session.seenContentKeys,
     rng
   });
+
+  if (q.passage?.id) {
+    if (!session.activePassageByModule) session.activePassageByModule = {};
+    if (!session.passageUseCountByModule) session.passageUseCountByModule = {};
+    if (session.activePassageByModule[obj.moduleId] === q.passage.id) {
+      session.passageUseCountByModule[obj.moduleId] += 1;
+    } else {
+      session.activePassageByModule[obj.moduleId] = q.passage.id;
+      session.passageUseCountByModule[obj.moduleId] = 1;
+    }
+  }
 
   const cKey = q.contentKey || q.promptText;
   if (cKey) session.seenContentKeys.add(cKey);

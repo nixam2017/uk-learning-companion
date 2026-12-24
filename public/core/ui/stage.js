@@ -4,7 +4,7 @@
 
 import { DEPTH_TIERS, normalizeHint } from '../contracts.js';
 import { platform } from '../platform.js';
-import { escapeHTML, createStandardInputState, renderStandardQuestion } from './standard_renderers.js';
+import { escapeHTML, createStandardInputState, renderStandardQuestion, renderPassageBookletHTML } from './standard_renderers.js';
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
 import { findConceptLesson } from './lesson_view.js';
 
@@ -70,6 +70,27 @@ export function renderStageScreen(ctx) {
     : '';
 
   const hasNext = currentIdx + 1 < totalCount;
+  const hasPassage = Boolean(q.passage);
+  const passageHTML = hasPassage ? renderPassageBookletHTML(q, stageState.inputState) : '';
+
+  const questionColumnHTML = `
+    <div>
+      <div class="card problem-card">
+        <div id="module-question-mount"></div>
+        ${feedbackHTML}
+      </div>
+      ${hintDrawerHTML}
+    </div>
+  `;
+
+  const dockHTML = renderDockHTML({
+    dockMode: stageState.dockMode,
+    usesNumpad: Boolean(q.usesNumpad),
+    solvedCurrent: stageState.solvedCurrent,
+    wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
+    hasNext,
+    isEvaluation: isEval
+  });
 
   return `
     <section>
@@ -91,24 +112,20 @@ export function renderStageScreen(ctx) {
         </div>
       </div>
 
-      <div class="stage-layout">
-        <div>
-          <div class="card problem-card">
-            <div id="module-question-mount"></div>
-            ${feedbackHTML}
+      ${hasPassage ? `
+        <div class="reading-stage-layout">
+          <div>${passageHTML}</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${questionColumnHTML}
+            ${dockHTML}
           </div>
-          ${hintDrawerHTML}
         </div>
-
-        ${renderDockHTML({
-          dockMode: stageState.dockMode,
-          usesNumpad: Boolean(q.usesNumpad),
-          solvedCurrent: stageState.solvedCurrent,
-          wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
-          hasNext,
-          isEvaluation: isEval
-        })}
-      </div>
+      ` : `
+        <div class="stage-layout">
+          ${questionColumnHTML}
+          ${dockHTML}
+        </div>
+      `}
     </section>
   `;
 }
@@ -132,6 +149,26 @@ export function mountStageQuestion(ctx) {
     mod.renderCustomQuestion(mount, q, rendererCtx);
   } else {
     renderStandardQuestion(mount, q, rendererCtx);
+  }
+
+  // Bind Passage Booklet interactions (evidence sentence selection & passage read-aloud)
+  document.querySelectorAll('[data-evidence-idx]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.evidenceIdx);
+      stageState.inputState = { ...stageState.inputState, selectedSentenceIdx: idx };
+      stageState.submission = { sentenceIndex: idx };
+      onRender();
+    };
+  });
+
+  const readPassageBtn = document.getElementById('passage-read-aloud-btn');
+  if (readPassageBtn && q.passage) {
+    readPassageBtn.onclick = () => {
+      const fullText = q.passage.paragraphs
+        ? `${q.passage.title}. ${q.passage.paragraphs.join(' ')}`
+        : `${q.passage.title}. ${(q.passage.sentences || []).map(s => s.text).join(' ')}`;
+      platform.speakText(fullText);
+    };
   }
 
   if (stageState.dockMode === 'scratch') {

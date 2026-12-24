@@ -41,9 +41,11 @@ const uiState = {
   moduleFilter: 'all',
   lastGapReport: null,
   timerHandle: null,
+  lessonTimerHandle: null,
   lesson: {
     lesson: null,
     stepIdx: 0,
+    playing: false,
     tryInput: {},
     tryFeedback: null,
     returnScreen: 'home'
@@ -116,10 +118,43 @@ function persistWorkspace() {
   saveWorkspace(workspace).catch(() => {});
 }
 
+function stopLessonFlow() {
+  if (uiState.lessonTimerHandle) {
+    clearInterval(uiState.lessonTimerHandle);
+    uiState.lessonTimerHandle = null;
+  }
+  uiState.lesson.playing = false;
+}
+
+function startLessonFlow() {
+  stopLessonFlow();
+  const stepsCount = uiState.lesson.lesson?.steps?.length || 0;
+  if (stepsCount <= 1) return;
+  if (uiState.lesson.stepIdx >= stepsCount - 1) {
+    uiState.lesson.stepIdx = 0;
+  }
+  uiState.lesson.playing = true;
+  render();
+  uiState.lessonTimerHandle = setInterval(() => {
+    const count = uiState.lesson.lesson?.steps?.length || 0;
+    if (uiState.screen !== 'lesson' || uiState.lesson.stepIdx + 1 >= count) {
+      stopLessonFlow();
+      if (uiState.screen === 'lesson') render();
+      return;
+    }
+    uiState.lesson.stepIdx += 1;
+    uiState.lesson.tryFeedback = null;
+    render();
+  }, 3200);
+}
+
 function navigate(screen) {
   if (screen !== 'stage') {
     stopTimer();
     platform.stopSpeech();
+  }
+  if (screen !== 'lesson') {
+    stopLessonFlow();
   }
   uiState.screen = screen;
   render();
@@ -209,6 +244,7 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
 function buildItemsFromSpecs(specs) {
   const items = [];
   const seen = new Set(activeRecentlySeen());
+  const passageByMod = {};
   for (const s of specs) {
     const mod = registry.getModule(s.moduleId);
     if (!mod) continue;
@@ -216,8 +252,10 @@ function buildItemsFromSpecs(specs) {
       yearGroup: s.yearGroup,
       objectiveId: s.objectiveId,
       tier: s.tier || 2,
+      preferredPassageId: passageByMod[s.moduleId] || null,
       excludeKeys: seen
     });
+    if (q.passage?.id && !passageByMod[s.moduleId]) passageByMod[s.moduleId] = q.passage.id;
     seen.add(q.contentKey || q.promptText);
     items.push(q);
   }
@@ -232,8 +270,16 @@ function startTopicSprint(moduleId, topicId, rung) {
   const count = workspace.settings.sprintLength || 6;
   const seen = new Set(activeRecentlySeen());
   const items = [];
+  let preferredPassageId = null;
   for (let i = 0; i < count; i++) {
-    const q = mod.generateQuestion({ yearGroup: yg, topicId, tier, excludeKeys: seen });
+    const q = mod.generateQuestion({
+      yearGroup: yg,
+      topicId,
+      tier,
+      preferredPassageId,
+      excludeKeys: seen
+    });
+    if (q.passage?.id && !preferredPassageId) preferredPassageId = q.passage.id;
     seen.add(q.contentKey || q.promptText);
     items.push(q);
   }
@@ -796,9 +842,11 @@ function bindEvents() {
     btn.onclick = () => {
       const lesson = findConceptLesson(registry, btn.dataset.openLesson);
       if (!lesson) return;
+      stopLessonFlow();
       uiState.lesson = {
         lesson,
         stepIdx: 0,
+        playing: false,
         tryInput: lesson.tryIt?.initialInput ? structuredClone(lesson.tryIt.initialInput) : {},
         tryFeedback: null,
         returnScreen: uiState.screen === 'lesson' ? uiState.lesson.returnScreen : uiState.screen
@@ -814,6 +862,7 @@ function bindEvents() {
 
   document.querySelectorAll('[data-lesson-step]').forEach(btn => {
     btn.onclick = () => {
+      stopLessonFlow();
       uiState.lesson.stepIdx = Number(btn.dataset.lessonStep);
       uiState.lesson.tryFeedback = null;
       render();
@@ -823,6 +872,7 @@ function bindEvents() {
   const lessonPrev = document.getElementById('lesson-prev-btn');
   if (lessonPrev) {
     lessonPrev.onclick = () => {
+      stopLessonFlow();
       uiState.lesson.stepIdx = Math.max(0, uiState.lesson.stepIdx - 1);
       uiState.lesson.tryFeedback = null;
       render();
@@ -832,10 +882,28 @@ function bindEvents() {
   const lessonNext = document.getElementById('lesson-next-btn');
   if (lessonNext) {
     lessonNext.onclick = () => {
+      stopLessonFlow();
       const maxTab = (uiState.lesson.lesson?.steps?.length || 0) + (uiState.lesson.lesson?.tryIt ? 0 : -1);
       uiState.lesson.stepIdx = Math.min(maxTab, uiState.lesson.stepIdx + 1);
       uiState.lesson.tryFeedback = null;
       render();
+    };
+  }
+
+  const lessonReplay = document.getElementById('lesson-replay-btn');
+  if (lessonReplay) {
+    lessonReplay.onclick = () => render();
+  }
+
+  const lessonPlay = document.getElementById('lesson-play-btn');
+  if (lessonPlay) {
+    lessonPlay.onclick = () => {
+      if (uiState.lesson.playing) {
+        stopLessonFlow();
+        render();
+      } else {
+        startLessonFlow();
+      }
     };
   }
 
@@ -1110,7 +1178,7 @@ window.addEventListener('keydown', e => {
   if (uiState.screen !== 'stage') return;
   const activeEl = document.activeElement;
   const tag = activeEl?.tagName;
-  if (activeEl?.id === 'spell-text-input') {
+  if (activeEl?.id === 'spell-text-input' || activeEl?.id === 'copy-text-input') {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (uiState.stage.solvedCurrent) handleNextStageItem(false);
