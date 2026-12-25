@@ -2,7 +2,7 @@
  * Subject-agnostic Question Runner supporting Practice Sprints and Adaptive Diagnostic Evaluations.
  */
 
-import { DEPTH_TIERS, normalizeHint } from '../contracts.js';
+import { normalizeHint } from '../contracts.js';
 import { platform } from '../platform.js';
 import {
   escapeHTML,
@@ -57,7 +57,7 @@ export function renderStageScreen(ctx) {
     return `<button class="${cls}" data-stage-jump="${i}" ${isEval || needsReadFirst ? 'disabled' : ''}>${label}</button>`;
   }).join('');
 
-  const tierInfo = DEPTH_TIERS[q.tier] || DEPTH_TIERS[2];
+  const kidLevelLabel = q.tier === 1 ? 'Easy' : q.tier === 3 ? 'Challenge' : 'Medium';
   const hintsDisabled = isMock || (isEval && settings.evalHintPolicy === 'locked_until_miss' && !stageState.wrongAttemptOnCurrent);
 
   const feedbackHTML = stageState.feedback
@@ -123,7 +123,7 @@ export function renderStageScreen(ctx) {
     `
     : `
       <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
-        ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · Tier ${q.tier} (${escapeHTML(tierInfo.label)})
+        ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · ${kidLevelLabel}
       </span>
       ${q.adaptiveReason && isEval ? `<span class="pill">${escapeHTML(q.adaptiveReason)}</span>` : ''}
       <button class="btn btn-sm" id="read-aloud-btn">🔊 Read</button>
@@ -302,9 +302,12 @@ export function renderPracticeSummary(ctx) {
             <div class="brand-sub">Progress and objective mastery updated automatically.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" data-nav="home">Back to Home</button>
-            <button class="btn" data-nav="evaluate">View Readiness &amp; Gaps</button>
-            <button class="btn btn-primary" id="summary-print-btn">Print Practice Sheet</button>
+            <button class="btn btn-primary" data-nav="home">🎯 Back to Today</button>
+            <button class="btn" data-kid-nav="explore">🗺️ Explore Subjects</button>
+            ${stageState.parentUnlocked ? `
+              <button class="btn" data-nav="evaluate">📊 View Gaps</button>
+              <button class="btn" id="summary-print-btn">🖨️ Print Sheet</button>
+            ` : ''}
           </div>
         </div>
 

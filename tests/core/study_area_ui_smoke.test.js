@@ -43,49 +43,51 @@ test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 St
   const ws = createDefaultWorkspace();
   const prof = ws.profiles[0];
 
-  // 1. Core Home keeps SATs & Exam Core (3) separate from Study Area (5)
-  const coreHomeHTML = renderHomeScreen({
+  // 1. Default Today Home shows single 1-click Adventure Mission & Explore shortcut without topic walls
+  const todayHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
     registry,
-    selectedModuleFilter: 'all',
-    homeArea: 'core'
+    homeArea: 'today'
   });
-  assert.match(coreHomeHTML, /Exam Core &amp; SATs \(3\)/);
-  assert.match(coreHomeHTML, /Study Area \(5\)/);
-  assert.match(coreHomeHTML, /Mathematics/);
-  assert.doesNotMatch(coreHomeHTML, /Open History Topics/);
+  assert.match(todayHomeHTML, /Ready for Today’s Adventure/);
+  assert.match(todayHomeHTML, /Start Today’s Mission/);
+  assert.match(todayHomeHTML, /Browse All Subjects/);
+  assert.doesNotMatch(todayHomeHTML, /Open History Topics/);
 
-  // 2. Study Area Level 1 shows Subject Selection Shelf (all 5 subjects, no crowded topic cards)
-  const studyHomeHTML = renderHomeScreen({
+  // 2. Explore Subjects shows clean cards for all 3 Core + 5 Study subjects without parent clutter
+  const exploreHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
     registry,
-    selectedModuleFilter: 'all',
-    homeArea: 'study'
+    homeArea: 'explore'
   });
-  assert.match(studyHomeHTML, /Broader Curriculum Study Area/);
-  assert.match(studyHomeHTML, /Choose a Subject to Explore/);
-  assert.match(studyHomeHTML, /Open Science Topics →/);
-  assert.match(studyHomeHTML, /Open History Topics →/);
-  assert.match(studyHomeHTML, /Open Geography Topics →/);
-  assert.match(studyHomeHTML, /Open Computing Topics →/);
-  assert.match(studyHomeHTML, /Open English Writing Topics →/);
-  assert.doesNotMatch(studyHomeHTML, /Plants &amp; Water Transport/);
-  assert.doesNotMatch(studyHomeHTML, /Start Today’s Tailored Prep/);
+  assert.match(exploreHomeHTML, /Core Maths &amp; English/);
+  assert.match(exploreHomeHTML, /Open Mathematics →/);
+  assert.match(exploreHomeHTML, /Open English Reading →/);
+  assert.match(exploreHomeHTML, /Open Science Topics →/);
+  assert.match(exploreHomeHTML, /Open History Topics →/);
+  assert.match(exploreHomeHTML, /Open Geography Topics →/);
+  assert.match(exploreHomeHTML, /Open Computing Topics →/);
+  assert.match(exploreHomeHTML, /Open English Writing Topics →/);
+  assert.doesNotMatch(exploreHomeHTML, /Configure Study Subjects/);
+  assert.doesNotMatch(exploreHomeHTML, /Plants &amp; Water Transport/);
 
-  // 3. Study Area Level 2 Subject Page shows Sub-Topics, Takeaways, Visual Lessons & Explore buttons
+  // 3. Study Area Level 2 Subject Page shows Sub-Topics, Visual Lessons, Explore & Easy/Medium/Challenge
   const historySubjectHTML = renderStudySubjectScreen({
     subjectId: 'history',
     workspace: ws,
     profile: prof,
     registry
   });
-  assert.match(historySubjectHTML, /← Study Subjects/);
+  assert.match(historySubjectHTML, /← All Subjects/);
   assert.match(historySubjectHTML, /Interactive Visual Lessons:/);
   assert.match(historySubjectHTML, /Stone Age to Iron Age/);
   assert.match(historySubjectHTML, /data-open-study-unit="hist_y3_romans"/);
   assert.match(historySubjectHTML, /Explore &amp; Learn →/);
+  assert.match(historySubjectHTML, /🌱 Easy/);
+  assert.match(historySubjectHTML, /⚡ Medium/);
+  assert.match(historySubjectHTML, /🏆 Challenge/);
 
   // 4. Study Area Level 3 Interactive 4-Step Learning Book across all 4 steps
   for (const [stepIdx, expectedRe] of [
@@ -128,15 +130,15 @@ test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 St
   });
   assert.match(settingsHTML, /data-toggle-module="science"/);
   assert.match(settingsHTML, /data-toggle-module="history"/);
-  assert.match(settingsHTML, /Show in Study Area on Home/);
+  assert.match(settingsHTML, /Show in Explore Subjects/);
+  assert.match(settingsHTML, /set-parent-gate/);
 
   ws.settings.hiddenModules = ['history'];
   const hiddenHomeHTML = renderHomeScreen({
     workspace: ws,
     profile: prof,
     registry,
-    selectedModuleFilter: 'all',
-    homeArea: 'study'
+    homeArea: 'explore'
   });
   assert.doesNotMatch(hiddenHomeHTML, /Open History Topics/);
   assert.match(hiddenHomeHTML, /Open Geography Topics/);

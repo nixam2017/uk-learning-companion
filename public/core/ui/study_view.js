@@ -35,18 +35,25 @@ function computeModuleStats(mod, yearGroup, registry, masteryMap, now) {
 /**
  * Level 1: Subject Selection Cards inside Study Area Home.
  */
-export function renderStudySubjectDirectoryHTML({ studyModules, yearGroup, registry, masteryMap, now = Date.now() }) {
+export function renderStudySubjectDirectoryHTML({
+  studyModules,
+  yearGroup,
+  registry,
+  masteryMap,
+  now = Date.now(),
+  kidMode = false
+}) {
   if (!studyModules.length) {
-    return `<div class="card" style="padding:22px;">No Study Area subjects enabled yet. Visit Settings to enable subjects.</div>`;
+    return `<div class="card" style="padding:22px;">No Study Area subjects enabled yet. Ask a grown-up to enable subjects in Settings.</div>`;
   }
 
   return `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
       <div>
-        <strong style="font-size:1.08rem;">Choose a Subject to Explore (${yearGroup === 'year6' ? 'Year 6' : 'Year 3'})</strong>
-        <div class="brand-sub">Pick any subject below to see its full set of curriculum sub-topics and interactive study books.</div>
+        <strong style="font-size:1.05rem;">Explore Topics &amp; Writing Studio (${yearGroup === 'year6' ? 'Year 6' : 'Year 3'})</strong>
+        <div class="brand-sub">Interactive picture books, fun facts &amp; quizzes for Science, History, Geography, Coding &amp; Writing.</div>
       </div>
-      <button class="btn btn-sm" data-nav="settings">Configure Study Subjects</button>
+      ${kidMode ? '' : '<button class="btn btn-sm" data-nav="settings">Configure Study Subjects</button>'}
     </div>
 
     <div class="study-subject-grid">
@@ -96,11 +103,11 @@ export function renderStudySubjectDirectoryHTML({ studyModules, yearGroup, regis
 /**
  * Level 2: Subject Overview + Sub-Topics List Page.
  */
-export function renderStudySubjectScreen({ subjectId, workspace, profile, registry, now = Date.now() }) {
+export function renderStudySubjectScreen({ subjectId, workspace, profile, registry, parentUnlocked = false, now = Date.now() }) {
   const yg = profile.yearGroup || 'year3';
   const mod = registry.getModule(subjectId);
   if (!mod) {
-    return `<div class="card" style="padding:20px;">Subject not found. <button class="btn btn-sm" data-study-back-subjects>← Back to Study Subjects</button></div>`;
+    return `<div class="card" style="padding:20px;">Subject not found. <button class="btn btn-sm" data-study-back-subjects>← All Subjects</button></div>`;
   }
 
   const masteryMap = workspace.masteryByProfile[profile.id] || {};
@@ -115,15 +122,17 @@ export function renderStudySubjectScreen({ subjectId, workspace, profile, regist
       <div class="card" style="padding:20px;border-top:5px solid ${escapeHTML(mod.accentColor || '#0284c7')};display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" data-study-back-subjects>← Study Subjects</button>
+            <button class="btn btn-sm" data-study-back-subjects>← All Subjects</button>
             <span class="pill pill-accent">${escapeHTML(mod.icon || '📚')} ${escapeHTML(mod.title)}</span>
             <span class="pill">${yg === 'year6' ? 'Year 6 KS2' : 'Year 3 KS2'}</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" data-start-eval="pulse" data-eval-scope="${escapeHTML(mod.id)}">
-              Mixed ${escapeHTML(mod.title)} Check (8 Qs)
-            </button>
-          </div>
+          ${parentUnlocked ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" data-start-eval="pulse" data-eval-scope="${escapeHTML(mod.id)}">
+                Mixed ${escapeHTML(mod.title)} Check (8 Qs)
+              </button>
+            </div>
+          ` : `<span class="brand-sub">Explore the visual book first, or pick Easy, Medium, or Challenge below</span>`}
         </div>
 
         <div>
@@ -175,24 +184,41 @@ export function renderStudySubjectScreen({ subjectId, workspace, profile, regist
                 >
                   📖 Explore &amp; Learn →
                 </button>
-                <div style="display:flex;gap:8px;">
+                <div class="rung-row">
                   <button
-                    class="btn btn-sm"
-                    style="flex:1;"
+                    class="rung-btn"
                     data-start-topic="${escapeHTML(t.id)}"
                     data-start-module="${escapeHTML(mod.id)}"
                     data-start-rung="warmup"
                   >
-                    🧪 Quick Quiz
+                    🌱 Easy
                   </button>
+                  <button
+                    class="rung-btn rung-btn-featured"
+                    data-start-topic="${escapeHTML(t.id)}"
+                    data-start-module="${escapeHTML(mod.id)}"
+                    data-start-rung="core"
+                  >
+                    ⚡ Medium
+                  </button>
+                  <button
+                    class="rung-btn"
+                    data-start-topic="${escapeHTML(t.id)}"
+                    data-start-module="${escapeHTML(mod.id)}"
+                    data-start-rung="stretch"
+                  >
+                    🏆 Challenge
+                  </button>
+                </div>
+                ${parentUnlocked ? `
                   <button
                     class="btn btn-sm"
                     data-print-study-topic="${escapeHTML(t.id)}"
                     data-print-study-module="${escapeHTML(mod.id)}"
                   >
-                    🖨️ Worksheet
+                    🖨️ Print Worksheet
                   </button>
-                </div>
+                ` : ''}
               </div>
             </article>
           `;
@@ -205,7 +231,7 @@ export function renderStudySubjectScreen({ subjectId, workspace, profile, regist
 /**
  * Level 3: Comprehensive 4-Step Interactive Study Unit Explorer.
  */
-export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, registry }) {
+export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, registry, parentUnlocked = false }) {
   const mod = registry.getModule(moduleId);
   const unit = mod && typeof mod.getStudyUnit === 'function' ? mod.getStudyUnit(topicId) : null;
   if (!mod || !unit) {
@@ -375,13 +401,13 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" data-start-studied-quiz="warmup" data-study-topic="${escapeHTML(unit.topicId)}" data-study-module="${escapeHTML(mod.id)}">
-              🎯 Practice: Recall (Warm-up) →
+              🌱 Practice: Easy →
             </button>
             <button class="btn" data-start-studied-quiz="core" data-study-topic="${escapeHTML(unit.topicId)}" data-study-module="${escapeHTML(mod.id)}">
-              ⚡ Apply &amp; Explain (Core) →
+              ⚡ Medium Quiz →
             </button>
             <button class="btn" data-start-studied-quiz="stretch" data-study-topic="${escapeHTML(unit.topicId)}" data-study-module="${escapeHTML(mod.id)}">
-              🏆 Reasoning Challenge (Stretch) →
+              🏆 Challenge Quiz →
             </button>
           </div>
         </div>
@@ -399,14 +425,16 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="study-speak-btn">🔊 Read Section</button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              data-print-study-topic="${escapeHTML(unit.topicId)}"
-              data-print-study-module="${escapeHTML(mod.id)}"
-            >
-              🖨️ Print Sheet
-            </button>
+            ${parentUnlocked ? `
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-print-study-topic="${escapeHTML(unit.topicId)}"
+                data-print-study-module="${escapeHTML(mod.id)}"
+              >
+                🖨️ Print Sheet
+              </button>
+            ` : ''}
           </div>
         </div>
 

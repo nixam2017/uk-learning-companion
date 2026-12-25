@@ -26,7 +26,14 @@ import {
   speakCurrentQuestion,
   formatClockSeconds
 } from './ui/stage.js';
-import { renderHomeScreen } from './ui/home.js';
+import { renderHomeScreen, buildDailyMissionSpecs } from './ui/home.js';
+import { renderExploreSubjectScreen } from './ui/explore_view.js';
+import {
+  buildParentMultiplicationChallenge,
+  renderParentGateScreen,
+  renderParentSubnav,
+  renderParentHubScreen
+} from './ui/parent_view.js';
 import { renderEvaluateView } from './ui/evaluate_view.js';
 import { renderPlannerView } from './ui/planner_view.js';
 import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
@@ -34,14 +41,21 @@ import { renderSettingsView } from './ui/settings_view.js';
 import { findConceptLesson, renderLessonView } from './ui/lesson_view.js';
 import { renderStudySubjectScreen, renderStudyUnitScreen } from './ui/study_view.js';
 
+const PARENT_SCREENS = new Set(['parent-hub', 'evaluate', 'planner', 'print', 'settings']);
+
 let workspace = null;
 let registry = null;
 
 const uiState = {
-  screen: 'home', // 'home' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'evaluate' | 'planner' | 'print' | 'settings' | 'lesson'
-  homeArea: 'core', // 'core' | 'study'
+  screen: 'home', // 'home' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
+  homeArea: 'today', // 'today' | 'explore'
   moduleFilter: 'all',
+  exploreSubjectId: null,
   studySubjectId: null,
+  parentUnlocked: false,
+  parentGateWrong: false,
+  parentGateChallenge: null,
+  parentIntendedScreen: 'parent-hub',
   studyUnit: {
     moduleId: null,
     topicId: null,
@@ -196,10 +210,12 @@ function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledg
   for (const id of preAcknowledgedIds) {
     if (id) ackMap[id] = true;
   }
+  const prevReturn = uiState.screen === 'stage' ? uiState.stage.returnScreen : uiState.screen;
   uiState.stage = {
     ...uiState.stage,
     mode: 'practice',
     label,
+    returnScreen: prevReturn || 'home',
     items,
     currentIdx: 0,
     evalSession: null,
@@ -242,10 +258,12 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
     getModule: id => registry.getModule(id)
   });
 
+  const prevReturn = uiState.screen === 'stage' ? uiState.stage.returnScreen : uiState.screen;
   uiState.stage = {
     ...uiState.stage,
     mode: 'evaluation',
     label: mode === 'deep' ? 'Deep Diagnostic' : mode === 'mock' ? 'Test Readiness Mock' : 'Quick Pulse Check',
+    returnScreen: prevReturn || 'parent-hub',
     items: [],
     currentIdx: 0,
     evalSession: session,
@@ -563,34 +581,62 @@ function handleAdvanceHint() {
   render();
 }
 
+function openGrownUpScreen(targetScreen = 'parent-hub') {
+  if (workspace.settings.parentGate === false || uiState.parentUnlocked) {
+    uiState.parentUnlocked = true;
+    uiState.parentGateWrong = false;
+    navigate(targetScreen);
+    return;
+  }
+  uiState.parentIntendedScreen = targetScreen;
+  uiState.parentGateWrong = false;
+  uiState.parentGateChallenge = buildParentMultiplicationChallenge();
+  navigate('parent-gate');
+}
+
 function renderTopbar() {
   const prof = activeProfile();
   const yg = prof.yearGroup || 'year3';
-  const yearSummaries = registry.curriculum.getYearGroupSummary().filter(y => y.active);
+
+  if (PARENT_SCREENS.has(uiState.screen)) {
+    return renderParentSubnav({ activeScreen: uiState.screen, profile: prof, workspace });
+  }
+
+  if (uiState.screen === 'parent-gate') {
+    return `
+      <header class="card topbar no-print">
+        <div>
+          <div class="brand-title">🦉 UK Primary Learning Companion</div>
+          <div class="brand-sub">Grown-Up Verification</div>
+        </div>
+        <button type="button" class="btn btn-sm" data-nav="home">← Back to Kid Mode</button>
+      </header>
+    `;
+  }
+
+  const mm = activeMastery();
+  const stars = Object.values(mm).reduce((sum, m) => sum + (m?.firstTrySoloCount || 0), 0);
+  const onToday = uiState.screen === 'home' && uiState.homeArea === 'today';
+  const onExplore = (uiState.screen === 'home' && uiState.homeArea === 'explore') ||
+    uiState.screen === 'explore-subject' ||
+    uiState.screen === 'study-subject' ||
+    uiState.screen === 'study-unit';
 
   return `
     <header class="card topbar no-print">
-      <div>
-        <div class="brand-title">UK Primary Learning Companion</div>
-        <div class="brand-sub">
-          ${escapeHTML(prof.name)} · ${yg === 'year6' ? 'Year 6 KS2 SATs' : 'Year 3 UK Curriculum'} ·
-          ${registry.listModules().length} Subject Modules
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="kid-avatar-badge" aria-hidden="true">🦉</div>
+        <div>
+          <div class="brand-title">${escapeHTML(prof.name)}’s Space</div>
+          <div class="brand-sub">${yg === 'year6' ? 'Year 6' : 'Year 3'} · ⭐ ${stars} Stars</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <div class="tab-switch">
-          ${yearSummaries.map(y => `
-            <button class="tab-btn ${yg === y.id ? 'active' : ''}" data-year-btn="${escapeHTML(y.id)}">
-              ${escapeHTML(y.shortLabel)}
-            </button>
-          `).join('')}
-        </div>
-        <button class="btn btn-sm ${uiState.screen === 'home' ? 'btn-primary' : ''}" data-nav="home">Home</button>
-        <button class="btn btn-sm ${uiState.screen === 'evaluate' ? 'btn-primary' : ''}" data-nav="evaluate">Evaluations</button>
-        <button class="btn btn-sm ${uiState.screen === 'planner' ? 'btn-primary' : ''}" data-nav="planner">Test Dates</button>
-        <button class="btn btn-sm ${uiState.screen === 'print' ? 'btn-primary' : ''}" data-nav="print">Print Sheet</button>
-        <button class="btn btn-sm ${uiState.screen === 'settings' ? 'btn-primary' : ''}" data-nav="settings">Settings</button>
-        <button class="btn btn-sm" id="theme-toggle-btn">${workspace.settings.theme === 'dark' ? 'Light' : 'Dark'}</button>
+        <button type="button" class="btn btn-sm ${onToday ? 'btn-primary' : ''}" data-kid-nav="today">🎯 Today</button>
+        <button type="button" class="btn btn-sm ${onExplore ? 'btn-primary' : ''}" data-kid-nav="explore">🗺️ Explore</button>
+        <button type="button" class="btn btn-sm" id="open-grownups-btn">
+          ${uiState.parentUnlocked ? '🔓 Grown-Ups' : '🔒 Grown-Ups'}
+        </button>
       </div>
     </header>
   `;
@@ -611,19 +657,40 @@ function render() {
       selectedModuleFilter: uiState.moduleFilter,
       homeArea: uiState.homeArea
     });
+  } else if (uiState.screen === 'explore-subject') {
+    body = renderExploreSubjectScreen({
+      subjectId: uiState.exploreSubjectId,
+      workspace,
+      profile: prof,
+      registry
+    });
   } else if (uiState.screen === 'study-subject') {
     body = renderStudySubjectScreen({
       subjectId: uiState.studySubjectId,
       workspace,
       profile: prof,
-      registry
+      registry,
+      parentUnlocked: uiState.parentUnlocked
     });
   } else if (uiState.screen === 'study-unit') {
     body = renderStudyUnitScreen({
       moduleId: uiState.studyUnit.moduleId,
       topicId: uiState.studyUnit.topicId,
       studyUnitState: uiState.studyUnit,
-      registry
+      registry,
+      parentUnlocked: uiState.parentUnlocked
+    });
+  } else if (uiState.screen === 'parent-gate') {
+    body = renderParentGateScreen({
+      challenge: uiState.parentGateChallenge,
+      wrongAttempt: uiState.parentGateWrong
+    });
+  } else if (uiState.screen === 'parent-hub') {
+    body = renderParentHubScreen({
+      workspace,
+      profile: prof,
+      registry,
+      lastGapReport: uiState.lastGapReport
     });
   } else if (uiState.screen === 'stage') {
     body = renderStageScreen({
@@ -633,7 +700,7 @@ function render() {
     });
   } else if (uiState.screen === 'summary') {
     body = renderPracticeSummary({
-      stageState: uiState.stage,
+      stageState: { ...uiState.stage, parentUnlocked: uiState.parentUnlocked },
       registry
     });
   } else if (uiState.screen === 'evaluate') {
@@ -686,11 +753,44 @@ function render() {
 function bindEvents() {
   document.querySelectorAll('[data-nav]').forEach(el => {
     el.onclick = () => {
-      if (el.dataset.nav === 'print') {
+      const target = el.dataset.nav;
+      if (target === 'print') {
         uiState.print.gapSpecs = null;
         uiState.print.items = [];
       }
-      navigate(el.dataset.nav);
+      if (PARENT_SCREENS.has(target)) {
+        openGrownUpScreen(target);
+      } else {
+        navigate(target);
+      }
+    };
+  });
+
+  const openGrownups = document.getElementById('open-grownups-btn');
+  if (openGrownups) {
+    openGrownups.onclick = () => openGrownUpScreen('parent-hub');
+  }
+
+  const lockParentBtn = document.getElementById('lock-parent-btn');
+  if (lockParentBtn) {
+    lockParentBtn.onclick = () => {
+      uiState.parentUnlocked = false;
+      uiState.homeArea = 'today';
+      navigate('home');
+    };
+  }
+
+  document.querySelectorAll('[data-parent-gate-choice]').forEach(btn => {
+    btn.onclick = () => {
+      const val = Number(btn.dataset.parentGateChoice);
+      if (uiState.parentGateChallenge && val === uiState.parentGateChallenge.answer) {
+        uiState.parentUnlocked = true;
+        uiState.parentGateWrong = false;
+        navigate(uiState.parentIntendedScreen || 'parent-hub');
+      } else {
+        uiState.parentGateWrong = true;
+        render();
+      }
     };
   });
 
@@ -701,7 +801,7 @@ function bindEvents() {
       uiState.print.topicId = null;
       uiState.lastGapReport = null;
       persistWorkspace();
-      navigate('home');
+      render();
     };
   });
 
@@ -715,10 +815,33 @@ function bindEvents() {
     };
   }
 
-  // Home interactions
+  // Kid navigation interactions
+  document.querySelectorAll('[data-kid-nav]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = btn.dataset.kidNav === 'explore' ? 'explore' : 'today';
+      uiState.moduleFilter = 'all';
+      navigate('home');
+    };
+  });
+
+  document.querySelectorAll('[data-open-subject]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = 'explore';
+      uiState.exploreSubjectId = btn.dataset.openSubject;
+      navigate('explore-subject');
+    };
+  });
+
+  document.querySelectorAll('[data-explore-back]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.homeArea = 'explore';
+      navigate('home');
+    };
+  });
+
   document.querySelectorAll('[data-home-area]').forEach(btn => {
     btn.onclick = () => {
-      uiState.homeArea = btn.dataset.homeArea;
+      uiState.homeArea = btn.dataset.homeArea === 'study' || btn.dataset.homeArea === 'explore' ? 'explore' : 'today';
       uiState.moduleFilter = 'all';
       render();
     };
@@ -726,14 +849,14 @@ function bindEvents() {
 
   document.querySelectorAll('[data-study-back-subjects]').forEach(btn => {
     btn.onclick = () => {
-      uiState.homeArea = 'study';
+      uiState.homeArea = 'explore';
       navigate('home');
     };
   });
 
   document.querySelectorAll('[data-open-study-subject]').forEach(btn => {
     btn.onclick = () => {
-      uiState.homeArea = 'study';
+      uiState.homeArea = 'explore';
       uiState.studySubjectId = btn.dataset.openStudySubject;
       navigate('study-subject');
     };
@@ -741,7 +864,7 @@ function bindEvents() {
 
   document.querySelectorAll('[data-open-study-unit]').forEach(btn => {
     btn.onclick = () => {
-      uiState.homeArea = 'study';
+      uiState.homeArea = 'explore';
       uiState.studySubjectId = btn.dataset.studyModule;
       uiState.studyUnit = {
         moduleId: btn.dataset.studyModule,
@@ -825,15 +948,12 @@ function bindEvents() {
   const todayPrepBtn = document.getElementById('start-today-prep-btn');
   if (todayPrepBtn) {
     todayPrepBtn.onclick = () => {
-      const plan = generateTodayPrepPlan(workspace.upcomingTests, registry.curriculum, activeMastery(), {
-        yearGroup: activeProfile().yearGroup,
-        count: workspace.settings.sprintLength || 6
-      });
-      if (!plan) return;
+      const mission = buildDailyMissionSpecs(workspace, activeProfile(), registry);
+      if (!mission?.specs?.length) return;
       startPracticeSprint({
-        label: `Test Prep: ${plan.test.title}`,
-        items: buildItemsFromSpecs(plan.specs),
-        timerEnabled: plan.timedPacing || workspace.settings.satsPacing
+        label: mission.fromPlan ? `Today’s Mission: ${mission.title}` : mission.title,
+        items: buildItemsFromSpecs(mission.specs),
+        timerEnabled: mission.timedPacing || workspace.settings.satsPacing
       });
     };
   }
@@ -863,7 +983,7 @@ function bindEvents() {
 
   // Stage runner interactions
   const exitBtn = document.getElementById('stage-exit-btn');
-  if (exitBtn) exitBtn.onclick = () => navigate('home');
+  if (exitBtn) exitBtn.onclick = () => navigate(uiState.stage.returnScreen || 'home');
 
   document.querySelectorAll('[data-stage-jump]').forEach(btn => {
     btn.onclick = () => {
@@ -1268,6 +1388,9 @@ function bindEvents() {
 
   const lenSel = document.getElementById('set-length');
   if (lenSel) lenSel.onchange = () => { workspace.settings.sprintLength = Number(lenSel.value); persistWorkspace(); };
+
+  const gateBox = document.getElementById('set-parent-gate');
+  if (gateBox) gateBox.onchange = () => { workspace.settings.parentGate = gateBox.checked; persistWorkspace(); };
 
   document.querySelectorAll('[data-toggle-module]').forEach(box => {
     box.onchange = () => {

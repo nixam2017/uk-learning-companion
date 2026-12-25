@@ -87,6 +87,7 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
       readAloud: false,
       sprintLength: 6,
       evalHintPolicy: 'locked_until_miss',
+      parentGate: true,
       hiddenModules: []
     },
     masteryByProfile: {

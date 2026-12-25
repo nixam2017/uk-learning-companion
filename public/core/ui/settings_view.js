@@ -72,6 +72,14 @@ export function renderSettingsView({ workspace, profile, registry }) {
             <input type="checkbox" id="set-aloud" ${s.readAloud ? 'checked' : ''} />
           </label>
 
+          <label class="stat-box" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <div>
+              <strong>Grown-Ups Quick Check</strong>
+              <div class="brand-sub">Ask a quick multiplication question before opening Parent tools</div>
+            </div>
+            <input type="checkbox" id="set-parent-gate" ${s.parentGate !== false ? 'checked' : ''} />
+          </label>
+
           <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <strong>Default Sprint Length</strong>
@@ -116,7 +124,7 @@ export function renderSettingsView({ workspace, profile, registry }) {
                 ${role !== 'core' ? `
                   <label style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:0.86rem;font-weight:600;cursor:pointer;">
                     <input type="checkbox" data-toggle-module="${escapeHTML(m.id)}" ${isVisible ? 'checked' : ''} />
-                    <span>Show in Study Area on Home</span>
+                    <span>Show in Explore Subjects</span>
                   </label>
                 ` : ''}
               </div>

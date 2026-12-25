@@ -6,7 +6,14 @@ import { pathToFileURL } from 'node:url';
 import { loadModuleRegistry } from '../../public/core/registry.js';
 import { createDefaultWorkspace } from '../../public/core/storage.js';
 import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from '../../public/core/diagnostic.js';
-import { renderHomeScreen } from '../../public/core/ui/home.js';
+import { renderHomeScreen, buildDailyMissionSpecs } from '../../public/core/ui/home.js';
+import { renderExploreSubjectScreen } from '../../public/core/ui/explore_view.js';
+import {
+  buildParentMultiplicationChallenge,
+  renderParentGateScreen,
+  renderParentSubnav,
+  renderParentHubScreen
+} from '../../public/core/ui/parent_view.js';
 import { renderEvaluateView } from '../../public/core/ui/evaluate_view.js';
 import { renderPlannerView } from '../../public/core/ui/planner_view.js';
 import { renderPrintView } from '../../public/core/ui/print_view.js';
@@ -28,15 +35,56 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   const profile = workspace.profiles[0];
   profile.yearGroup = 'year6';
 
-  const homeHTML = renderHomeScreen({
+  const todayHTML = renderHomeScreen({
     workspace,
     profile,
     registry,
-    selectedModuleFilter: 'all'
+    homeArea: 'today'
   });
-  assert.ok(homeHTML.includes('Mathematics'));
-  assert.ok(homeHTML.includes('English SPaG'));
-  assert.ok(homeHTML.includes('Random Evaluation'));
+  assert.ok(todayHTML.includes('Ready for Today’s Adventure'));
+  assert.ok(todayHTML.includes('Start Today’s Mission'));
+  assert.ok(todayHTML.includes('Browse All Subjects'));
+
+  const fallbackMission = buildDailyMissionSpecs({ ...workspace, upcomingTests: [] }, profile, registry);
+  assert.equal(fallbackMission.specs.length, workspace.settings.sprintLength);
+
+  const exploreHTML = renderHomeScreen({
+    workspace,
+    profile,
+    registry,
+    homeArea: 'explore'
+  });
+  assert.ok(exploreHTML.includes('Mathematics'));
+  assert.ok(exploreHTML.includes('English SPaG'));
+  assert.ok(exploreHTML.includes('Open Mathematics →'));
+
+  const mathsSubjectHTML = renderExploreSubjectScreen({
+    subjectId: 'maths',
+    workspace,
+    profile,
+    registry
+  });
+  assert.ok(mathsSubjectHTML.includes('Mathematics Topics'));
+  assert.ok(mathsSubjectHTML.includes('🌱 Easy'));
+  assert.ok(mathsSubjectHTML.includes('⚡ Medium'));
+  assert.ok(mathsSubjectHTML.includes('🏆 Challenge'));
+
+  const ch = buildParentMultiplicationChallenge(1);
+  assert.equal(ch.answer, ch.a * ch.b);
+  assert.ok(ch.choices.includes(ch.answer));
+  const gateHTML = renderParentGateScreen({ challenge: ch, wrongAttempt: true });
+  assert.ok(gateHTML.includes('Grown-Ups Only'));
+  assert.ok(gateHTML.includes(`What is ${ch.a} × ${ch.b}?`));
+  assert.ok(gateHTML.includes('Almost!'));
+
+  const subnavHTML = renderParentSubnav({ activeScreen: 'parent-hub', profile, workspace });
+  assert.ok(subnavHTML.includes('lock-parent-btn'));
+  assert.ok(subnavHTML.includes('theme-toggle-btn'));
+
+  const hubHTML = renderParentHubScreen({ workspace, profile, registry, lastGapReport: null });
+  assert.ok(hubHTML.includes('Grown-Up Workbench'));
+  assert.ok(hubHTML.includes('Random Evaluations'));
+  assert.ok(hubHTML.includes('data-year-btn="year3"'));
 
   const session = createEvaluationSession({
     mode: 'pulse',
@@ -95,6 +143,7 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
 
   const settingsHTML = renderSettingsView({ workspace, profile, registry });
   assert.ok(settingsHTML.includes('Pluggable Subject Modules'));
+  assert.ok(settingsHTML.includes('set-parent-gate'));
 
   const summaryHTML = renderPracticeSummary({
     stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false },
