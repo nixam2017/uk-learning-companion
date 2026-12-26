@@ -448,6 +448,21 @@
   font-weight: 700;
 }
 
+.passage-clue-mark,
+.passage-sent-btn.clue-highlight {
+  background: var(--success-bg);
+  color: var(--text);
+  padding: 2px 6px;
+  border-radius: 6px;
+  border-bottom: 2px solid var(--success);
+  font-weight: 600;
+}
+
+.micro-snippet-card {
+  border-left: 5px solid #0f766e;
+  font-size: 1.04rem;
+}
+
 .problem-card {
   padding: 22px;
   display: flex;

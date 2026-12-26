@@ -5,20 +5,32 @@
  */
 
 import { normalizeHint, normalizeTier } from '../../core/contracts.js';
-import { READING_OBJECTIVES } from './curriculum.js';
+import { READING_OBJECTIVES, READING_TOPICS } from './curriculum.js';
 import { Y3_PASSAGES } from './passages_y3.js';
 import { Y6_PASSAGES } from './passages_y6.js';
+import { Y3_READING_SKILL_ITEMS } from './skills_y3.js';
+import { Y6_READING_SKILL_ITEMS } from './skills_y6.js';
 
 const ALL_PASSAGES = [...Y3_PASSAGES, ...Y6_PASSAGES];
+const ALL_SKILLS = [...Y3_READING_SKILL_ITEMS, ...Y6_READING_SKILL_ITEMS];
 const OBJ_MAP = new Map(READING_OBJECTIVES.map(o => [o.id, o]));
+const TOPIC_MAP = new Map(READING_TOPICS.map(t => [t.id, t]));
 
-const ALL_ITEMS = ALL_PASSAGES.flatMap(passage =>
+const PASSAGE_ITEMS = ALL_PASSAGES.flatMap(passage =>
   passage.questions.map(q => ({
     passage,
     question: q,
     contentKey: `reading:${passage.id}:${q.id}`
   }))
 );
+
+const SKILL_ITEMS = ALL_SKILLS.map(skill => ({
+  passage: skill,
+  question: skill.question,
+  contentKey: `reading:skill:${skill.id}`
+}));
+
+const ALL_ITEMS = [...SKILL_ITEMS, ...PASSAGE_ITEMS];
 
 function shuffleWithRng(list, rng) {
   const copy = [...list];
@@ -83,6 +95,11 @@ export function getAllReadingPassages(yearGroup = null) {
   return ALL_PASSAGES.filter(p => p.yearGroup === yearGroup);
 }
 
+export function getAllReadingSkillItems(yearGroup = null) {
+  if (!yearGroup) return ALL_SKILLS;
+  return ALL_SKILLS.filter(s => s.yearGroup === yearGroup);
+}
+
 export function generateReadingQuestion(req = {}) {
   const rng = typeof req.rng === 'function' ? req.rng : Math.random;
   const targetTier = normalizeTier(req.tier || 2);
@@ -90,6 +107,8 @@ export function generateReadingQuestion(req = {}) {
   const excludeSet = req.excludeKeys instanceof Set
     ? req.excludeKeys
     : new Set(Array.isArray(req.excludeKeys) ? req.excludeKeys : []);
+  const reqTopic = req.topicId ? TOPIC_MAP.get(req.topicId) : null;
+  const effectivePrefId = reqTopic?.readingStage === 1 ? null : req.preferredPassageId;
 
   const byYear = ALL_ITEMS.filter(it => it.passage.yearGroup === yearGroup);
   const yearPool = byYear.length ? byYear : ALL_ITEMS;
@@ -111,15 +130,16 @@ export function generateReadingQuestion(req = {}) {
     const objId = req.objectiveId;
     const objFresh = freshInYear.filter(it => it.question.objectiveId === objId);
     chosen = pickFrom([
-      req.preferredPassageId
-        ? objFresh.filter(it => it.passage.id === req.preferredPassageId && it.question.tier === targetTier)
+      effectivePrefId
+        ? objFresh.filter(it => it.passage.id === effectivePrefId && it.question.tier === targetTier)
         : [],
-      req.preferredPassageId
-        ? objFresh.filter(it => it.passage.id === req.preferredPassageId)
+      effectivePrefId
+        ? objFresh.filter(it => it.passage.id === effectivePrefId)
         : [],
       req.topicId
         ? objFresh.filter(it => it.passage.topicId === req.topicId && it.question.tier === targetTier)
         : [],
+      objFresh.filter(it => !it.passage.isMicroSnippet && it.question.tier === targetTier),
       objFresh.filter(it => it.question.tier === targetTier),
       objFresh,
       req.topicId ? freshInYear.filter(it => it.passage.topicId === req.topicId) : [],
@@ -130,11 +150,11 @@ export function generateReadingQuestion(req = {}) {
   } else if (req.topicId) {
     const tFresh = freshInYear.filter(it => it.passage.topicId === req.topicId);
     chosen = pickFrom([
-      req.preferredPassageId
-        ? tFresh.filter(it => it.passage.id === req.preferredPassageId && it.question.tier === targetTier)
+      effectivePrefId
+        ? tFresh.filter(it => it.passage.id === effectivePrefId && it.question.tier === targetTier)
         : [],
-      req.preferredPassageId
-        ? tFresh.filter(it => it.passage.id === req.preferredPassageId)
+      effectivePrefId
+        ? tFresh.filter(it => it.passage.id === effectivePrefId)
         : [],
       tFresh.filter(it => it.question.tier === targetTier),
       tFresh,
@@ -144,12 +164,13 @@ export function generateReadingQuestion(req = {}) {
     ]);
   } else {
     chosen = pickFrom([
-      req.preferredPassageId
-        ? freshInYear.filter(it => it.passage.id === req.preferredPassageId && it.question.tier === targetTier)
+      effectivePrefId
+        ? freshInYear.filter(it => it.passage.id === effectivePrefId && it.question.tier === targetTier)
         : [],
-      req.preferredPassageId
-        ? freshInYear.filter(it => it.passage.id === req.preferredPassageId)
+      effectivePrefId
+        ? freshInYear.filter(it => it.passage.id === effectivePrefId)
         : [],
+      freshInYear.filter(it => !it.passage.isMicroSnippet && it.question.tier === targetTier),
       freshInYear.filter(it => it.question.tier === targetTier),
       freshInYear,
       yearPool
@@ -175,15 +196,21 @@ export function generateReadingQuestion(req = {}) {
     interactionMode: question.interactionMode,
     usesNumpad: false,
     marks: question.marks || 1,
-    expectedSeconds: actualTier === 1 ? 35 : actualTier === 2 ? 50 : 70,
+    expectedSeconds: passage.isMicroSnippet ? 25 : (actualTier === 1 ? 35 : actualTier === 2 ? 50 : 70),
     promptText: question.promptText,
-    speechText: question.promptText,
+    speechText: passage.isMicroSnippet
+      ? `${(passage.paragraphs || []).join(' ')} Question: ${question.promptText}`
+      : question.promptText,
     hints: buildHints(question, passage),
     explanation: question.explanation || '',
+    clueSentenceIndices: Array.isArray(question.clueSentenceIndices)
+      ? [...question.clueSentenceIndices]
+      : (Array.isArray(question.payload?.answerSentenceIndices) ? [...question.payload.answerSentenceIndices] : []),
     passage: {
       id: passage.id,
       title: passage.title,
       genre: passage.genre,
+      isMicroSnippet: Boolean(passage.isMicroSnippet),
       paragraphs: [...passage.paragraphs],
       sentences: passage.sentences.map(s => ({ ...s }))
     },

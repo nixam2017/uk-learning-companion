@@ -43,8 +43,10 @@ export function renderStageScreen(ctx) {
   const refBlock = getReferenceBlock(q);
   const hasReference = Boolean(refBlock);
   const isPassageRef = refBlock?.kind === 'passage';
-  const needsReadFirst = hasReference && !stageState.acknowledgedPassages?.[refBlock.id];
-  const hidePassage = hasReference && Boolean(stageState.hidePassage);
+  const isMicroSnippet = Boolean(refBlock?.isMicroSnippet);
+  const needsReadFirst = hasReference && !isMicroSnippet && !stageState.acknowledgedPassages?.[refBlock.id];
+  const hidePassage = hasReference && !isMicroSnippet && Boolean(stageState.hidePassage);
+  const showClueHighlight = Boolean(stageState.feedback) && (q.interactionMode !== 'passage-evidence' || stageState.solvedCurrent);
 
   const dots = Array.from({ length: totalCount }, (_, i) => {
     const out = stageState.outcomes[i];
@@ -134,7 +136,7 @@ export function renderStageScreen(ctx) {
 
   const referenceBookletHTML = hasReference && !needsReadFirst && !hidePassage
     ? (isPassageRef
-        ? renderPassageBookletHTML(q, stageState.inputState, { showHideBtn: true })
+        ? renderPassageBookletHTML(q, stageState.inputState, { showHideBtn: !isMicroSnippet, showClueHighlight })
         : renderStudyBookletHTML(q, { showHideBtn: true }))
     : '';
 

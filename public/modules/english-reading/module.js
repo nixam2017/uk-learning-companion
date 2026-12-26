@@ -163,7 +163,10 @@ export default {
     const p = question.payload || {};
     const mode = question.interactionMode;
     const num = idx + 1;
-    const wrapItem = inner => `<div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">${inner}</div>`;
+    const wrapItem = inner => `<div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">${snippetHTML}${inner}</div>`;
+    const snippetHTML = question.passage?.isMicroSnippet
+      ? `<div style="margin:0 0 8px;padding:7px 10px;border-left:3px solid #0f766e;background:#f8fafc;border-radius:6px;font-size:0.86rem;line-height:1.45;">${(question.passage.paragraphs || []).map(p => esc(p)).join('<br/>')}</div>`
+      : '';
 
     if (mode === 'mcq') {
       const opts = (p.options || [])

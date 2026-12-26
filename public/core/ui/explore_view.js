@@ -191,51 +191,80 @@ export function renderExploreSubjectScreen({ subjectId, workspace, profile, regi
       </div>
 
       <div class="topic-grid">
-        ${topics.map(t => {
-          const dom = domByModDom.get(`${t.moduleId}::${t.domain}`);
-          const domBadge = dom && dom.assessedCount > 0
-            ? `<span class="pill ${dom.readinessPct >= 75 ? 'pill-ok' : 'pill-accent'}">⭐ ${dom.readinessPct}%</span>`
-            : `<span class="pill">${escapeHTML(t.domain)}</span>`;
-          const lesson = findConceptLessonForTopic(registry, t.moduleId, yg, t.id);
+        ${(() => {
+          const renderCard = t => {
+            const dom = domByModDom.get(`${t.moduleId}::${t.domain}`);
+            const domBadge = dom && dom.assessedCount > 0
+              ? `<span class="pill ${dom.readinessPct >= 75 ? 'pill-ok' : 'pill-accent'}">⭐ ${dom.readinessPct}%</span>`
+              : `<span class="pill">${escapeHTML(t.domain)}</span>`;
+            const lesson = findConceptLessonForTopic(registry, t.moduleId, yg, t.id);
 
-          return `
-            <article class="card topic-card" style="border-top:4px solid ${escapeHTML(accent)};">
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <span class="brand-sub" style="font-weight:700;">${escapeHTML(t.domain)}</span>
-                  ${domBadge}
-                </div>
-                <strong style="font-size:1.08rem;">${escapeHTML(t.title)}</strong>
-                <div class="brand-sub">${escapeHTML(t.subtitle)}</div>
-                ${lesson ? `
-                  <div>
-                    <button type="button" class="btn btn-sm" data-open-lesson="${escapeHTML(lesson.objectiveId)}">
-                      📖 Visual Concept Guide →
-                    </button>
+            return `
+              <article class="card topic-card" style="border-top:4px solid ${escapeHTML(accent)};">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span class="brand-sub" style="font-weight:700;">${escapeHTML(t.domain)}</span>
+                    ${domBadge}
                   </div>
-                ` : ''}
-              </div>
+                  <strong style="font-size:1.08rem;">${escapeHTML(t.title)}</strong>
+                  <div class="brand-sub">${escapeHTML(t.subtitle)}</div>
+                  ${lesson ? `
+                    <div>
+                      <button type="button" class="btn btn-sm" data-open-lesson="${escapeHTML(lesson.objectiveId)}">
+                        📖 Visual Concept Guide →
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
 
-              <div class="rung-row">
-                ${(t.rungs || []).map(r => {
-                  const friendly = KID_RUNG_LABELS[r.id] || { label: r.label, desc: r.desc };
-                  return `
-                    <button
-                      type="button"
-                      class="rung-btn ${r.id === 'core' ? 'rung-btn-featured' : ''}"
-                      data-start-topic="${escapeHTML(t.id)}"
-                      data-start-module="${escapeHTML(t.moduleId)}"
-                      data-start-rung="${escapeHTML(r.id)}"
-                      title="${escapeHTML(friendly.desc || '')}"
-                    >
-                      ${escapeHTML(friendly.label)}
-                    </button>
-                  `;
-                }).join('')}
+                <div class="rung-row">
+                  ${(t.rungs || []).map(r => {
+                    const friendly = KID_RUNG_LABELS[r.id] || { label: r.label, desc: r.desc };
+                    return `
+                      <button
+                        type="button"
+                        class="rung-btn ${r.id === 'core' ? 'rung-btn-featured' : ''}"
+                        data-start-topic="${escapeHTML(t.id)}"
+                        data-start-module="${escapeHTML(t.moduleId)}"
+                        data-start-rung="${escapeHTML(r.id)}"
+                        title="${escapeHTML(friendly.desc || '')}"
+                      >
+                        ${escapeHTML(friendly.label)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </article>
+            `;
+          };
+
+          const hasStagedReading = topics.some(t => t.readingStage === 1);
+          if (!hasStagedReading) {
+            return topics.map(renderCard).join('');
+          }
+
+          const stage1Topics = topics.filter(t => t.readingStage === 1);
+          const stage2Topics = topics.filter(t => t.readingStage !== 1);
+          return `
+            <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <span class="pill pill-ok">Stage 1 · Bite-Sized Skills (Start Here)</span>
+                <h3 style="margin:6px 0 2px;font-size:1.15rem;">Step-by-Step Reading Skills</h3>
+                <div class="brand-sub">Short 1–3 sentence exercises focusing on one reading skill at a time—with automatic clue highlighting.</div>
               </div>
-            </article>
+              <div class="topic-grid">${stage1Topics.map(renderCard).join('')}</div>
+            </div>
+
+            <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+              <div>
+                <span class="pill pill-accent">Stage 2 · Full Passages &amp; Texts</span>
+                <h3 style="margin:6px 0 2px;font-size:1.15rem;">Complete Stories, Facts &amp; Poems</h3>
+                <div class="brand-sub">Apply every reading skill together on longer multi-paragraph texts with Read-First mode.</div>
+              </div>
+              <div class="topic-grid">${stage2Topics.map(renderCard).join('')}</div>
+            </div>
           `;
-        }).join('')}
+        })()}
       </div>
     </section>
   `;

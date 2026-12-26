@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import readingModule from '../../public/modules/english-reading/module.js';
 import { CurriculumGraph } from '../../public/core/curriculum.js';
 import { renderStageScreen } from '../../public/core/ui/stage.js';
+import { renderExploreSubjectScreen } from '../../public/core/ui/explore_view.js';
+import { createDefaultWorkspace } from '../../public/core/storage.js';
 import { createStandardInputState, renderStandardQuestion } from '../../public/core/ui/standard_renderers.js';
 import { findConceptLesson, renderLessonView } from '../../public/core/ui/lesson_view.js';
 import { buildPrintableItems, renderPrintView } from '../../public/core/ui/print_view.js';
@@ -219,4 +221,72 @@ test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage 
   assert.match(printHTML, /<strong>1\.<\/strong>/);
   assert.doesNotMatch(printHTML, /undefined/);
   assert.match(printHTML, /Answer Key/);
+
+  // Option A Two-Stage Reading Explore view & Stage 1 Micro-Snippet direct-to-question + evidence highlight
+  const ws = createDefaultWorkspace();
+  const exploreReadingHTML = renderExploreSubjectScreen({
+    subjectId: 'english-reading',
+    workspace: ws,
+    profile: { name: 'Maya', yearGroup: 'year3' },
+    registry
+  });
+  assert.match(exploreReadingHTML, /Stage 1 · Bite-Sized Skills/);
+  assert.match(exploreReadingHTML, /Stage 2 · Full Passages/);
+  assert.match(exploreReadingHTML, /1\. Word Clues &amp; Similes/);
+  assert.match(exploreReadingHTML, /Year 3 Fiction &amp; Stories/);
+
+  const skillQ = readingModule.generateQuestion({
+    yearGroup: 'year3',
+    topicId: 'reading_y3_skill_context',
+    tier: 1
+  });
+  assert.equal(skillQ.passage.isMicroSnippet, true);
+
+  // Stage 1 opens straight to the question (no Read-First cover gate)
+  const stageSkillNoFeedback = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: '1. Word Clues & Similes',
+      items: [skillQ],
+      currentIdx: 0,
+      currentQuestion: skillQ,
+      outcomes: [],
+      inputState: createStandardInputState(),
+      acknowledgedPassages: {},
+      hidePassage: false,
+      hintStep: 0,
+      feedback: null,
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.doesNotMatch(stageSkillNoFeedback, /read-first-card/);
+  assert.match(stageSkillNoFeedback, /micro-snippet-card/);
+  assert.match(stageSkillNoFeedback, /id="check-answer-btn"/);
+  assert.doesNotMatch(stageSkillNoFeedback, /passage-clue-mark/);
+
+  // Checking answer highlights the exact proving clue sentence inside the extract
+  const stageSkillWithFeedback = renderStageScreen({
+    registry,
+    settings,
+    stageState: {
+      mode: 'practice',
+      label: '1. Word Clues & Similes',
+      items: [skillQ],
+      currentIdx: 0,
+      currentQuestion: skillQ,
+      outcomes: [],
+      inputState: createStandardInputState(),
+      acknowledgedPassages: {},
+      hidePassage: false,
+      hintStep: 0,
+      feedback: { kind: 'warn', text: 'Look at the highlighted clue!' },
+      locked: false,
+      questionStartedAt: Date.now()
+    }
+  });
+  assert.match(stageSkillWithFeedback, /passage-clue-mark/);
+  assert.match(stageSkillWithFeedback, /Evidence clue highlighted below/);
 });

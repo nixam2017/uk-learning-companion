@@ -26,7 +26,14 @@ export function getCueParaIndex(question) {
   return Number.isInteger(num) && num >= 1 ? num - 1 : null;
 }
 
-function formatPassageParagraphsHTML(passage, { isEvidenceMode = false, pickedIdx = null, highlightTerm = null, cueParaIdx = null } = {}) {
+function formatPassageParagraphsHTML(passage, {
+  isEvidenceMode = false,
+  pickedIdx = null,
+  highlightTerm = null,
+  cueParaIdx = null,
+  clueIndices = []
+} = {}) {
+  const clueSet = new Set(Array.isArray(clueIndices) ? clueIndices : []);
   const formatSentenceText = text => {
     const escaped = escapeHTML(text);
     if (!highlightTerm) return escaped;
@@ -46,13 +53,16 @@ function formatPassageParagraphsHTML(passage, { isEvidenceMode = false, pickedId
       const cueCls = cueParaIdx === pIdx ? ' active-cue' : '';
       return `
         <p class="passage-para${cueCls}">
-          <span class="passage-para-num${cueCls}">${pIdx + 1}</span>
+          ${passage.isMicroSnippet ? '' : `<span class="passage-para-num${cueCls}">${pIdx + 1}</span>`}
           ${sentList.map(s => {
+            const isClue = clueSet.has(s.idx);
             if (isEvidenceMode) {
               const selected = pickedIdx === s.idx;
-              return `<button type="button" class="passage-sent-btn ${selected ? 'selected' : ''}" data-evidence-idx="${s.idx}">${formatSentenceText(s.text)}</button>`;
+              return `<button type="button" class="passage-sent-btn ${selected ? 'selected' : ''} ${isClue ? 'clue-highlight' : ''}" data-evidence-idx="${s.idx}">${formatSentenceText(s.text)}</button>`;
             }
-            return `<span>${formatSentenceText(s.text)}</span>`;
+            return isClue
+              ? `<mark class="passage-clue-mark">${formatSentenceText(s.text)}</mark>`
+              : `<span>${formatSentenceText(s.text)}</span>`;
           }).join(' ')}
         </p>
       `;
@@ -215,7 +225,7 @@ export function renderStudyBookletHTML(question, { showHideBtn = false } = {}) {
   `;
 }
 
-export function renderPassageBookletHTML(question, inputState = {}, { showHideBtn = false } = {}) {
+export function renderPassageBookletHTML(question, inputState = {}, { showHideBtn = false, showClueHighlight = false } = {}) {
   const passage = question?.passage;
   if (!passage) return '';
 
@@ -224,27 +234,32 @@ export function renderPassageBookletHTML(question, inputState = {}, { showHideBt
   const highlightTerm = question.payload?.highlightTerm
     ? String(question.payload.highlightTerm).toLowerCase()
     : null;
-  const cueParaIdx = getCueParaIndex(question);
+  const cueParaIdx = passage.isMicroSnippet ? null : getCueParaIndex(question);
+  const clueIndices = showClueHighlight
+    ? (question.clueSentenceIndices || question.payload?.answerSentenceIndices || [])
+    : [];
   const bodyHTML = formatPassageParagraphsHTML(passage, {
     isEvidenceMode,
     pickedIdx,
     highlightTerm,
-    cueParaIdx
+    cueParaIdx,
+    clueIndices
   });
 
   return `
-    <article class="card passage-booklet">
+    <article class="card passage-booklet ${passage.isMicroSnippet ? 'micro-snippet-card' : ''}">
       <div class="passage-header">
         <div>
           <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
           <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(passage.title)}</h3>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Passage</button>
-          ${showHideBtn ? '<button type="button" class="btn btn-sm" id="toggle-passage-btn">Hide Text</button>' : ''}
+          <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 ${passage.isMicroSnippet ? 'Read Extract' : 'Read Passage'}</button>
+          ${showHideBtn && !passage.isMicroSnippet ? '<button type="button" class="btn btn-sm" id="toggle-passage-btn">Hide Text</button>' : ''}
         </div>
       </div>
       ${isEvidenceMode ? '<div class="brand-sub" style="color:var(--primary);font-weight:700;">Tap a sentence below to select your evidence:</div>' : ''}
+      ${clueIndices.length ? '<div class="brand-sub" style="color:var(--success);font-weight:700;">✨ Evidence clue highlighted below!</div>' : ''}
       <div class="passage-body">${bodyHTML}</div>
     </article>
   `;

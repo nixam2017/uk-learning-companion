@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v10';
+const CACHE_NAME = 'uk-primary-companion-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,6 +47,8 @@ const CORE_ASSETS = [
   './modules/english-reading/lessons.js',
   './modules/english-reading/passages_y3.js',
   './modules/english-reading/passages_y6.js',
+  './modules/english-reading/skills_y3.js',
+  './modules/english-reading/skills_y6.js',
   './modules/science/module.js',
   './modules/science/curriculum.js',
   './modules/science/generators.js',
