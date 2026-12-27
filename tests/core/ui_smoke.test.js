@@ -20,6 +20,7 @@ import { renderPrintView } from '../../public/core/ui/print_view.js';
 import { renderSettingsView } from '../../public/core/ui/settings_view.js';
 import { renderStageScreen, renderPracticeSummary, initQuestionInput } from '../../public/core/ui/stage.js';
 import { findConceptLesson, renderLessonView } from '../../public/core/ui/lesson_view.js';
+import { renderProfileSwitcherScreen } from '../../public/core/ui/profile_view.js';
 
 test('all core UI screens render cleanly across Maths and English SPaG modules', async () => {
   const publicDir = path.resolve(process.cwd(), 'public');
@@ -80,6 +81,7 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   const subnavHTML = renderParentSubnav({ activeScreen: 'parent-hub', profile, workspace });
   assert.ok(subnavHTML.includes('lock-parent-btn'));
   assert.ok(subnavHTML.includes('theme-toggle-btn'));
+  assert.ok(subnavHTML.includes('parent-profile-select'));
 
   const hubHTML = renderParentHubScreen({ workspace, profile, registry, lastGapReport: null });
   assert.ok(hubHTML.includes('Grown-Up Workbench'));
@@ -146,6 +148,32 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(settingsHTML.includes('Pluggable Subject Modules'));
   assert.ok(settingsHTML.includes('set-parent-gate'));
   assert.ok(settingsHTML.includes('data-year-btn="year3"'));
+  assert.ok(settingsHTML.includes('edit-profile-form'));
+  assert.ok(settingsHTML.includes('delete-profile-btn'));
+
+  const settingsConfirmHTML = renderSettingsView({
+    workspace,
+    profile,
+    registry,
+    settingsActionState: { confirmDeleteId: profile.id, confirmReset: true, savedNotice: 'Saved!' }
+  });
+  assert.ok(settingsConfirmHTML.includes('confirm-delete-profile-btn'));
+  assert.ok(settingsConfirmHTML.includes('confirm-reset-profile-btn'));
+  assert.ok(settingsConfirmHTML.includes('Saved!'));
+
+  const freshWs = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 27)));
+  const profilesHTML = renderProfileSwitcherScreen({
+    workspace: freshWs,
+    activeProfile: freshWs.profiles[0],
+    inSessionWarning: true
+  });
+  assert.ok(profilesHTML.includes('Who’s learning today?'));
+  assert.ok(profilesHTML.includes('part-way through an activity'));
+  assert.ok(profilesHTML.includes('Year 3 Explorer'));
+  assert.ok(profilesHTML.includes('Year 6 Explorer'));
+  assert.ok(profilesHTML.includes('data-switch-profile="learner_1"'));
+  assert.ok(profilesHTML.includes('data-switch-profile="learner_2"'));
+  assert.doesNotMatch(profilesHTML, /Print Sheet|Test Dates|Tier [123]|Stratified/);
 
   const summaryHTML = renderPracticeSummary({
     stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false, parentUnlocked: false },

@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  createDefaultWorkspace,
   loadWorkspace,
   saveWorkspace,
   exportWorkspaceSnapshot,
   importWorkspaceSnapshot,
-  pushRecentlySeen
+  pushRecentlySeen,
+  createProfileRecord,
+  updateProfileRecord,
+  deleteProfileRecord,
+  switchActiveProfile
 } from '../../public/core/storage.js';
 
 test('storage migrates legacy year3_math_drills_v1 data and roundtrips JSON workspace snapshots', async () => {
@@ -54,4 +59,47 @@ test('storage migrates legacy year3_math_drills_v1 data and roundtrips JSON work
 
   pushRecentlySeen(imported, imported.activeProfileId, ['k1', 'k2', 'k3', 'k1'], 3);
   assert.deepEqual(imported.recentlySeenByProfile[imported.activeProfileId], ['k2', 'k3', 'k1']);
+});
+
+test('multi-profile CRUD supports Year 3 & Year 6 switching with isolated maps and delete guards', () => {
+  const ws = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 27)));
+  assert.equal(ws.profiles.length, 2);
+  assert.equal(ws.profiles[0].yearGroup, 'year3');
+  assert.equal(ws.profiles[1].yearGroup, 'year6');
+  assert.equal(ws.activeProfileId, ws.profiles[0].id);
+
+  // Switch cleanly to Year 6 profile & isolate history maps
+  const y6Prof = switchActiveProfile(ws, ws.profiles[1].id);
+  assert.equal(y6Prof.yearGroup, 'year6');
+  assert.equal(ws.activeProfileId, ws.profiles[1].id);
+  assert.ok(ws.evaluationHistoryByProfile[y6Prof.id]);
+  assert.ok(ws.sprintHistoryByProfile[y6Prof.id]);
+  assert.ok(ws.recentlySeenByProfile[y6Prof.id]);
+
+  // Create third sibling & rename/edit avatar
+  const created = createProfileRecord(ws, { name: 'Leo', yearGroup: 'year3', avatar: '🦁' });
+  assert.equal(ws.profiles.length, 3);
+  assert.equal(ws.activeProfileId, created.id);
+  assert.ok(ws.masteryByProfile[created.id]);
+  assert.ok(ws.sprintHistoryByProfile[created.id]);
+  assert.ok(ws.recentlySeenByProfile[created.id]);
+
+  updateProfileRecord(ws, created.id, { name: 'Leo Y6', yearGroup: 'year6', avatar: '🌟' });
+  assert.equal(created.name, 'Leo Y6');
+  assert.equal(created.yearGroup, 'year6');
+  assert.equal(created.avatar, '🌟');
+
+  // Delete active third sibling falls back safely to profiles[0]
+  const del1 = deleteProfileRecord(ws, created.id);
+  assert.equal(del1.deleted, true);
+  assert.equal(ws.profiles.length, 2);
+  assert.equal(ws.activeProfileId, ws.profiles[0].id);
+
+  // Delete second profile, then enforce 1-profile minimum guard
+  assert.equal(deleteProfileRecord(ws, ws.profiles[1].id).deleted, true);
+  assert.equal(ws.profiles.length, 1);
+  assert.equal(deleteProfileRecord(ws, ws.profiles[0].id).deleted, false);
+  assert.equal(ws.profiles.length, 1);
+
+  assert.throws(() => importWorkspaceSnapshot(JSON.stringify({ profiles: [] })), /Invalid workspace backup/);
 });

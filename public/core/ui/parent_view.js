@@ -6,7 +6,9 @@
 
 import { generateTodayPrepPlan } from '../planner.js';
 import { summarizeDomainMastery, classifyGap } from '../mastery.js';
+import { defaultAvatarForYear } from '../storage.js';
 import { escapeHTML } from './standard_renderers.js';
+import { summarizeProfileStats } from './profile_view.js';
 
 const GATE_FACTS = [
   { a: 6, b: 7, distractors: [36, 48, 49] },
@@ -79,11 +81,25 @@ export function renderParentSubnav({ activeScreen, profile, workspace }) {
     { id: 'settings', label: '⚙️ Settings' }
   ];
 
+  const profiles = Array.isArray(workspace?.profiles) ? workspace.profiles : [profile];
+  const avatar = profile.avatar || defaultAvatarForYear(yg);
+
   return `
     <div class="card parent-subnav no-print">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="pill pill-accent">🔓 Grown-Ups</span>
-        <span class="brand-sub">${escapeHTML(profile.name)} · ${yg === 'year6' ? 'Year 6 SATs' : 'Year 3'}</span>
+        ${profiles.length > 1 ? `
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;">
+            <span>Learner:</span>
+            <select id="parent-profile-select" class="input-ctl" style="min-height:44px;padding:6px 10px;font-weight:700;" aria-label="Switch active child profile">
+              ${profiles.map(p => {
+                const av = p.avatar || defaultAvatarForYear(p.yearGroup);
+                const yLabel = p.yearGroup === 'year6' ? 'Year 6' : 'Year 3';
+                return `<option value="${escapeHTML(p.id)}" ${p.id === profile.id ? 'selected' : ''}>${escapeHTML(av)} ${escapeHTML(p.name)} (${escapeHTML(yLabel)})</option>`;
+              }).join('')}
+            </select>
+          </label>
+        ` : `<span class="brand-sub">${escapeHTML(avatar)} ${escapeHTML(profile.name)} · ${yg === 'year6' ? 'Year 6 SATs' : 'Year 3'}</span>`}
       </div>
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -133,12 +149,12 @@ export function renderParentHubScreen({ workspace, profile, registry, lastGapRep
       <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
           <div>
-            <h2 style="margin:0 0 4px;">Grown-Up Workbench</h2>
+            <h2 style="margin:0 0 4px;">${escapeHTML(profile.avatar || defaultAvatarForYear(yg))} ${escapeHTML(profile.name)}’s Grown-Up Workbench</h2>
             <div class="brand-sub">Manage ${escapeHTML(profile.name)}’s year group, test calendar, readiness gaps, printable sheets, and visible subjects.</div>
           </div>
 
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <span class="brand-sub" style="font-weight:700;">School Year:</span>
+            <span class="brand-sub" style="font-weight:700;">${escapeHTML(profile.name)}’s School Year:</span>
             <div class="tab-switch">
               ${yearSummaries.map(y => `
                 <button type="button" class="tab-btn ${yg === y.id ? 'active' : ''}" data-year-btn="${escapeHTML(y.id)}">
@@ -149,16 +165,22 @@ export function renderParentHubScreen({ workspace, profile, registry, lastGapRep
           </div>
         </div>
 
-        ${workspace.profiles.length > 1 ? `
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);justify-content:space-between;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="brand-sub" style="font-weight:700;">Switch Child Profile:</span>
-            ${workspace.profiles.map(p => `
-              <button type="button" class="btn btn-sm ${p.id === profile.id ? 'btn-primary' : ''}" data-switch-profile="${escapeHTML(p.id)}">
-                ${escapeHTML(p.name)} (${escapeHTML(p.yearGroup.toUpperCase())})
-              </button>
-            `).join('')}
+            ${workspace.profiles.map(p => {
+              const av = p.avatar || defaultAvatarForYear(p.yearGroup);
+              const { stars } = summarizeProfileStats(workspace, p);
+              const yShort = p.yearGroup === 'year6' ? 'Year 6' : 'Year 3';
+              return `
+                <button type="button" class="btn btn-sm ${p.id === profile.id ? 'btn-primary' : ''}" data-switch-profile="${escapeHTML(p.id)}">
+                  ${escapeHTML(av)} ${escapeHTML(p.name)} (${escapeHTML(yShort)} · ⭐ ${stars})
+                </button>
+              `;
+            }).join('')}
           </div>
-        ` : ''}
+          <button type="button" class="btn btn-sm" data-nav="settings">+ Add / Edit Learners</button>
+        </div>
       </div>
 
       <!-- Readiness & Active Mission Summary -->

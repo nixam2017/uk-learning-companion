@@ -119,7 +119,7 @@ export function renderStudySubjectDirectoryHTML({
   kidMode = false
 }) {
   if (!studyModules.length) {
-    return `<div class="card" style="padding:22px;">No Study Area subjects enabled yet. Ask a grown-up to enable subjects in Settings.</div>`;
+    return `<div class="card" style="padding:22px;">No Study Area subjects enabled yet. Ask a grown-up to enable subjects in Grown-Ups.</div>`;
   }
 
   return `

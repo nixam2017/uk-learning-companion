@@ -133,7 +133,7 @@ export function renderExploreDirectoryHTML({ workspace, profile, registry, now =
       ` : ''}
 
       ${!coreModules.length && !studyModules.length ? `
-        <div class="card" style="padding:20px;">No subjects are currently enabled. Ask a grown-up to enable subjects in Settings.</div>
+        <div class="card" style="padding:20px;">No subjects are currently enabled. Ask a grown-up to enable subjects in Grown-Ups.</div>
       ` : ''}
     </div>
   `;

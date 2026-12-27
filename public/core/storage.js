@@ -73,12 +73,115 @@ export function mapLegacyTagToObjectiveId(tag, topic, year = 'year3') {
   return `maths.${year}.general`;
 }
 
+export const PROFILE_AVATARS = ['🦊', '🦉', '🚀', '🦁', '🐼', '🦋', '🐬', '🌟'];
+
+export function defaultAvatarForYear(yearGroup = 'year3') {
+  return yearGroup === 'year6' ? '🚀' : '🦊';
+}
+
+function normalizeYearGroup(yearGroup) {
+  return yearGroup === 'year6' ? 'year6' : 'year3';
+}
+
+function normalizeProfile(raw, idx = 0) {
+  const yg = normalizeYearGroup(raw?.yearGroup);
+  const name = typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim() : `Learner ${idx + 1}`;
+  const avatar = PROFILE_AVATARS.includes(raw?.avatar) ? raw.avatar : defaultAvatarForYear(yg);
+  return {
+    id: typeof raw?.id === 'string' && raw.id.trim() ? raw.id.trim() : `learner_${idx + 1}`,
+    name,
+    avatar,
+    yearGroup: yg,
+    createdAt: Number(raw?.createdAt) || Date.now()
+  };
+}
+
+export function ensureProfileMaps(workspace, profileId) {
+  if (!workspace || !profileId) return;
+  if (!workspace.masteryByProfile) workspace.masteryByProfile = {};
+  if (!workspace.evaluationHistoryByProfile) workspace.evaluationHistoryByProfile = {};
+  if (!workspace.sprintHistoryByProfile) workspace.sprintHistoryByProfile = {};
+  if (!workspace.recentlySeenByProfile) workspace.recentlySeenByProfile = {};
+  if (!workspace.masteryByProfile[profileId]) workspace.masteryByProfile[profileId] = {};
+  if (!Array.isArray(workspace.evaluationHistoryByProfile[profileId])) workspace.evaluationHistoryByProfile[profileId] = [];
+  if (!Array.isArray(workspace.sprintHistoryByProfile[profileId])) workspace.sprintHistoryByProfile[profileId] = [];
+  if (!Array.isArray(workspace.recentlySeenByProfile[profileId])) workspace.recentlySeenByProfile[profileId] = [];
+}
+
+export function switchActiveProfile(workspace, profileId) {
+  if (!workspace || !Array.isArray(workspace.profiles)) return null;
+  const target = workspace.profiles.find(p => p.id === profileId);
+  if (!target) return null;
+  workspace.activeProfileId = target.id;
+  ensureProfileMaps(workspace, target.id);
+  return target;
+}
+
+export function createProfileRecord(workspace, { name, yearGroup = 'year3', avatar = null } = {}) {
+  const yg = normalizeYearGroup(yearGroup);
+  const cleanName = String(name || '').trim() || (yg === 'year6' ? 'Year 6 Learner' : 'Year 3 Learner');
+  const id = `learner_${Date.now()}_${Math.floor(Math.random() * 1e4).toString(36)}`;
+  const profile = {
+    id,
+    name: cleanName.slice(0, 32),
+    avatar: PROFILE_AVATARS.includes(avatar) ? avatar : defaultAvatarForYear(yg),
+    yearGroup: yg,
+    createdAt: Date.now()
+  };
+  workspace.profiles.push(profile);
+  ensureProfileMaps(workspace, profile.id);
+  workspace.activeProfileId = profile.id;
+  return profile;
+}
+
+export function updateProfileRecord(workspace, profileId, { name, yearGroup, avatar } = {}) {
+  const target = workspace?.profiles?.find(p => p.id === profileId);
+  if (!target) return null;
+  if (typeof name === 'string' && name.trim()) {
+    target.name = name.trim().slice(0, 32);
+  }
+  if (yearGroup === 'year3' || yearGroup === 'year6') {
+    target.yearGroup = yearGroup;
+  }
+  if (PROFILE_AVATARS.includes(avatar)) {
+    target.avatar = avatar;
+  } else if (!PROFILE_AVATARS.includes(target.avatar)) {
+    target.avatar = defaultAvatarForYear(target.yearGroup);
+  }
+  return target;
+}
+
+export function deleteProfileRecord(workspace, profileId) {
+  if (!workspace || !Array.isArray(workspace.profiles)) {
+    return { deleted: false, reason: 'No profiles available.' };
+  }
+  if (workspace.profiles.length <= 1) {
+    return { deleted: false, reason: 'Keep at least one learner profile on this device.' };
+  }
+  const idx = workspace.profiles.findIndex(p => p.id === profileId);
+  if (idx === -1) {
+    return { deleted: false, reason: 'Profile not found.' };
+  }
+  const [removed] = workspace.profiles.splice(idx, 1);
+  delete workspace.masteryByProfile?.[profileId];
+  delete workspace.evaluationHistoryByProfile?.[profileId];
+  delete workspace.sprintHistoryByProfile?.[profileId];
+  delete workspace.recentlySeenByProfile?.[profileId];
+  if (workspace.activeProfileId === profileId) {
+    workspace.activeProfileId = workspace.profiles[0].id;
+    ensureProfileMaps(workspace, workspace.activeProfileId);
+  }
+  return { deleted: true, removed };
+}
+
 export function createDefaultWorkspace(referenceDate = new Date()) {
+  const now = Date.now();
   return {
     schemaVersion: 1,
     activeProfileId: 'learner_1',
     profiles: [
-      { id: 'learner_1', name: 'Learner 1', yearGroup: 'year3', createdAt: Date.now() }
+      { id: 'learner_1', name: 'Year 3 Explorer', avatar: '🦊', yearGroup: 'year3', createdAt: now },
+      { id: 'learner_2', name: 'Year 6 Explorer', avatar: '🚀', yearGroup: 'year6', createdAt: now }
     ],
     settings: {
       theme: 'light',
@@ -91,16 +194,20 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
       hiddenModules: []
     },
     masteryByProfile: {
-      learner_1: {}
+      learner_1: {},
+      learner_2: {}
     },
     evaluationHistoryByProfile: {
-      learner_1: []
+      learner_1: [],
+      learner_2: []
     },
     sprintHistoryByProfile: {
-      learner_1: []
+      learner_1: [],
+      learner_2: []
     },
     recentlySeenByProfile: {
-      learner_1: []
+      learner_1: [],
+      learner_2: []
     },
     upcomingTests: getDefaultStatutoryTests(referenceDate),
     customModules: []
@@ -234,9 +341,10 @@ async function idbSet(key, value) {
 function normalizeWorkspace(raw, referenceDate = new Date()) {
   const base = createDefaultWorkspace(referenceDate);
   if (!raw || typeof raw !== 'object') return base;
-  const profiles = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : base.profiles;
+  const profilesRaw = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : base.profiles;
+  const profiles = profilesRaw.map((p, idx) => normalizeProfile(p, idx));
   const activeProfileId = profiles.some(p => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
-  return {
+  const normalized = {
     ...base,
     ...raw,
     profiles,
@@ -249,6 +357,10 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
     customModules: Array.isArray(raw.customModules) ? raw.customModules : []
   };
+  for (const p of normalized.profiles) {
+    ensureProfileMaps(normalized, p.id);
+  }
+  return normalized;
 }
 
 export async function loadWorkspace({ lsAdapter = null, referenceDate = new Date() } = {}) {
@@ -283,15 +395,15 @@ export async function loadWorkspace({ lsAdapter = null, referenceDate = new Date
 
 export async function saveWorkspace(workspace, { lsAdapter = null } = {}) {
   const ls = lsAdapter || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
-  if (!lsAdapter) {
-    await idbSet(WORKSPACE_DOC_KEY, workspace);
-  }
   if (ls) {
     try {
       ls.setItem(LS_FALLBACK_KEY, JSON.stringify(workspace));
     } catch {
       // Ignore storage quota errors
     }
+  }
+  if (!lsAdapter) {
+    await idbSet(WORKSPACE_DOC_KEY, workspace);
   }
 }
 
@@ -306,7 +418,7 @@ export function exportWorkspaceSnapshot(workspace) {
 export function importWorkspaceSnapshot(jsonText, referenceDate = new Date()) {
   const parsed = JSON.parse(jsonText);
   const candidate = parsed?.workspace || parsed;
-  if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.profiles)) {
+  if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.profiles) || candidate.profiles.length === 0) {
     throw new Error('Invalid workspace backup snapshot.');
   }
   return normalizeWorkspace(candidate, referenceDate);

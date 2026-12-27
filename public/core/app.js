@@ -13,7 +13,12 @@ import {
   exportWorkspaceSnapshot,
   importWorkspaceSnapshot,
   createDefaultWorkspace,
-  pushRecentlySeen
+  pushRecentlySeen,
+  defaultAvatarForYear,
+  createProfileRecord,
+  updateProfileRecord,
+  deleteProfileRecord,
+  switchActiveProfile
 } from './storage.js';
 import { platform } from './platform.js';
 import { escapeHTML } from './ui/standard_renderers.js';
@@ -27,6 +32,7 @@ import {
   formatClockSeconds
 } from './ui/stage.js';
 import { renderHomeScreen, buildDailyMissionSpecs } from './ui/home.js';
+import { renderProfileSwitcherScreen } from './ui/profile_view.js';
 import { renderExploreSubjectScreen } from './ui/explore_view.js';
 import {
   buildParentMultiplicationChallenge,
@@ -47,8 +53,9 @@ let workspace = null;
 let registry = null;
 
 const uiState = {
-  screen: 'home', // 'home' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
+  screen: 'home', // 'home' | 'profiles' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
   homeArea: 'today', // 'today' | 'explore'
+  profileReturnScreen: 'home',
   moduleFilter: 'all',
   exploreSubjectId: null,
   studySubjectId: null,
@@ -56,6 +63,11 @@ const uiState = {
   parentGateWrong: false,
   parentGateChallenge: null,
   parentIntendedScreen: 'parent-hub',
+  settingsActionState: {
+    confirmDeleteId: null,
+    confirmReset: false,
+    savedNotice: ''
+  },
   studyUnit: {
     moduleId: null,
     topicId: null,
@@ -131,6 +143,11 @@ function stopTimer() {
 function startTimerIfEnabled() {
   stopTimer();
   uiState.stage.elapsedSeconds = 0;
+  resumeTimerIfEnabled();
+}
+
+function resumeTimerIfEnabled() {
+  stopTimer();
   if (!uiState.stage.timerEnabled) return;
   uiState.timerHandle = setInterval(() => {
     uiState.stage.elapsedSeconds += 1;
@@ -144,7 +161,39 @@ function persistWorkspace() {
 }
 
 function resetDerivedProfileUiState() {
+  stopTimer();
+  stopLessonFlow();
+  uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
   uiState.lastGapReport = null;
+  uiState.exploreSubjectId = null;
+  uiState.studySubjectId = null;
+  uiState.studyUnit = {
+    moduleId: null,
+    topicId: null,
+    stepIdx: 0,
+    miniAnswer: null
+  };
+  uiState.lesson = {
+    lesson: null,
+    stepIdx: 0,
+    playing: false,
+    tryInput: {},
+    tryFeedback: null,
+    returnScreen: 'home'
+  };
+  uiState.stage = {
+    ...uiState.stage,
+    items: [],
+    currentIdx: 0,
+    evalSession: null,
+    currentQuestion: null,
+    outcomes: [],
+    feedback: null,
+    solvedCurrent: false,
+    wrongAttemptOnCurrent: false,
+    hintStep: 0,
+    strokes: []
+  };
   uiState.print.gapSpecs = null;
   uiState.print.topicId = null;
   uiState.print.items = [];
@@ -188,7 +237,13 @@ function navigate(screen) {
   if (screen !== 'lesson') {
     stopLessonFlow();
   }
+  if (screen !== 'settings') {
+    uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+  }
   uiState.screen = screen;
+  if (screen === 'stage' && uiState.stage.timerEnabled && !uiState.timerHandle) {
+    resumeTimerIfEnabled();
+  }
   render();
 }
 
@@ -622,6 +677,8 @@ function renderTopbar() {
 
   const mm = activeMastery();
   const stars = Object.values(mm).reduce((sum, m) => sum + (m?.firstTrySoloCount || 0), 0);
+  const avatar = prof.avatar || defaultAvatarForYear(yg);
+  const profileCount = workspace.profiles?.length || 1;
   const onToday = uiState.screen === 'home' && uiState.homeArea === 'today';
   const onExplore = (uiState.screen === 'home' && uiState.homeArea === 'explore') ||
     uiState.screen === 'explore-subject' ||
@@ -630,13 +687,18 @@ function renderTopbar() {
 
   return `
     <header class="card topbar no-print">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="kid-avatar-badge" aria-hidden="true">🦉</div>
-        <div>
-          <div class="brand-title">${escapeHTML(prof.name)}’s Space</div>
-          <div class="brand-sub">${yg === 'year6' ? 'Year 6' : 'Year 3'} · ⭐ ${stars} Stars</div>
-        </div>
-      </div>
+      <button
+        type="button"
+        class="kid-identity-btn ${uiState.screen === 'profiles' ? 'kid-identity-active' : ''}"
+        id="open-profile-switcher-btn"
+        aria-label="Switch learner profile (currently ${escapeHTML(prof.name)}, ${yg === 'year6' ? 'Year 6' : 'Year 3'})"
+      >
+        <span class="kid-avatar-badge" aria-hidden="true">${escapeHTML(avatar)}</span>
+        <span class="kid-identity-text">
+          <span class="brand-title">${escapeHTML(prof.name)}’s Space <span aria-hidden="true" style="font-size:0.85em;opacity:0.75;">▾</span></span>
+          <span class="brand-sub" style="display:block;">${yg === 'year6' ? 'Year 6' : 'Year 3'} · ⭐ ${stars} Stars${profileCount > 1 ? ' · Tap to switch' : ''}</span>
+        </span>
+      </button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <button type="button" class="btn btn-sm ${onToday ? 'btn-primary' : ''}" data-kid-nav="today">🎯 Today</button>
         <button type="button" class="btn btn-sm ${onExplore ? 'btn-primary' : ''}" data-kid-nav="explore">🗺️ Explore</button>
@@ -662,6 +724,16 @@ function render() {
       registry,
       selectedModuleFilter: uiState.moduleFilter,
       homeArea: uiState.homeArea
+    });
+  } else if (uiState.screen === 'profiles') {
+    const inMidQuiz = uiState.profileReturnScreen === 'stage' &&
+      Array.isArray(uiState.stage.items) &&
+      uiState.stage.items.length > 0 &&
+      uiState.stage.outcomes.some(o => o === null);
+    body = renderProfileSwitcherScreen({
+      workspace,
+      activeProfile: prof,
+      inSessionWarning: inMidQuiz
     });
   } else if (uiState.screen === 'explore-subject') {
     body = renderExploreSubjectScreen({
@@ -732,7 +804,8 @@ function render() {
     body = renderSettingsView({
       workspace,
       profile: prof,
-      registry
+      registry,
+      settingsActionState: uiState.settingsActionState
     });
   } else if (uiState.screen === 'lesson') {
     body = renderLessonView({
@@ -775,6 +848,29 @@ function bindEvents() {
       }
     };
   });
+
+  const openProfileBtn = document.getElementById('open-profile-switcher-btn');
+  if (openProfileBtn) {
+    openProfileBtn.onclick = () => {
+      uiState.parentUnlocked = false;
+      if (uiState.screen !== 'profiles') {
+        uiState.profileReturnScreen = uiState.screen;
+      }
+      navigate('profiles');
+    };
+  }
+
+  const profilesBackBtn = document.getElementById('profiles-back-btn');
+  if (profilesBackBtn) {
+    profilesBackBtn.onclick = () => {
+      navigate(uiState.profileReturnScreen || 'home');
+    };
+  }
+
+  const profilesManageBtn = document.getElementById('profiles-manage-btn');
+  if (profilesManageBtn) {
+    profilesManageBtn.onclick = () => openGrownUpScreen('settings');
+  }
 
   const openGrownups = document.getElementById('open-grownups-btn');
   if (openGrownups) {
@@ -1370,15 +1466,94 @@ function bindEvents() {
   const winPrint = document.getElementById('window-print-btn');
   if (winPrint) winPrint.onclick = () => platform.printDocument();
 
-  // Settings controls
+  // Profile switching & management (Kid Mode switcher + Grown-Ups workbench & subnav)
   document.querySelectorAll('[data-switch-profile]').forEach(btn => {
     btn.onclick = () => {
-      workspace.activeProfileId = btn.dataset.switchProfile;
+      const targetId = btn.dataset.switchProfile;
+      const isSameProfile = targetId === activeProfile().id;
+      if (isSameProfile && uiState.screen === 'profiles') {
+        navigate(uiState.profileReturnScreen || 'home');
+        return;
+      }
+      if (!switchActiveProfile(workspace, targetId)) return;
+      if (!isSameProfile) {
+        resetDerivedProfileUiState();
+      } else {
+        uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+      }
+      persistWorkspace();
+      if (uiState.screen === 'profiles') {
+        const stayExplore = uiState.profileReturnScreen === 'home' && uiState.homeArea === 'explore';
+        uiState.homeArea = stayExplore ? 'explore' : 'today';
+        navigate('home');
+      } else {
+        render();
+      }
+    };
+  });
+
+  const parentProfSel = document.getElementById('parent-profile-select');
+  if (parentProfSel) {
+    parentProfSel.onchange = () => {
+      if (!switchActiveProfile(workspace, parentProfSel.value)) return;
       resetDerivedProfileUiState();
       persistWorkspace();
       render();
     };
-  });
+  }
+
+  const editProfForm = document.getElementById('edit-profile-form');
+  if (editProfForm) {
+    editProfForm.onsubmit = e => {
+      e.preventDefault();
+      const name = document.getElementById('edit-profile-name').value.trim();
+      const avatar = document.getElementById('edit-profile-avatar').value;
+      if (!name) return;
+      updateProfileRecord(workspace, activeProfile().id, { name, avatar });
+      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: 'Saved!' };
+      persistWorkspace();
+      render();
+    };
+  }
+
+  const deleteProfBtn = document.getElementById('delete-profile-btn');
+  if (deleteProfBtn) {
+    deleteProfBtn.onclick = () => {
+      uiState.settingsActionState = {
+        confirmDeleteId: activeProfile().id,
+        confirmReset: false,
+        savedNotice: ''
+      };
+      render();
+    };
+  }
+
+  const cancelDeleteProfBtn = document.getElementById('cancel-delete-profile-btn');
+  if (cancelDeleteProfBtn) {
+    cancelDeleteProfBtn.onclick = () => {
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmDeleteId: null };
+      render();
+    };
+  }
+
+  const confirmDeleteProfBtn = document.getElementById('confirm-delete-profile-btn');
+  if (confirmDeleteProfBtn) {
+    confirmDeleteProfBtn.onclick = () => {
+      const res = deleteProfileRecord(workspace, activeProfile().id);
+      if (!res.deleted) return;
+      resetDerivedProfileUiState();
+      persistWorkspace();
+      render();
+    };
+  }
+
+  const newProfYearSel = document.getElementById('new-profile-year');
+  const newProfAvatarSel = document.getElementById('new-profile-avatar');
+  if (newProfYearSel && newProfAvatarSel) {
+    newProfYearSel.onchange = () => {
+      newProfAvatarSel.value = defaultAvatarForYear(newProfYearSel.value);
+    };
+  }
 
   const addProfForm = document.getElementById('add-profile-form');
   if (addProfForm) {
@@ -1386,11 +1561,9 @@ function bindEvents() {
       e.preventDefault();
       const name = document.getElementById('new-profile-name').value.trim();
       const yearGroup = document.getElementById('new-profile-year').value;
+      const avatar = newProfAvatarSel ? newProfAvatarSel.value : null;
       if (!name) return;
-      const id = `learner_${Date.now()}`;
-      workspace.profiles.push({ id, name, yearGroup, createdAt: Date.now() });
-      workspace.masteryByProfile[id] = {};
-      workspace.activeProfileId = id;
+      createProfileRecord(workspace, { name, yearGroup, avatar });
       resetDerivedProfileUiState();
       persistWorkspace();
       render();
@@ -1469,12 +1642,15 @@ function bindEvents() {
       try {
         const text = await file.text();
         workspace = importWorkspaceSnapshot(text);
+        resetDerivedProfileUiState();
         persistWorkspace();
         await reloadModules();
         applyTheme();
         render();
       } catch (err) {
         alert(`Could not import backup: ${err.message}`);
+      } finally {
+        importInp.value = '';
       }
     };
   }
@@ -1482,6 +1658,22 @@ function bindEvents() {
   const resetBtn = document.getElementById('reset-profile-btn');
   if (resetBtn) {
     resetBtn.onclick = () => {
+      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: true, savedNotice: '' };
+      render();
+    };
+  }
+
+  const cancelResetBtn = document.getElementById('cancel-reset-profile-btn');
+  if (cancelResetBtn) {
+    cancelResetBtn.onclick = () => {
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmReset: false };
+      render();
+    };
+  }
+
+  const confirmResetBtn = document.getElementById('confirm-reset-profile-btn');
+  if (confirmResetBtn) {
+    confirmResetBtn.onclick = () => {
       const pid = activeProfile().id;
       workspace.masteryByProfile[pid] = {};
       workspace.evaluationHistoryByProfile[pid] = [];
