@@ -1,0 +1,11 @@
+{
+  "public-integrity-stop-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "/usr/local/bin/node ./scripts/pre_stop_guard.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}

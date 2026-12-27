@@ -11,11 +11,12 @@ import computingModule from '../../public/modules/computing/module.js';
 import writingModule from '../../public/modules/english-writing/module.js';
 import { CurriculumGraph } from '../../public/core/curriculum.js';
 import { renderHomeScreen } from '../../public/core/ui/home.js';
-import { renderStudySubjectScreen, renderStudyUnitScreen } from '../../public/core/ui/study_view.js';
+import { renderStudySubjectScreen, renderStudyUnitScreen, buildStudyStepSpeechText } from '../../public/core/ui/study_view.js';
 import { renderEvaluateView } from '../../public/core/ui/evaluate_view.js';
 import { renderSettingsView } from '../../public/core/ui/settings_view.js';
 import { renderStageScreen } from '../../public/core/ui/stage.js';
-import { createStandardInputState } from '../../public/core/ui/standard_renderers.js';
+import { renderLessonView } from '../../public/core/ui/lesson_view.js';
+import { createStandardInputState, renderStandardQuestion } from '../../public/core/ui/standard_renderers.js';
 import { buildPrintableItems, renderPrintView } from '../../public/core/ui/print_view.js';
 import { createDefaultWorkspace } from '../../public/core/storage.js';
 
@@ -171,6 +172,7 @@ test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 St
   assert.match(sciCoverHTML, /read-first-card/);
   assert.match(sciCoverHTML, /<svg/);
   assert.match(sciCoverHTML, /I’ve Studied This — Start Questions/);
+  assert.doesNotMatch(sciCoverHTML, /SATs Exam score/);
   assert.doesNotMatch(sciCoverHTML, /id="check-answer-btn"/);
 
   const sciOpenHTML = renderStageScreen({
@@ -217,4 +219,75 @@ test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 St
   assert.match(printHTML, /<svg/);
   assert.match(printHTML, /<strong>1\.<\/strong>/);
   assert.doesNotMatch(printHTML, /undefined/);
+
+  // 9. Step-aware Study Read-Aloud & Zero unrendered markdown (** or `) across Study Books, Questions, Hints & Lessons
+  const compUnit = computingModule.getStudyUnit('comp_y6_selection_vars');
+  const stepSpeeches = [0, 1, 2, 3].map(idx => buildStudyStepSpeechText(compUnit, idx));
+  assert.equal(new Set(stepSpeeches).size, 4, 'Each Study Book step should generate distinct speech text');
+  assert.match(stepSpeeches[1], /Detailed Topic Breakdown/);
+  assert.match(stepSpeeches[2], /Myth versus Truth/);
+  assert.match(stepSpeeches[3], /Key Subject Vocabulary/);
+  for (const speech of stepSpeeches) {
+    assert.doesNotMatch(speech, /\*\*|`/);
+  }
+
+  for (const mod of [scienceModule, historyModule, geographyModule, computingModule, writingModule]) {
+    for (const u of mod.getStudyUnits()) {
+      for (const stepIdx of [0, 1, 2, 3]) {
+        const bookHTML = renderStudyUnitScreen({
+          moduleId: mod.id,
+          topicId: u.topicId,
+          studyUnitState: { stepIdx, miniAnswer: stepIdx === 2 ? 0 : null },
+          registry
+        });
+        assert.doesNotMatch(bookHTML, /\*\*|`/, `Unrendered markdown in Study Book ${mod.id}/${u.topicId} step ${stepIdx}`);
+      }
+      for (const q of u.questions) {
+        const fullQ = mod.generateQuestion({ yearGroup: u.yearGroup, topicId: u.topicId, tier: q.tier });
+        const stageHTML = renderStageScreen({
+          registry,
+          settings: ws.settings,
+          stageState: {
+            mode: 'practice',
+            label: u.title,
+            items: [fullQ],
+            currentIdx: 0,
+            currentQuestion: fullQ,
+            outcomes: [],
+            inputState: createStandardInputState(),
+            acknowledgedPassages: { [fullQ.studyCard.id]: true },
+            hidePassage: false,
+            hintStep: 3,
+            feedback: { kind: 'warn', text: mod.checkSubmission(fullQ, {}).message },
+            solvedCurrent: false,
+            wrongAttemptOnCurrent: true,
+            timerEnabled: false,
+            elapsedSeconds: 0,
+            strokes: []
+          }
+        });
+        assert.doesNotMatch(stageHTML, /\*\*|`/, `Unrendered markdown in Study Stage ${mod.id}/${u.topicId}`);
+        const qContainer = { innerHTML: '', querySelectorAll() { return []; }, querySelector() { return null; } };
+        renderStandardQuestion(qContainer, { ...q, studyCard: u }, {
+          getInputState: () => createStandardInputState(),
+          setInputState() {},
+          setSubmission() {},
+          requestRender() {}
+        });
+        assert.doesNotMatch(qContainer.innerHTML, /\*\*|`/, `Unrendered markdown in Question ${mod.id}/${q.id}`);
+      }
+    }
+    for (const yg of ['year3', 'year6']) {
+      for (const lesson of mod.listConceptLessons(yg)) {
+        for (let stepIdx = 0; stepIdx <= lesson.steps.length; stepIdx++) {
+          const lessonHTML = renderLessonView({
+            lessonState: { lesson, stepIdx, playing: false, tryInput: lesson.tryIt?.initialInput || {}, tryFeedback: null },
+            registry,
+            yearGroup: yg
+          });
+          assert.doesNotMatch(lessonHTML, /\*\*|`/, `Unrendered markdown in Lesson ${mod.id}/${lesson.id} step ${stepIdx}`);
+        }
+      }
+    }
+  }
 });

@@ -45,6 +45,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'What time was it when Maya looked out of the kitchen window?',
         payload: {
           options: [
@@ -67,6 +68,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [4],
         promptText: 'Find and copy two words from paragraph 2 that describe the boots Maya put on.',
         payload: {
           paraCue: 'Paragraph 2',
@@ -84,6 +86,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [3],
         promptText: 'In paragraph 1, what does the word "stubbornly" suggest about the dark lantern?',
         payload: {
           highlightTerm: 'stubbornly',
@@ -124,6 +127,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [8, 9],
         promptText: 'Why was the solar lantern NOT working at the start of the story?',
         payload: {
           options: [
@@ -146,6 +150,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [9],
         promptText: 'Read paragraph 3. What colour is "amber" light closest to?',
         payload: {
           highlightTerm: 'amber',
@@ -169,6 +174,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Why did Maya tiptoe through the conservatory in paragraph 2?',
         payload: {
           options: [
@@ -191,6 +197,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 7, 10],
         promptText: 'Which option puts the events of the story in the CORRECT order?',
         payload: {
           options: [
@@ -214,6 +221,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'Why did the author describe the compost heap as looking "like a dark molehill under the silver moon"?',
         payload: {
           options: [
@@ -253,6 +261,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [6],
         promptText: 'Find and copy the exact simile phrase in paragraph 2 that describes how still Maya stood.',
         payload: {
           paraCue: 'Paragraph 2',
@@ -270,6 +279,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2, 11],
         promptText: 'What is the main theme that best sums up "The Hedgehogs\' Midnight Lantern"?',
         payload: {
           options: [
@@ -326,6 +336,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 2],
         promptText: 'What made it hard to see St Jude’s headland in paragraph 1?',
         payload: {
           options: [
@@ -348,6 +359,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [1],
         promptText: 'Find and copy one word from paragraph 1 that tells us what Grandpa’s rowing boat was made of.',
         payload: {
           paraCue: 'Paragraph 1',
@@ -381,6 +393,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [0],
         promptText: 'In paragraph 1, what does the word "coiled" suggest about how the sea fog moved?',
         payload: {
           highlightTerm: 'coiled',
@@ -405,6 +418,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7],
         promptText: 'How did Sam and Theo find the boathouse doorway in the fog?',
         payload: {
           options: [
@@ -427,6 +441,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'Read paragraph 2. Which word is closest in meaning to "muffled"?',
         payload: {
           highlightTerm: 'muffled',
@@ -450,6 +465,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [8, 10],
         promptText: 'How had Aunt Mae prepared for the boys before they even reached the boathouse?',
         payload: {
           options: [
@@ -472,6 +488,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5, 7],
         promptText: 'Which summary best describes paragraph 2?',
         payload: {
           options: [
@@ -511,6 +528,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [11],
         promptText: 'Find and copy the two-word phrase in paragraph 3 that describes how comfortable the boys felt inside the shed.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -529,6 +547,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7],
         promptText: 'Why does the author mention the "warm orange doorway" at the end of paragraph 2?',
         payload: {
           options: [
@@ -551,6 +570,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4, 5, 10],
         promptText: 'Why did Aunt Mae call the boys "Good ears, detectives" at the end of the story?',
         payload: {
           options: [
@@ -604,6 +624,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'According to paragraph 1, when do barn owls usually glide over rough grass to hunt?',
         payload: {
           options: [
@@ -626,6 +647,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [2],
         promptText: 'Find and copy the two-word name of one animal barn owls hunt, mentioned in paragraph 1.',
         payload: {
           paraCue: 'Paragraph 1',
@@ -643,6 +665,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [1],
         promptText: 'In paragraph 1, what does the word "distinctive" tell us about the barn owl’s face?',
         payload: {
           highlightTerm: 'distinctive',
@@ -683,6 +706,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Why is having one ear slightly higher than the other useful to a barn owl?',
         payload: {
           options: [
@@ -705,6 +729,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [8],
         promptText: 'Read paragraph 3. What does the verb "thrive" mean in "owl chicks thrive"?',
         payload: {
           highlightTerm: 'thrive',
@@ -728,6 +753,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [6, 7],
         promptText: 'Why do modern steel barns cause a problem for wild barn owls?',
         payload: {
           options: [
@@ -750,6 +776,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3, 4, 5],
         promptText: 'Which sub-heading would fit paragraph 2 BEST?',
         payload: {
           options: [
@@ -773,6 +800,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3],
         promptText: 'Why does the author compare the owl’s face to "a natural radar dish" in paragraph 2?',
         payload: {
           options: [
@@ -811,6 +839,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [8],
         promptText: 'Find and copy the three-word phrase in paragraph 3 that describes the grassy strips farmers leave uncut.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -828,6 +857,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 3, 7],
         promptText: 'What is the overall structure of this information text across its three paragraphs?',
         payload: {
           options: [
@@ -881,6 +911,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'What were Britain’s paths like BEFORE the Roman army arrived?',
         payload: {
           options: [
@@ -903,6 +934,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [3],
         promptText: 'Find and copy the one-word name of the wooden sighting tool Roman engineers used.',
         payload: {
           paraCue: 'Paragraph 2',
@@ -920,6 +952,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [1],
         promptText: 'In paragraph 1, what does the word "swiftly" mean in "march swiftly"?',
         payload: {
           highlightTerm: 'swiftly',
@@ -960,6 +993,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'Which material did Roman soldiers place in the MIDDLE layer of a road?',
         payload: {
           options: [
@@ -982,6 +1016,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [6],
         promptText: 'Read paragraph 3. What does "cambered" mean according to the text?',
         payload: {
           highlightTerm: 'cambered',
@@ -1005,6 +1040,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3, 4, 5],
         promptText: 'Which option puts the Roman road-building steps in the RIGHT order?',
         payload: {
           options: [
@@ -1027,6 +1063,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4, 6],
         promptText: 'Why was it smart to build BOTH deep side ditches AND a cambered road surface?',
         payload: {
           options: [
@@ -1066,6 +1103,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [8],
         promptText: 'Find and copy the two-word phrase in paragraph 3 that shows the author thinks highly of the Romans’ building skills.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -1084,6 +1122,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 8],
         promptText: 'Why did the author open paragraph 1 with "muddy, winding tracks" and end paragraph 3 with "nationwide travel network"?',
         payload: {
           options: [
@@ -1106,6 +1145,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7],
         promptText: 'What is the main purpose of milestones mentioned in paragraph 3?',
         payload: {
           options: [
@@ -1156,6 +1196,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'What trees grow beside the river in stanza 1?',
         payload: {
           options: [
@@ -1178,6 +1219,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [1],
         promptText: 'Find and copy the one-word item the river is carrying down to the sea in stanza 1.',
         payload: {
           paraCue: 'Stanza 1',
@@ -1195,6 +1237,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [2],
         promptText: 'In stanza 2, what colour is closest to "turquoise"?',
         payload: {
           highlightTerm: 'turquoise',
@@ -1235,6 +1278,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'Look at "It giggles at pebbles" in stanza 1. Which poetic technique is this?',
         payload: {
           options: [
@@ -1257,6 +1301,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'In stanza 3, what does "noon’s gentle gold" stand for?',
         payload: {
           highlightTerm: 'gold',
@@ -1280,6 +1325,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 5],
         promptText: 'Which season of the year does this poem take place in?',
         payload: {
           options: [
@@ -1302,6 +1348,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 4, 5],
         promptText: 'How does the time of day change from stanza 1 to stanza 3?',
         payload: {
           options: [
@@ -1325,6 +1372,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [3],
         promptText: 'Find and copy the simile in stanza 2 that shows how fast and straight the kingfisher dives.',
         payload: {
           paraCue: 'Stanza 2',
@@ -1359,6 +1407,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 2, 4],
         promptText: 'Why did the poet repeat "s" sounds in "shimmer", "silver", "slipping", and "singing"?',
         payload: {
           options: [
@@ -1381,6 +1430,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 4, 5],
         promptText: 'Why is this poem titled "The Winter River Song"?',
         payload: {
           options: [
@@ -1431,6 +1481,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'In stanza 2, what items are stored in piles beneath the cedar rafters?',
         payload: {
           options: [
@@ -1453,6 +1504,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [5],
         promptText: 'Find and copy the name of the game the speakers spread out in stanza 3.',
         payload: {
           paraCue: 'Stanza 3',
@@ -1470,6 +1522,7 @@ export const Y3_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [1],
         promptText: 'In stanza 1, what does "bloom" help you imagine about the umbrellas below?',
         payload: {
           highlightTerm: 'bloom',
@@ -1510,6 +1563,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'In stanza 1, what simile compares the shape of open umbrellas seen from above?',
         payload: {
           options: [
@@ -1532,6 +1586,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'Read stanza 2. Why does the poet say the cedar rafters "cradle" the board games?',
         payload: {
           highlightTerm: 'cradle',
@@ -1555,6 +1610,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4, 5],
         promptText: 'How do the people inside the loft feel about the stormy weather outside?',
         payload: {
           options: [
@@ -1577,6 +1633,7 @@ export const Y3_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 2],
         promptText: 'How does the camera view (perspective) shift between stanza 1 and stanza 2?',
         payload: {
           options: [
@@ -1600,6 +1657,7 @@ export const Y3_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'Why does the poet compare raindrops tapping on the window to "a rapid Morse code"?',
         payload: {
           options: [
@@ -1639,6 +1697,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [5],
         promptText: 'Find and copy two words in stanza 3 that make the storm sound playful and graceful rather than scary.',
         payload: {
           paraCue: 'Stanza 3',
@@ -1656,6 +1715,7 @@ export const Y3_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 3, 5],
         promptText: 'Which contrast runs all the way through "Rain on the Loft Window"?',
         payload: {
           options: [

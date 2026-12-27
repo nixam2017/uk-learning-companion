@@ -3,6 +3,7 @@
  * Operates strictly within the RendererContext supplied by the Core stage runner.
  */
 
+import { escapeHTML } from '../../core/contracts.js';
 import {
   renderAnalogClockSVG,
   renderBaseTenHTML,
@@ -145,6 +146,56 @@ export function handleMathsNumpadBackspace(question, input, settings = {}) {
   }
 
   return next;
+}
+
+export function getMathsFieldOrder(question, settings = {}) {
+  const p = question?.payload || question;
+  if (!p) return null;
+  if (p.kind === 'grid-multiplication') return ['partTens', 'partOnes', 'value'];
+  if (p.kind === 'long-multiplication') return ['row1', 'row2', 'value'];
+  if (p.kind === 'two-step-reasoning') return ['step1', 'value'];
+  if (p.kind === 'fraction-pair') return ['num', 'den'];
+  if (p.kind === 'analog-clock') return ['hour', 'minute'];
+  if (p.kind === 'vertical-arithmetic') {
+    const rtl = settings.rtlEntry !== false;
+    return p.cols === 3 ? (rtl ? ['o', 't', 'h'] : ['h', 't', 'o']) : (rtl ? ['o', 't'] : ['t', 'o']);
+  }
+  return null;
+}
+
+export function advanceMathsField(question, input, direction = 1, settings = {}, onlyIfSubsequentEmpty = false) {
+  const p = question?.payload || question;
+  const order = getMathsFieldOrder(question, settings);
+  if (!order || !input) return { nextInput: input, moved: false };
+  const next = structuredClone(input);
+
+  if (p.kind === 'vertical-arithmetic') {
+    const idx = order.indexOf(next.activeCol);
+    if (idx === -1) return { nextInput: input, moved: false };
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= order.length) return { nextInput: input, moved: false };
+    if (onlyIfSubsequentEmpty) {
+      const curVal = String(next.digits?.[order[idx]] ?? '');
+      const laterEmpty = order.slice(idx + 1).some(col => !String(next.digits?.[col] ?? ''));
+      if (!curVal || !laterEmpty) return { nextInput: input, moved: false };
+    }
+    next.activeCol = order[targetIdx];
+    return { nextInput: next, moved: true };
+  }
+
+  const idx = order.indexOf(next.activeField);
+  if (idx === -1) return { nextInput: input, moved: false };
+  if (onlyIfSubsequentEmpty) {
+    const curVal = String(next[order[idx]] ?? '').trim();
+    if (!curVal) return { nextInput: input, moved: false };
+    const nextEmpty = order.slice(idx + 1).find(f => !String(next[f] ?? '').trim());
+    if (!nextEmpty) return { nextInput: input, moved: false };
+    next.activeField = nextEmpty;
+    return { nextInput: next, moved: true };
+  }
+  const targetIdx = (idx + direction + order.length) % order.length;
+  next.activeField = order[targetIdx];
+  return { nextInput: next, moved: targetIdx !== idx };
 }
 
 export function buildMathsSubmission(question, input) {
@@ -455,7 +506,7 @@ function renderMathsHTML(p, input, settings) {
     }
     const skipStr = input.selRows > 0 && input.selCols > 0
       ? 'Skip-count: ' + Array.from({ length: input.selRows }, (_, i) => (i + 1) * input.selCols).join(', ')
-      : `Tap row ${p.rows}, col ${p.cols} to visualize`;
+      : `Tap row ${p.rows}, col ${p.cols} to visualise`;
     return `
       <div class="problem-title-row">
         <strong style="font-size:1.15rem;">Find <span class="tabular-nums">${p.rows} × ${p.cols}</span></strong>
@@ -703,34 +754,174 @@ export function formatMathsPrintable(question, idx) {
     displayAnswer = `${p.answer}p`;
   } else if (p.kind === 'coord-plot') {
     displayAnswer = `(${p.answer.x}, ${p.answer.y})`;
+  } else if (p.kind === 'fraction-pair') {
+    displayAnswer = `${p.num}/${p.den}`;
   } else {
     displayAnswer = String(p.answer);
   }
 
+  const numHeader = `<div style="font-size:0.75rem;color:#555;margin-bottom:4px;">${idx + 1}.</div>`;
   let html;
   if (p.kind === 'vertical-arithmetic') {
     html = `
       <div class="print-item">
-        <div style="font-size:0.75rem;color:#666;">${idx + 1}.</div>
+        ${numHeader}
         <div class="print-vert">
           <div>${p.a}</div>
           <div class="print-vert-line">${p.op === '+' ? '+' : '−'} ${p.b}</div>
         </div>
       </div>
     `;
+  } else if (p.kind === 'bus-stop-division') {
+    html = `
+      <div class="print-item">
+        ${numHeader}
+        <div style="margin:6px 0 18px;">
+          <div class="bus-stop" style="font-size:1.35rem;">
+            <div class="bus-divisor" style="padding:4px 10px 4px 2px;">${p.divisor}</div>
+            <div class="bus-dividend" style="padding:4px 10px;">${p.dividend}</div>
+          </div>
+        </div>
+      </div>
+    `;
   } else if (p.kind === 'analog-clock') {
     html = `
       <div class="print-item" style="text-align:center;">
-        <div style="font-size:0.75rem;color:#666;text-align:left;">${idx + 1}.</div>
+        <div style="font-size:0.75rem;color:#555;text-align:left;margin-bottom:4px;">${idx + 1}.</div>
         ${renderAnalogClockSVG(p.hour, p.minute, 110)}
         <div style="margin-top:6px;">____ : ____</div>
+      </div>
+    `;
+  } else if (p.kind === 'angle-classify' || p.kind === 'line-pair') {
+    const svg = p.kind === 'angle-classify'
+      ? renderAngleSVG(p.degrees, p.baseRotation || 0)
+      : renderLinePairSVG(p.lineKind);
+    const opts = (p.options || []).map(o => escapeHTML(o.label)).join('  /  ');
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${svg}</div>
+        <div style="font-size:0.84rem;color:#444;">Circle one: ${opts || '________'}</div>
+      </div>
+    `;
+  } else if (p.kind === 'bar-chart-read') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderBarChartSVG(p.categories, p.values)}</div>
+        <div>Answer: ____________</div>
+      </div>
+    `;
+  } else if (p.kind === 'line-graph-read') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderLineGraphSVG(p.labels, p.values)}</div>
+        <div>Answer: ____________</div>
+      </div>
+    `;
+  } else if (p.kind === 'pie-chart-read') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderPieChartSVG(p.slices)}</div>
+        <div style="margin-top:6px;">Answer: ____________</div>
+      </div>
+    `;
+  } else if (p.kind === 'coord-plot') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderCoordinateGridSVG(p.startPoint, null)}</div>
+        <div>New point: ( ____ , ____ )</div>
+      </div>
+    `;
+  } else if (p.kind === 'missing-angle') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderMissingAnglePuzzleSVG(p.mode, p.given)}</div>
+        <div>x = ________°</div>
+      </div>
+    `;
+  } else if (p.kind === 'grid-perimeter') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderPerimeterGridSVG(p.width, p.height, p.unit)}</div>
+        <div>Perimeter = ________ ${escapeHTML(p.unit || 'units')}</div>
+      </div>
+    `;
+  } else if (p.kind === 'coin-count') {
+    const coinsHTML = (p.coins || [])
+      .map(c => `<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:2px solid #b45309;background:#fffbeb;font-weight:800;font-size:0.82rem;margin:2px 4px 2px 0;">${escapeHTML(c.label)}</span>`)
+      .join('');
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;">${coinsHTML}</div>
+        <div>Total = ________ p</div>
+      </div>
+    `;
+  } else if (p.kind === 'base10-builder') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">Build ${escapeHTML(p.target)} with Base-Ten Blocks (draw or write counts)</div>
+        <div style="font-size:0.88rem;">[ ___ ] Hundreds &nbsp; [ ___ ] Tens &nbsp; [ ___ ] Ones</div>
+      </div>
+    `;
+  } else if (p.kind === 'fraction-model') {
+    const cells = Array.from({ length: p.den }, () => `<span style="flex:1;height:22px;border:1.5px solid #333;border-radius:4px;display:inline-block;"></span>`).join('');
+    const ticks = Array.from({ length: p.den + 1 }, (_, i) => `<span>${i === 0 ? '0' : i === p.den ? '1' : `${i}/${p.den}`}</span>`).join('');
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">Shade ${escapeHTML(p.num)}/${escapeHTML(p.den)} on the bar and mark it on the line:</div>
+        <div style="display:flex;gap:3px;max-width:260px;margin:6px 0;">${cells}</div>
+        <div style="max-width:260px;border-top:2px solid #333;margin-top:10px;padding-top:3px;display:flex;justify-content:space-between;font-size:0.74rem;">${ticks}</div>
+      </div>
+    `;
+  } else if (p.kind === 'fraction-equivalent') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">Equivalent Fractions</div>
+        ${renderFractionCompareHTML({ num: p.num, den: p.den, eqNum: 0, eqDen: p.eqDen })}
+        <div style="margin-top:6px;">${p.num}/${p.den} = ____ / ${p.eqDen}</div>
+      </div>
+    `;
+  } else if (p.kind === 'ratio-bar') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:6px 0;">${renderRatioBarHTML({ rA: p.rA, rB: p.rB })}</div>
+        <div>Answer: ____________</div>
+      </div>
+    `;
+  } else if (p.kind === 'two-step-reasoning') {
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        <div style="font-size:0.84rem;margin:4px 0;">Step 1 (${escapeHTML(p.step1Label || 'Working')}): ____________</div>
+        <div style="font-size:0.84rem;margin:4px 0;">Final answer: ____________</div>
       </div>
     `;
   } else {
     html = `
       <div class="print-item">
-        <div style="font-size:0.75rem;color:#666;">${idx + 1}.</div>
-        <div style="margin:8px 0 28px;font-weight:700;">${p.promptText}</div>
+        ${numHeader}
+        <div style="margin:8px 0 28px;font-weight:700;">${escapeHTML(p.promptText)}</div>
       </div>
     `;
   }

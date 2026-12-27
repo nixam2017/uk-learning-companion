@@ -31,6 +31,11 @@ test('All 12 Reading passages and 144 questions pass integrity and checkSubmissi
     for (const q of p.questions) {
       totalQuestions += 1;
       assert.ok(q.hints?.length >= 3, `${q.id} missing 3 hints`);
+      const clues = Array.isArray(q.clueSentenceIndices) ? q.clueSentenceIndices : q.payload?.answerSentenceIndices;
+      assert.ok(Array.isArray(clues) && clues.length >= 1, `${q.id} missing Stage 2 clueSentenceIndices`);
+      for (const idx of clues) {
+        assert.ok(idx >= 0 && idx < p.sentences.length, `${q.id} out-of-range clue index ${idx}`);
+      }
 
       if (q.payload?.highlightTerm) {
         const term = normText(q.payload.highlightTerm);
@@ -63,10 +68,12 @@ test('All 12 Reading passages and 144 questions pass integrity and checkSubmissi
       } else if (q.interactionMode === 'find-and-copy') {
         const accepted = q.payload.acceptedAnswers;
         assert.ok(accepted.length >= 1);
-        assert.ok(
-          joinedText.includes(normText(accepted[0])),
-          `${q.id} acceptedAnswer "${accepted[0]}" missing from passage ${p.id}`
-        );
+        for (const ans of accepted) {
+          assert.ok(
+            joinedText.includes(normText(ans)),
+            `${q.id} acceptedAnswer "${ans}" missing from passage ${p.id}`
+          );
+        }
         // Exact match plus tolerated quotes/punctuation & case
         assert.equal(readingModule.checkSubmission({ ...q, passage: p }, { text: accepted[0] }).correct, true);
         assert.equal(readingModule.checkSubmission({ ...q, passage: p }, { text: `“${accepted[0].toUpperCase()}.”` }).correct, true);

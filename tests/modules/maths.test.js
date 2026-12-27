@@ -111,6 +111,27 @@ test('Maths printable formatter and all SVG/HTML manipulatives render cleanly', 
   assert.ok(printed.html.includes('1.'));
   assert.ok(printed.displayAnswer.startsWith('('));
 
+  // Verify all visual/manipulative Maths kinds retain diagrams or worksheet scaffolding when printed
+  const visualChecks = [
+    [{ yearGroup: 'year3', topicId: 'geomstats', tier: 1 }, /<svg/],
+    [{ yearGroup: 'year3', topicId: 'geomstats', tier: 2 }, /<svg/],
+    [{ yearGroup: 'year3', topicId: 'geomstats', tier: 3, patternTag: 'y3_lines' }, /<svg/],
+    [{ yearGroup: 'year3', topicId: 'measure', tier: 1 }, /<svg/],
+    [{ yearGroup: 'year3', topicId: 'timemoney', tier: 1 }, /<svg/],
+    [{ yearGroup: 'year3', topicId: 'timemoney', tier: 3 }, /Total = ________ p/],
+    [{ yearGroup: 'year3', topicId: 'placevalue', tier: 1 }, /Hundreds/],
+    [{ yearGroup: 'year3', topicId: 'fractions', tier: 1 }, /Shade /],
+    [{ yearGroup: 'year6', topicId: 'y6_geometry', tier: 1 }, /<svg/],
+    [{ yearGroup: 'year6', topicId: 'y6_geometry', tier: 2 }, /<svg/],
+    [{ yearGroup: 'year6', topicId: 'y6_stats', tier: 2 }, /<svg/],
+    [{ yearGroup: 'year6', topicId: 'y6_stats', tier: 3 }, /<svg/]
+  ];
+  for (const [req, pattern] of visualChecks) {
+    const q = mathsModule.generateQuestion(req);
+    const out = mathsModule.formatPrintable(q, 0);
+    assert.match(out.html, pattern, `Expected visual printable markup for ${q.kind}`);
+  }
+
   assert.ok(renderAnalogClockSVG(3, 45).includes('<svg'));
   assert.ok(renderBaseTenHTML({ hundreds: 2, tens: 4, ones: 7 }).includes('Hundreds (2)'));
   assert.ok(renderFractionCompareHTML({ num: 1, den: 2, eqNum: 2, eqDen: 4 }).includes('1/4'));
@@ -158,5 +179,19 @@ test('Maths CPA concept lessons render visual models and validate Try-It interac
 
   const fracUnlike = mathsModule.getConceptLesson('maths.year6.fdp.unlike_add_sub');
   assert.equal(fracUnlike.tryIt.check({ n1: '3', n2: '2', totalNum: '5' }).correct, true);
+
+  // Verify multi-field Maths keyboard field advancement
+  const lm = mathsModule.generateQuestion({ yearGroup: 'year6', topicId: 'y6_written', tier: 2 });
+  let lmState = mathsModule.createCustomInputState(lm);
+  assert.equal(lmState.activeField, 'row1');
+  lmState = mathsModule.handleNumpadKey(lm, lmState, '7');
+  const step1 = mathsModule.advanceField(lm, lmState, 1, {}, true);
+  assert.equal(step1.moved, true);
+  assert.equal(step1.nextInput.activeField, 'row2');
+  const step2 = mathsModule.advanceField(lm, { ...step1.nextInput, row2: '70' }, 1, {}, true);
+  assert.equal(step2.moved, true);
+  assert.equal(step2.nextInput.activeField, 'value');
+  const atEnd = mathsModule.advanceField(lm, { ...step2.nextInput, value: '77' }, 1, {}, true);
+  assert.equal(atEnd.moved, false);
 });
 

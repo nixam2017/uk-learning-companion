@@ -374,7 +374,7 @@ export const Y6_GEO_UNITS = [
           ],
           answer: 'A'
         },
-        hints: ['Check World Biomes SVG center panel: Arid Desert (< 25 cm rain/year)!', 'How do big thin vascular ears cool desert foxes quickly without wasting water sweating?', 'Radiating heat and shifting nocturnal activity solves brutal desert stress!'],
+        hints: ['Check World Biomes SVG centre panel: Arid Desert (< 25 cm rain/year)!', 'How do big thin vascular ears cool desert foxes quickly without wasting water sweating?', 'Radiating heat and shifting nocturnal activity solves brutal desert stress!'],
         explanation: 'Biomes dictate survival physiology: deserts favour water retention and night activity to dodge midday heat.'
       },
       {
@@ -575,7 +575,7 @@ export const Y6_GEO_UNITS = [
           options: ['a rising hill or mountain summit peak', 'a flat ocean harbour dock', 'an underground coal cellar', 'a gentle sandy beach plain'],
           answer: 'a rising hill or mountain summit peak'
         },
-        hints: ['Look at contour numbers climbing upward ring by ring toward center spot height 385 m!', 'Blue triangle = triangulation ("trig") pillar atop summits.', 'Rings shrinking inward toward higher numbers mean a hilltop!'],
+        hints: ['Look at contour numbers climbing upward ring by ring toward centre spot height 385 m!', 'Blue triangle = triangulation ("trig") pillar atop summits.', 'Rings shrinking inward toward higher numbers mean a hilltop!'],
         explanation: 'Ascending closed contour loops pinpoint mountain summits and ridges cleanly.'
       },
       {
@@ -616,7 +616,7 @@ export const Y6_GEO_UNITS = [
       },
       {
         id: 'y6_mg_q12', tier: 3, interactionMode: 'mcq',
-        promptText: 'Fieldwork Year 6 pupils test river depth and speed downstream along a local stream using tape measures, weighted meter sticks, cork floats, and clipboards plotting sketch maps. Why must every pupil record grid references and weather date right beside measurements?',
+        promptText: 'Fieldwork Year 6 pupils test river depth and speed downstream along a local stream using tape measures, weighted metre sticks, cork floats, and clipboards plotting sketch maps. Why must every pupil record grid references and weather date right beside measurements?',
         payload: {
           options: [
             { id: 'A', label: 'Exact location coordinates and rainfall conditions let another team re-visit exact spots fairly later to compare true river change over seasons' },

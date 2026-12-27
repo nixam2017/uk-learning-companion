@@ -6,6 +6,8 @@ import { escapeHTML } from './standard_renderers.js';
 
 export function renderSettingsView({ workspace, profile, registry }) {
   const s = workspace.settings;
+  const yg = profile.yearGroup || 'year3';
+  const yearSummaries = registry.curriculum.getYearGroupSummary().filter(y => y.active);
   const loaded = registry.listModules();
   const loadErrors = registry.loadErrors || [];
   const customMods = workspace.customModules || [];
@@ -29,7 +31,19 @@ export function renderSettingsView({ workspace, profile, registry }) {
         </div>
 
         <div class="stat-box" style="display:flex;flex-direction:column;gap:10px;">
-          <strong>Active Learner Profiles</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <strong>Active Learner Profiles</strong>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="brand-sub" style="font-weight:700;">School Year:</span>
+              <div class="tab-switch">
+                ${yearSummaries.map(y => `
+                  <button type="button" class="tab-btn ${yg === y.id ? 'active' : ''}" data-year-btn="${escapeHTML(y.id)}">
+                    ${escapeHTML(y.shortLabel)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             ${workspace.profiles.map(p => `
               <button class="btn btn-sm ${p.id === profile.id ? 'btn-primary' : ''}" data-switch-profile="${escapeHTML(p.id)}">

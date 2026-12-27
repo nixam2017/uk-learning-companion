@@ -1,0 +1,30 @@
+{
+  "name": "cooperative-sprint",
+  "description": "Coordinated UK Primary Learning Companion sprint: Plan -> Parallel Persona & Curriculum Review -> Developer Fixes -> QA Sign-Off -> Sprint Report",
+  "entry": "run_sprint.py",
+  "args": {
+    "type": "object",
+    "properties": {
+      "sprintNumber": {
+        "type": "integer",
+        "description": "Sequential sprint number (e.g. 1 -> sprint-01-plan.md / sprint-01-report.md)",
+        "default": 1
+      },
+      "goal": {
+        "type": "string",
+        "description": "Sprint objective to plan, test, polish, and report on",
+        "default": "End-to-end UX, pedagogy, and quality polish audit across Kid Today/Explore, Reading Stage 1 & 2, Study Area, and Grown-Ups Workbench"
+      },
+      "applyFixes": {
+        "type": "boolean",
+        "description": "Whether Developer applies top safe fixes during the sprint before QA re-verification",
+        "default": true
+      },
+      "reuseExistingPlan": {
+        "type": "boolean",
+        "description": "Reuse docs/sprints/sprint-NN-plan.md if it already exists",
+        "default": true
+      }
+    }
+  }
+}

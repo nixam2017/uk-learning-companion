@@ -133,6 +133,7 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
 
   const plannerHTML = renderPlannerView({ workspace, profile, registry });
   assert.ok(plannerHTML.includes('KS2 SATs: Maths Paper 1'));
+  assert.ok(plannerHTML.includes('Statutory calendar milestone'));
 
   const printHTML = renderPrintView({
     registry,
@@ -144,12 +145,22 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   const settingsHTML = renderSettingsView({ workspace, profile, registry });
   assert.ok(settingsHTML.includes('Pluggable Subject Modules'));
   assert.ok(settingsHTML.includes('set-parent-gate'));
+  assert.ok(settingsHTML.includes('data-year-btn="year3"'));
 
   const summaryHTML = renderPracticeSummary({
-    stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false },
+    stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false, parentUnlocked: false },
     registry
   });
   assert.ok(summaryHTML.includes('Session Complete'));
+  assert.ok(summaryHTML.includes('Keep Exploring!'));
+  assert.doesNotMatch(summaryHTML, /Try a Random Eval|Probe deeper gaps/);
+
+  const parentSummaryHTML = renderPracticeSummary({
+    stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false, parentUnlocked: true },
+    registry
+  });
+  assert.ok(parentSummaryHTML.includes('View Gaps'));
+  assert.ok(parentSummaryHTML.includes('Try a Random Eval'));
 
   // Verify wrong-answer stage exposes both Check Answer retry and Skip/Next button in Practice & Evaluation
   const wrongPracticeHTML = renderStageScreen({

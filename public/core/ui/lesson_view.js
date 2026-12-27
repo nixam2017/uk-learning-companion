@@ -3,7 +3,7 @@
  * Surfaced at the end of tests/evaluations, from Practice Summary, or proactively from Topic cards (never mid-test).
  */
 
-import { escapeHTML } from './standard_renderers.js';
+import { escapeHTML, formatInlineHTML } from './standard_renderers.js';
 
 export function findConceptLesson(registry, objectiveId) {
   if (!registry || !objectiveId) return null;
@@ -80,7 +80,7 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
     ? `
       <div class="lesson-stage">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div class="lesson-step-title">${escapeHTML(currentStep.label)}</div>
+          <div class="lesson-step-title">${formatInlineHTML(currentStep.label)}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-sm" id="lesson-replay-btn" title="Replay this step’s animation">↻ Replay Step</button>
             ${steps.length > 1 ? `
@@ -93,13 +93,13 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
         <div class="lesson-visual-box">
           ${currentStep.renderVisual()}
         </div>
-        <div class="lesson-explain">${escapeHTML(currentStep.explanation)}</div>
+        <div class="lesson-explain">${formatInlineHTML(currentStep.explanation)}</div>
       </div>
     `
     : `
       <div class="lesson-stage">
         <div class="lesson-step-title">Try One Together (“We Do”)</div>
-        <div style="font-size:1.02rem;font-weight:600;text-align:center;">${escapeHTML(lesson.tryIt.promptText)}</div>
+        <div style="font-size:1.02rem;font-weight:600;text-align:center;">${formatInlineHTML(lesson.tryIt.promptText)}</div>
         <div class="lesson-visual-box">
           ${lesson.tryIt.render(lessonState.tryInput || {})}
         </div>
@@ -111,7 +111,7 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
         </div>
         ${lessonState.tryFeedback ? `
           <div class="banner ${lessonState.tryFeedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">
-            ${escapeHTML(lessonState.tryFeedback.text)}
+            ${formatInlineHTML(lessonState.tryFeedback.text)}
           </div>
         ` : ''}
       </div>
@@ -135,14 +135,14 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <button class="btn btn-sm" id="lesson-back-btn">← Back</button>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="pill pill-accent">${escapeHTML(lesson.patternName)}</span>
-            ${lesson.keyReference ? `<span class="pill">${escapeHTML(lesson.keyReference)}</span>` : ''}
+            <span class="pill pill-accent">${formatInlineHTML(lesson.patternName)}</span>
+            ${lesson.keyReference ? `<span class="pill">${formatInlineHTML(lesson.keyReference)}</span>` : ''}
           </div>
         </div>
 
         <div>
-          <h2 style="margin:0 0 4px;font-size:1.3rem;">${escapeHTML(lesson.title)}</h2>
-          <div class="brand-sub">${escapeHTML(lesson.summary)}</div>
+          <h2 style="margin:0 0 4px;font-size:1.3rem;">${formatInlineHTML(lesson.title)}</h2>
+          <div class="brand-sub">${formatInlineHTML(lesson.summary)}</div>
         </div>
 
         <div class="tab-switch" style="flex-wrap:wrap;">${tabsHTML}</div>

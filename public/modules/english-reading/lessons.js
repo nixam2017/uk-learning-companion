@@ -17,10 +17,10 @@ const READING_LESSONS = [
       'reading.year6.summary_2c'
     ],
     practiceTier: 2,
-    shortLabel: 'Inference Equation (2d)',
+    shortLabel: 'Inference Equation',
     title: 'The Inference Equation: Text Clue + What You Know',
-    patternName: 'Clue + Schema = Inference (DfE 2d)',
-    keyReference: 'KS2 SATs Domain 2d · Inference & Textual Evidence',
+    patternName: 'Clue + Schema = Inference',
+    keyReference: 'Reading Comprehension · Inference & Textual Evidence',
     summary: 'Authors rarely spell out every feeling directly. Combine exact text clues with your own real-life knowledge, then lock onto the proving sentence.',
     steps: [
       {
@@ -129,10 +129,10 @@ const READING_LESSONS = [
       'reading.year6.retrieval_2b'
     ],
     practiceTier: 2,
-    shortLabel: 'Context-Clue Detective (2a)',
+    shortLabel: 'Context-Clue Detective',
     title: 'Context-Clue Detective: Unlocking Unfamiliar Words',
-    patternName: 'Read Around + Word Parts + Swap Test (DfE 2a)',
-    keyReference: 'KS2 SATs Domain 2a & 2g · Vocabulary in Context',
+    patternName: 'Read Around + Word Parts + Swap Test',
+    keyReference: 'Reading Comprehension · Vocabulary in Context',
     summary: 'When you meet a tough word in an exam, never panic: read the sentence before and after it, check word parts, then test your replacement word.',
     steps: [
       {

@@ -3,18 +3,10 @@
  * Self-contained KS2 (Years 3 & 6 SATs) comprehension bank across Fiction, Non-Fiction, and Poetry.
  */
 
-import { CONTRACT_VERSION } from '../../core/contracts.js';
+import { CONTRACT_VERSION, escapeHTML, formatInlineHTML } from '../../core/contracts.js';
 import { READING_OBJECTIVES, READING_TOPICS } from './curriculum.js';
 import { generateReadingQuestion } from './generators.js';
 import { getReadingConceptLesson, listReadingConceptLessons } from './lessons.js';
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 function normalizeCopiedText(val) {
   return String(val || '')
@@ -165,27 +157,27 @@ export default {
     const num = idx + 1;
     const wrapItem = inner => `<div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">${snippetHTML}${inner}</div>`;
     const snippetHTML = question.passage?.isMicroSnippet
-      ? `<div style="margin:0 0 8px;padding:7px 10px;border-left:3px solid #0f766e;background:#f8fafc;border-radius:6px;font-size:0.86rem;line-height:1.45;">${(question.passage.paragraphs || []).map(p => esc(p)).join('<br/>')}</div>`
+      ? `<div style="margin:0 0 8px;padding:7px 10px;border-left:3px solid #0f766e;background:#f8fafc;border-radius:6px;font-size:0.86rem;line-height:1.45;">${(question.passage.paragraphs || []).map(p => formatInlineHTML(p)).join('<br/>')}</div>`
       : '';
 
     if (mode === 'mcq') {
       const opts = (p.options || [])
-        .map(o => `${esc(o.id)}) ${esc(o.label)}`)
+        .map(o => `${escapeHTML(o.id)}) ${formatInlineHTML(o.label)}`)
         .join('<br/>');
       const rightOpt = (p.options || []).find(o => o.id === p.answer);
       return {
-        html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}<div style="margin-top:4px;font-size:0.86rem;line-height:1.4;">${opts}</div>`),
-        displayAnswer: esc(rightOpt ? `${rightOpt.id}: ${rightOpt.label}` : String(p.answer || ''))
+        html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}<div style="margin-top:4px;font-size:0.86rem;line-height:1.4;">${opts}</div>`),
+        displayAnswer: formatInlineHTML(rightOpt ? `${rightOpt.id}: ${rightOpt.label}` : String(p.answer || ''))
       };
     }
 
     if (mode === 'cloze') {
       const parts = p.sentenceParts || ['', ''];
-      const sentence = `${esc(parts[0])} __________ ${esc(parts.slice(1).join(''))}`;
-      const choices = (p.options || []).map(o => esc(o)).join(' / ');
+      const sentence = `${formatInlineHTML(parts[0])} __________ ${formatInlineHTML(parts.slice(1).join(''))}`;
+      const choices = (p.options || []).map(o => formatInlineHTML(o)).join(' / ');
       return {
-        html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}<div style="margin:4px 0;">${sentence}</div><small>(${choices})</small>`),
-        displayAnswer: esc(String(p.answer || ''))
+        html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}<div style="margin:4px 0;">${sentence}</div><small>(${choices})</small>`),
+        displayAnswer: formatInlineHTML(String(p.answer || ''))
       };
     }
 
@@ -193,22 +185,22 @@ export default {
       const firstIdx = p.answerSentenceIndices?.[0] ?? 0;
       const sent = question.passage?.sentences?.[firstIdx];
       return {
-        html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}<div style="margin-top:4px;"><small>Copy proving sentence:</small> ____________________</div>`),
-        displayAnswer: esc(sent ? `Para ${(sent.para ?? 0) + 1}: “${sent.text}”` : `Sentence ${firstIdx + 1}`)
+        html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}<div style="margin-top:4px;"><small>Copy proving sentence:</small> ____________________</div>`),
+        displayAnswer: formatInlineHTML(sent ? `Para ${(sent.para ?? 0) + 1}: “${sent.text}”` : `Sentence ${firstIdx + 1}`)
       };
     }
 
     if (mode === 'find-and-copy') {
-      const cue = p.paraCue ? ` (${esc(p.paraCue)})` : '';
+      const cue = p.paraCue ? ` (${escapeHTML(p.paraCue)})` : '';
       return {
-        html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}${cue}<div style="margin-top:6px;">Answer: ____________________</div>`),
-        displayAnswer: esc(String(p.acceptedAnswers?.[0] || ''))
+        html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}${cue}<div style="margin-top:6px;">Answer: ____________________</div>`),
+        displayAnswer: formatInlineHTML(String(p.acceptedAnswers?.[0] || ''))
       };
     }
 
     return {
-      html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}`),
-      displayAnswer: esc(String(p.answer || ''))
+      html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}`),
+      displayAnswer: formatInlineHTML(String(p.answer || ''))
     };
   },
 

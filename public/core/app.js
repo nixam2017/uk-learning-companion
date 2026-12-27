@@ -39,7 +39,7 @@ import { renderPlannerView } from './ui/planner_view.js';
 import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
 import { renderSettingsView } from './ui/settings_view.js';
 import { findConceptLesson, renderLessonView } from './ui/lesson_view.js';
-import { renderStudySubjectScreen, renderStudyUnitScreen } from './ui/study_view.js';
+import { renderStudySubjectScreen, renderStudyUnitScreen, buildStudyStepSpeechText } from './ui/study_view.js';
 
 const PARENT_SCREENS = new Set(['parent-hub', 'evaluate', 'planner', 'print', 'settings']);
 
@@ -141,6 +141,13 @@ function startTimerIfEnabled() {
 
 function persistWorkspace() {
   saveWorkspace(workspace).catch(() => {});
+}
+
+function resetDerivedProfileUiState() {
+  uiState.lastGapReport = null;
+  uiState.print.gapSpecs = null;
+  uiState.print.topicId = null;
+  uiState.print.items = [];
 }
 
 function stopLessonFlow() {
@@ -609,7 +616,6 @@ function renderTopbar() {
           <div class="brand-title">🦉 UK Primary Learning Companion</div>
           <div class="brand-sub">Grown-Up Verification</div>
         </div>
-        <button type="button" class="btn btn-sm" data-nav="home">← Back to Kid Mode</button>
       </header>
     `;
   }
@@ -761,6 +767,10 @@ function bindEvents() {
       if (PARENT_SCREENS.has(target)) {
         openGrownUpScreen(target);
       } else {
+        if (target === 'home') {
+          uiState.parentUnlocked = false;
+          uiState.homeArea = 'today';
+        }
         navigate(target);
       }
     };
@@ -797,9 +807,7 @@ function bindEvents() {
   document.querySelectorAll('[data-year-btn]').forEach(btn => {
     btn.onclick = () => {
       activeProfile().yearGroup = btn.dataset.yearBtn;
-      uiState.print.items = [];
-      uiState.print.topicId = null;
-      uiState.lastGapReport = null;
+      resetDerivedProfileUiState();
       persistWorkspace();
       render();
     };
@@ -818,6 +826,7 @@ function bindEvents() {
   // Kid navigation interactions
   document.querySelectorAll('[data-kid-nav]').forEach(btn => {
     btn.onclick = () => {
+      uiState.parentUnlocked = false;
       uiState.homeArea = btn.dataset.kidNav === 'explore' ? 'explore' : 'today';
       uiState.moduleFilter = 'all';
       navigate('home');
@@ -878,6 +887,7 @@ function bindEvents() {
 
   document.querySelectorAll('[data-study-step]').forEach(btn => {
     btn.onclick = () => {
+      platform.stopSpeech();
       uiState.studyUnit.stepIdx = Number(btn.dataset.studyStep);
       render();
     };
@@ -886,6 +896,7 @@ function bindEvents() {
   const studyPrev = document.getElementById('study-prev-btn');
   if (studyPrev) {
     studyPrev.onclick = () => {
+      platform.stopSpeech();
       uiState.studyUnit.stepIdx = Math.max(0, (uiState.studyUnit.stepIdx || 0) - 1);
       render();
     };
@@ -894,6 +905,7 @@ function bindEvents() {
   const studyNext = document.getElementById('study-next-btn');
   if (studyNext) {
     studyNext.onclick = () => {
+      platform.stopSpeech();
       uiState.studyUnit.stepIdx = Math.min(3, (uiState.studyUnit.stepIdx || 0) + 1);
       render();
     };
@@ -914,8 +926,8 @@ function bindEvents() {
         ? mod.getStudyUnit(uiState.studyUnit.topicId)
         : null;
       if (!unit) return;
-      const parts = [unit.title, unit.hook || '', ...(unit.paragraphs || [])];
-      platform.speakText(parts.filter(Boolean).join('. '));
+      const speechText = buildStudyStepSpeechText(unit, uiState.studyUnit.stepIdx || 0);
+      if (speechText) platform.speakText(speechText);
     };
   }
 
@@ -983,7 +995,15 @@ function bindEvents() {
 
   // Stage runner interactions
   const exitBtn = document.getElementById('stage-exit-btn');
-  if (exitBtn) exitBtn.onclick = () => navigate(uiState.stage.returnScreen || 'home');
+  if (exitBtn) {
+    exitBtn.onclick = () => {
+      const target = uiState.stage.returnScreen || 'home';
+      if (!PARENT_SCREENS.has(target) && target !== 'lesson' && target !== 'stage') {
+        uiState.parentUnlocked = false;
+      }
+      navigate(target);
+    };
+  }
 
   document.querySelectorAll('[data-stage-jump]').forEach(btn => {
     btn.onclick = () => {
@@ -1354,8 +1374,7 @@ function bindEvents() {
   document.querySelectorAll('[data-switch-profile]').forEach(btn => {
     btn.onclick = () => {
       workspace.activeProfileId = btn.dataset.switchProfile;
-      uiState.lastGapReport = null;
-      uiState.print.items = [];
+      resetDerivedProfileUiState();
       persistWorkspace();
       render();
     };
@@ -1372,6 +1391,7 @@ function bindEvents() {
       workspace.profiles.push({ id, name, yearGroup, createdAt: Date.now() });
       workspace.masteryByProfile[id] = {};
       workspace.activeProfileId = id;
+      resetDerivedProfileUiState();
       persistWorkspace();
       render();
     };
@@ -1467,7 +1487,7 @@ function bindEvents() {
       workspace.evaluationHistoryByProfile[pid] = [];
       workspace.sprintHistoryByProfile[pid] = [];
       if (workspace.recentlySeenByProfile) workspace.recentlySeenByProfile[pid] = [];
-      uiState.lastGapReport = null;
+      resetDerivedProfileUiState();
       persistWorkspace();
       render();
     };
@@ -1479,6 +1499,21 @@ async function reloadModules() {
     manifestUrl: './modules.json',
     customModules: workspace.customModules || []
   });
+}
+
+function tryAdvanceStageField(direction = 1, onlyIfSubsequentEmpty = false) {
+  const q = uiState.stage.currentQuestion;
+  const mod = q ? registry.getModule(q.moduleId) : null;
+  if (!q || q.interactionMode !== 'custom' || typeof mod?.advanceField !== 'function') return false;
+  const res = mod.advanceField(q, uiState.stage.inputState, direction, workspace.settings, onlyIfSubsequentEmpty);
+  if (!res?.moved) return false;
+  uiState.stage.inputState = res.nextInput;
+  if (typeof mod.buildSubmission === 'function') {
+    uiState.stage.submission = mod.buildSubmission(q, res.nextInput);
+  }
+  uiState.stage.feedback = null;
+  render();
+  return true;
 }
 
 window.addEventListener('keydown', e => {
@@ -1500,10 +1535,21 @@ window.addEventListener('keydown', e => {
   } else if (e.key === 'Backspace') {
     e.preventDefault();
     handleBackspace();
+  } else if ((e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') && !uiState.stage.solvedCurrent) {
+    const isFieldBtn = tag !== 'BUTTON' || activeEl.matches('[data-field], [data-col], [data-clock-field]');
+    if (isFieldBtn) {
+      const dir = (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey)) ? -1 : 1;
+      if (tryAdvanceStageField(dir, false)) {
+        e.preventDefault();
+      }
+    }
   } else if (e.key === 'Enter') {
+    if (tag === 'BUTTON' || tag === 'A') return;
+    e.preventDefault();
     const startReadBtn = document.getElementById('start-reading-questions-btn');
     if (startReadBtn) startReadBtn.click();
     else if (uiState.stage.solvedCurrent) handleNextStageItem(false);
+    else if (tryAdvanceStageField(1, true)) return;
     else handleCheckAnswer();
   }
 });

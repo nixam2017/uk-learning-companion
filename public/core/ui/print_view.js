@@ -3,7 +3,7 @@
  */
 
 import { normalizeTier } from '../contracts.js';
-import { escapeHTML } from './standard_renderers.js';
+import { escapeHTML, formatInlineHTML } from './standard_renderers.js';
 
 export function buildPrintableItems({ registry, printState, yearGroup }) {
   const count = 12;
@@ -71,9 +71,9 @@ export function renderPrintView({ registry, profile, printState }) {
   const passagePrintHTML = sharedPassage
     ? `
       <div style="border:1px solid #bbb;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:0.92rem;line-height:1.5;">
-        <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${escapeHTML(sharedPassage.title)} <span style="font-weight:500;color:#555;">(${escapeHTML(sharedPassage.genre || 'Reference')})</span></div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${formatInlineHTML(sharedPassage.title)} <span style="font-weight:500;color:#555;">(${escapeHTML(sharedPassage.genre || 'Reference')})</span></div>
         ${sharedPassage.diagramHTML ? `<div style="margin:8px 0;text-align:center;">${sharedPassage.diagramHTML}</div>` : ''}
-        ${(sharedPassage.paragraphs || []).map((p, idx) => `<p style="margin:6px 0;"><strong>[${idx + 1}]</strong> ${escapeHTML(p)}</p>`).join('')}
+        ${(sharedPassage.paragraphs || []).map((p, idx) => `<p style="margin:6px 0;"><strong>[${idx + 1}]</strong> ${formatInlineHTML(p)}</p>`).join('')}
       </div>
     `
     : '';
@@ -86,7 +86,7 @@ export function renderPrintView({ registry, profile, printState }) {
       html: `
         <div class="print-item" style="grid-column: span 2;">
           <div style="font-size:0.75rem;color:#666;">${idx + 1}.</div>
-          <div style="margin:6px 0 18px;font-weight:700;">${escapeHTML(entry.q.promptText)}</div>
+          <div style="margin:6px 0 18px;font-weight:700;">${formatInlineHTML(entry.q.promptText)}</div>
         </div>
       `,
       displayAnswer: escapeHTML(String(entry.q.payload?.answer ?? 'See mark scheme'))

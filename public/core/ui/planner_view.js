@@ -35,8 +35,9 @@ export function renderPlannerView({ workspace, profile, registry, now = Date.now
             </div>
             <strong style="font-size:1.05rem;">${escapeHTML(t.title)}</strong>
             <div class="brand-sub" style="margin-top:4px;">
-              ${r.totalObjectives} blueprint objectives · ${r.assessedCount} assessed ·
-              ${r.criticalGaps.length} critical gap(s) · ${r.surfaceGaps.length} depth gap(s)
+              ${r.totalObjectives > 0
+                ? `${r.totalObjectives} blueprint objectives · ${r.assessedCount} assessed · ${r.criticalGaps.length} critical gap(s) · ${r.surfaceGaps.length} depth gap(s)`
+                : 'Statutory calendar milestone — no Year 4 question bank loaded yet'}
             </div>
           </div>
 
@@ -49,22 +50,26 @@ export function renderPlannerView({ workspace, profile, registry, now = Date.now
           </div>
         </div>
 
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
-            <span>Blueprint Readiness</span>
-            <strong class="tabular-nums">${r.readinessPct}% (Target ${t.targetMasteryPct || 80}%)</strong>
+        ${r.totalObjectives > 0 ? `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <span>Blueprint Readiness</span>
+              <strong class="tabular-nums">${r.readinessPct}% (Target ${t.targetMasteryPct || 80}%)</strong>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width:${r.readinessPct}%;"></div></div>
           </div>
-          <div class="meter-track"><div class="meter-fill" style="width:${r.readinessPct}%;"></div></div>
-        </div>
+        ` : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" data-practice-test="${escapeHTML(t.id)}" ${r.totalObjectives === 0 ? 'disabled' : ''}>
-              Tailored Prep Sprint →
-            </button>
-            <button class="btn btn-sm" data-mock-test="${escapeHTML(t.id)}" ${r.totalObjectives === 0 ? 'disabled' : ''}>
-              Timed Readiness Mock
-            </button>
+            ${r.totalObjectives > 0 ? `
+              <button class="btn btn-sm btn-primary" data-practice-test="${escapeHTML(t.id)}">
+                Tailored Prep Sprint →
+              </button>
+              <button class="btn btn-sm" data-mock-test="${escapeHTML(t.id)}">
+                Timed Readiness Mock
+              </button>
+            ` : `<span class="brand-sub">Tracking statutory window date for reference.</span>`}
           </div>
           ${!t.isStatutoryPreset ? `<button class="btn btn-sm btn-danger" data-delete-test="${escapeHTML(t.id)}">Remove</button>` : ''}
         </div>

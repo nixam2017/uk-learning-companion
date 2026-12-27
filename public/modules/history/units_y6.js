@@ -254,7 +254,7 @@ export const Y6_HISTORY_UNITS = [
     title: 'Ancient Egypt (~3000 BCE) & Maya Civilisation (~AD 900)',
     hook: 'Half a world and thousands of years apart, both Egyptians along sunlit Nile banks and Maya astronomers deep inside humid Central American rainforests raised towering stone pyramids, carved writing glyphs, and tracked celestial calendars!',
     takeaways: [
-      'Explain how annual River Nile silt floods fuelled Egyptian civilization for 3,000 years',
+      'Explain how annual River Nile silt floods fuelled Egyptian civilisation for 3,000 years',
       'Explore Maya stepped city-states, astronomy, zero placeholder maths & cacao',
       'Compare similarities and stark differences between Egypt (~2500 BCE) and Maya (AD 900)'
     ],
@@ -692,7 +692,7 @@ export const Y6_HISTORY_UNITS = [
       {
         id: 'y6_ww_q11', tier: 3, interactionMode: 'find-and-copy',
         promptText: 'Find and copy the exact historical event name in point 4 celebrating peace across Europe in May 1945.',
-        payload: { paraCue: 'Point 4', acceptedAnswers: ['victory in europe (ve) day', 've day', 'victory in europe'] },
+        payload: { paraCue: 'Point 4', acceptedAnswers: ['victory in europe (ve) day', 'victory in europe'] },
         hints: ['Read the final clause of Point 4 closely.', 'May 8th, 1945 saw street tea parties across Britain (Note: fighting in the Pacific ended later in August VJ Day!).', '"Victory in Europe (VE) Day" marks the end of Europe’s WWII battles.'],
         explanation: 'VE Day (8 May 1945) marked Allied victory in Europe before global peace arrived in August 1945.'
       },

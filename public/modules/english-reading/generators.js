@@ -4,7 +4,7 @@
  * while guaranteeing zero repeated `contentKey` values via `excludeKeys`.
  */
 
-import { normalizeHint, normalizeTier } from '../../core/contracts.js';
+import { normalizeHint, normalizeTier, stripInlineMarkdown } from '../../core/contracts.js';
 import { READING_OBJECTIVES, READING_TOPICS } from './curriculum.js';
 import { Y3_PASSAGES } from './passages_y3.js';
 import { Y6_PASSAGES } from './passages_y6.js';
@@ -198,9 +198,11 @@ export function generateReadingQuestion(req = {}) {
     marks: question.marks || 1,
     expectedSeconds: passage.isMicroSnippet ? 25 : (actualTier === 1 ? 35 : actualTier === 2 ? 50 : 70),
     promptText: question.promptText,
-    speechText: passage.isMicroSnippet
-      ? `${(passage.paragraphs || []).join(' ')} Question: ${question.promptText}`
-      : question.promptText,
+    speechText: stripInlineMarkdown(
+      passage.isMicroSnippet
+        ? `${(passage.paragraphs || []).join(' ')} Question: ${question.promptText}`
+        : question.promptText
+    ),
     hints: buildHints(question, passage),
     explanation: question.explanation || '',
     clueSentenceIndices: Array.isArray(question.clueSentenceIndices)

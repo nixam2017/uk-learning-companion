@@ -439,7 +439,7 @@ export const Y3_COMPUTING_UNITS = [
       {
         id: 'y3_lp_q11', tier: 3, interactionMode: 'find-and-copy',
         promptText: 'Find and copy the single word in point 4 naming the technique of placing one loop cleanly inside another outer loop.',
-        payload: { paraCue: 'Point 4', acceptedAnswers: ['nesting', 'nested'] },
+        payload: { paraCue: 'Point 4', acceptedAnswers: ['nesting'] },
         hints: ['Check the very first word of Point 4.', 'Think of smaller Russian dolls tucked inside larger outer ones!', '"Nesting" loops multiplies power concisely.'],
         explanation: 'Nested loops execute an inner cycle completely on every tick of an outer loop.'
       },

@@ -59,10 +59,12 @@ test('All 10 statutory Science Study Units and 120 questions pass integrity, ric
       } else if (q.interactionMode === 'find-and-copy') {
         const accepted = q.payload.acceptedAnswers;
         assert.ok(accepted.length >= 1);
-        assert.ok(
-          joined.includes(normText(accepted[0])),
-          `${q.id} acceptedAnswer "${accepted[0]}" missing from unit ${unit.id}`
-        );
+        for (const ans of accepted) {
+          assert.ok(
+            joined.includes(normText(ans)),
+            `${q.id} acceptedAnswer "${ans}" missing from unit ${unit.id}`
+          );
+        }
         assert.equal(scienceModule.checkSubmission({ ...q, studyCard: unit }, { text: accepted[0] }).correct, true);
         assert.equal(scienceModule.checkSubmission({ ...q, studyCard: unit }, { text: `“${accepted[0].toUpperCase()}.”` }).correct, true);
         assert.equal(scienceModule.checkSubmission({ ...q, studyCard: unit }, { text: '' }).correct, false);

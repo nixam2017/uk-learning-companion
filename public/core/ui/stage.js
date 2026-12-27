@@ -6,6 +6,8 @@ import { normalizeHint } from '../contracts.js';
 import { platform } from '../platform.js';
 import {
   escapeHTML,
+  formatInlineHTML,
+  stripInlineMarkdown,
   createStandardInputState,
   renderStandardQuestion,
   getReferenceBlock,
@@ -14,6 +16,24 @@ import {
   renderStudyBookletHTML,
   renderStudyFirstScreen
 } from './standard_renderers.js';
+
+const KID_READING_DOMAIN_LABELS = {
+  '2a': 'Word Meaning',
+  '2b': 'Fact Finding',
+  '2c': 'Main Idea & Order',
+  '2d': 'Clue Detective',
+  '2e': 'Prediction',
+  '2f': 'Text Structure',
+  '2g': 'Writer’s Words',
+  '2h': 'Comparisons'
+};
+
+function formatStageDomainLabel(question) {
+  if (question?.moduleId === 'english-reading' && KID_READING_DOMAIN_LABELS[question.domain]) {
+    return KID_READING_DOMAIN_LABELS[question.domain];
+  }
+  return question?.domain || '';
+}
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
 import { findConceptLesson } from './lesson_view.js';
 
@@ -63,7 +83,7 @@ export function renderStageScreen(ctx) {
   const hintsDisabled = isMock || (isEval && settings.evalHintPolicy === 'locked_until_miss' && !stageState.wrongAttemptOnCurrent);
 
   const feedbackHTML = stageState.feedback
-    ? `<div class="banner ${stageState.feedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">${escapeHTML(stageState.feedback.text)}</div>`
+    ? `<div class="banner ${stageState.feedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">${formatInlineHTML(stageState.feedback.text)}</div>`
     : '';
 
   const hintIdx = stageState.hintStep;
@@ -76,10 +96,10 @@ export function renderStageScreen(ctx) {
     ? `
       <div class="hint-drawer">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="pill pill-warn">Hint ${hintIdx} of ${q.hints.length} · ${escapeHTML(hintObj.title)}</span>
+          <span class="pill pill-warn">Hint ${hintIdx} of ${q.hints.length} · ${formatInlineHTML(hintObj.title)}</span>
           <button class="btn btn-sm" id="hide-hint-btn">Hide</button>
         </div>
-        <div style="font-size:0.95rem;">${escapeHTML(hintObj.text)}</div>
+        <div style="font-size:0.95rem;">${formatInlineHTML(hintObj.text)}</div>
         ${hintVisual}
       </div>
     `
@@ -117,6 +137,7 @@ export function renderStageScreen(ctx) {
   `
     : '';
 
+  const stageDomainLabel = formatStageDomainLabel(q);
   const headerRightHTML = needsReadFirst
     ? `
       <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
@@ -125,7 +146,7 @@ export function renderStageScreen(ctx) {
     `
     : `
       <span class="pill pill-accent" style="border-left:4px solid ${escapeHTML(mod?.accentColor || 'var(--primary)')};">
-        ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(q.domain)} · ${kidLevelLabel}
+        ${escapeHTML(mod?.title || q.moduleId)} · ${escapeHTML(stageDomainLabel)} · ${kidLevelLabel}
       </span>
       ${q.adaptiveReason && isEval ? `<span class="pill">${escapeHTML(q.adaptiveReason)}</span>` : ''}
       <button class="btn btn-sm" id="read-aloud-btn">🔊 Read</button>
@@ -145,7 +166,8 @@ export function renderStageScreen(ctx) {
       <div class="card passage-collapsed-bar">
         <div>
           <span class="pill pill-accent">${isPassageRef ? 'Reading Text Hidden' : 'Study Guide Hidden'}</span>
-          <strong style="margin-left:8px;">${escapeHTML(refBlock.title)}</strong>
+          <strong style="margin-left:8px;">${formatInlineHTML(refBlock.title)}</strong>
+          ${q.interactionMode === 'passage-evidence' ? '<div class="brand-sub" style="margin-top:4px;">Tap Show Passage to pick your proving sentence.</div>' : ''}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 ${isPassageRef ? 'Read Passage' : 'Read Guide'}</button>
@@ -265,12 +287,23 @@ export function mountStageQuestion(ctx) {
       const fullText = activeRef.paragraphs
         ? `${activeRef.title}. ${activeRef.paragraphs.join(' ')}`
         : `${activeRef.title}. ${(activeRef.sentences || []).map(s => s.text).join(' ')}`;
-      platform.speakText(fullText);
+      platform.speakText(stripInlineMarkdown(fullText));
     };
   }
 
   if (stageState.dockMode === 'scratch') {
     setupScratchpad(stageState.strokes, () => redrawScratchpad(stageState.strokes));
+  }
+
+  if (!stageState.solvedCurrent) {
+    const textFocusEl = document.getElementById('spell-text-input') || document.getElementById('copy-text-input');
+    if (textFocusEl && typeof textFocusEl.focus === 'function') {
+      textFocusEl.focus({ preventScroll: true });
+      if (typeof textFocusEl.setSelectionRange === 'function') {
+        const end = textFocusEl.value.length;
+        textFocusEl.setSelectionRange(end, end);
+      }
+    }
   }
 }
 
@@ -325,11 +358,15 @@ export function renderPracticeSummary(ctx) {
             <div class="brand-sub">Completed using hints or retries</div>
           </div>
           <div class="stat-box">
-            <div class="brand-sub">${stageState.timerEnabled ? 'Timed Pacing' : 'Next Step'}</div>
+            <div class="brand-sub">${stageState.timerEnabled ? 'Timed Pacing' : (stageState.parentUnlocked ? 'Next Step' : 'Next Adventure')}</div>
             <div style="font-size:1.25rem;font-weight:800;" class="tabular-nums">
-              ${stageState.timerEnabled ? formatClockSeconds(stageState.elapsedSeconds) : 'Try a Random Eval'}
+              ${stageState.timerEnabled
+                ? formatClockSeconds(stageState.elapsedSeconds)
+                : (stageState.parentUnlocked ? 'Try a Random Eval' : 'Keep Exploring!')}
             </div>
-            <div class="brand-sub">${stageState.timerEnabled ? 'Target ~45s per arithmetic item' : 'Probe deeper gaps across subjects'}</div>
+            <div class="brand-sub">${stageState.timerEnabled
+              ? 'Target ~45s per question'
+              : (stageState.parentUnlocked ? 'Probe deeper gaps across subjects' : 'Try another subject in Explore or return to Today.')}</div>
           </div>
         </div>
 
@@ -350,5 +387,5 @@ export function renderPracticeSummary(ctx) {
 }
 
 export function speakCurrentQuestion(question) {
-  if (question?.speechText) platform.speakText(question.speechText);
+  if (question?.speechText) platform.speakText(stripInlineMarkdown(question.speechText));
 }

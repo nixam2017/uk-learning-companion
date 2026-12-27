@@ -448,7 +448,7 @@ export const Y3_GEO_UNITS = [
     diagramKind: 'tectonic_volcano',
     genre: 'KS2 Geography · Plate Tectonics',
     title: 'Earth’s Layers, Volcanoes, Earthquakes & Fold Mountains',
-    hook: 'Beneath your sneakers, Earth is NOT a cold dead rock ball—its inner iron core burns hotter than the Sun’s surface (~5,500 °C), keeping rocky ocean-and-continent jigsaw plates drifting slowly year after year!',
+    hook: 'Beneath your trainers, Earth is NOT a cold dead rock ball—its inner iron core burns hotter than the Sun’s surface (~5,500 °C), keeping rocky ocean-and-continent jigsaw plates drifting slowly year after year!',
     takeaways: [
       'Name Earth’s four nested layers (Crust, Mantle, Outer Core, Inner Core)',
       'Understand why volcanoes & earthquakes cluster along plate boundaries like the Ring of Fire',
@@ -654,7 +654,7 @@ export const Y3_GEO_UNITS = [
           ],
           answer: 'A'
         },
-        hints: ['Rising magma swells rock domes upward, cracks tiny rocks cleanly, and releases pressurized gas!', 'Spotting all 3 converging signals boosts forecast accuracy without needless false alarms.', 'Multi-indicator volcanic monitoring saves entire towns cleanly!'],
+        hints: ['Rising magma swells rock domes upward, cracks tiny rocks cleanly, and releases pressurised gas!', 'Spotting all 3 converging signals boosts forecast accuracy without needless false alarms.', 'Multi-indicator volcanic monitoring saves entire towns cleanly!'],
         explanation: 'Deformation, seismicity, and volcanic gas telemetry together give authorities vital early evacuation lead times.'
       }
     ]

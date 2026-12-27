@@ -185,7 +185,7 @@ export function renderEvaluateView({
           <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
             <div>
               <strong style="font-size:1rem;">Visual Concept Toolkit (${escapeHTML(yg.toUpperCase())})</strong>
-              <div class="brand-sub">Explore interactive visual models before practicing or after reviewing gaps.</div>
+              <div class="brand-sub">Explore interactive visual models before practising or after reviewing gaps.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${lessons.map(l => `

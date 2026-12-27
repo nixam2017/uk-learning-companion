@@ -4,15 +4,9 @@
  */
 
 import { platform } from '../platform.js';
+import { escapeHTML, formatInlineHTML, stripInlineMarkdown } from '../contracts.js';
 
-export function escapeHTML(str) {
-  return String(str ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+export { escapeHTML, formatInlineHTML, stripInlineMarkdown };
 
 export function createStandardInputState() {
   return { choice: null, selectedIndex: null, selectedSentenceIdx: null, typed: '', value: '' };
@@ -35,10 +29,14 @@ function formatPassageParagraphsHTML(passage, {
 } = {}) {
   const clueSet = new Set(Array.isArray(clueIndices) ? clueIndices : []);
   const formatSentenceText = text => {
-    const escaped = escapeHTML(text);
-    if (!highlightTerm) return escaped;
+    const formatted = formatInlineHTML(text);
+    if (!highlightTerm) return formatted;
     const safeTerm = highlightTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return escaped.replace(new RegExp(`\\b(${safeTerm})\\b`, 'gi'), '<mark class="passage-vocab-mark">$1</mark>');
+    const re = new RegExp(`\\b(${safeTerm})\\b`, 'gi');
+    return formatted
+      .split(/(<[^>]+>)/g)
+      .map(seg => (seg.startsWith('<') ? seg : seg.replace(re, '<mark class="passage-vocab-mark">$1</mark>')))
+      .join('');
   };
 
   if (Array.isArray(passage.sentences) && passage.sentences.length) {
@@ -101,7 +99,7 @@ export function renderReadFirstScreen({ question, totalCount = 6, currentIdx = 0
             <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
             <span class="pill">~${readMinutes} min read · ${paraCount} paragraphs</span>
           </div>
-          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${escapeHTML(passage.title)}</h2>
+          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${formatInlineHTML(passage.title)}</h2>
           <div class="brand-sub">
             ${isMidSession ? 'New passage ahead — take a moment to read carefully before answering.' : 'Read the text carefully first. It will stay open beside every question so you can check clues.'}
           </div>
@@ -153,7 +151,7 @@ export function renderStudyFirstScreen({ question, totalCount = 6, currentIdx = 
             <span class="pill pill-accent">${escapeHTML(card.genre || 'Study Guide')}</span>
             <span class="pill">Study First · ${points.length} key points</span>
           </div>
-          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${escapeHTML(card.title)}</h2>
+          <h2 style="margin:4px 0 2px;font-size:1.38rem;">${formatInlineHTML(card.title)}</h2>
           <div class="brand-sub">
             Review the diagram and key ideas before checking what stuck. This study card stays open beside every question.
           </div>
@@ -165,7 +163,7 @@ export function renderStudyFirstScreen({ question, totalCount = 6, currentIdx = 
 
       <div class="read-first-body">
         ${points.map((pt, i) => `
-          <p class="passage-para"><span class="passage-para-num" style="background:#e0f2fe;color:#0369a1;">${i + 1}</span>${escapeHTML(pt)}</p>
+          <p class="passage-para"><span class="passage-para-num" style="background:#e0f2fe;color:#0369a1;">${i + 1}</span>${formatInlineHTML(pt)}</p>
         `).join('')}
       </div>
 
@@ -177,7 +175,7 @@ export function renderStudyFirstScreen({ question, totalCount = 6, currentIdx = 
       ` : ''}
 
       <div class="read-first-footer">
-        <span class="brand-sub">Self-paced Study Area — does not lower your SATs Exam score.</span>
+        <span class="brand-sub">Self-paced Study Guide — take your time and look back at clues anytime.</span>
         <button type="button" class="btn btn-primary" id="start-reading-questions-btn" style="min-height:48px;font-size:1rem;">
           ${escapeHTML(ctaLabel)}
         </button>
@@ -199,7 +197,7 @@ export function renderStudyBookletHTML(question, { showHideBtn = false } = {}) {
       <div class="passage-header">
         <div>
           <span class="pill pill-accent">${escapeHTML(card.genre || 'Study Guide')}</span>
-          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(card.title)}</h3>
+          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${formatInlineHTML(card.title)}</h3>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 Read Guide</button>
@@ -212,7 +210,7 @@ export function renderStudyBookletHTML(question, { showHideBtn = false } = {}) {
       <div class="passage-body">
         ${points.map((pt, pIdx) => {
           const cueCls = cueIdx === pIdx ? ' active-cue' : '';
-          return `<p class="passage-para${cueCls}"><span class="passage-para-num${cueCls}">${pIdx + 1}</span>${escapeHTML(pt)}</p>`;
+          return `<p class="passage-para${cueCls}"><span class="passage-para-num${cueCls}">${pIdx + 1}</span>${formatInlineHTML(pt)}</p>`;
         }).join('')}
       </div>
 
@@ -251,7 +249,7 @@ export function renderPassageBookletHTML(question, inputState = {}, { showHideBt
       <div class="passage-header">
         <div>
           <span class="pill pill-accent">${escapeHTML(passage.genre || 'Reading Text')}</span>
-          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${escapeHTML(passage.title)}</h3>
+          <h3 style="margin:6px 0 2px;font-size:1.12rem;">${formatInlineHTML(passage.title)}</h3>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" id="passage-read-aloud-btn">🔊 ${passage.isMicroSnippet ? 'Read Extract' : 'Read Passage'}</button>
@@ -274,7 +272,7 @@ export function renderStandardQuestion(container, question, ctx) {
     const tokens = payload.tokens || [];
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
         <span class="brand-sub">Tap one word in the sentence</span>
       </div>
       <div class="token-sentence">
@@ -301,25 +299,25 @@ export function renderStandardQuestion(container, question, ctx) {
     const parts = payload.sentenceParts || ['', ''];
     const opts = payload.options || [];
     const filled = input.choice
-      ? `<span class="cloze-blank">${escapeHTML(input.choice)}</span>`
+      ? `<span class="cloze-blank">${formatInlineHTML(input.choice)}</span>`
       : `<span class="cloze-blank">_____</span>`;
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
         <span class="brand-sub">Tap the option that fits best</span>
       </div>
-      <div class="cloze-sentence">${escapeHTML(parts[0])}${filled}${escapeHTML(parts.slice(1).join(''))}</div>
+      <div class="cloze-sentence">${formatInlineHTML(parts[0])}${filled}${formatInlineHTML(parts.slice(1).join(''))}</div>
       <div class="choice-grid">
-        ${opts.map(opt => `
-          <button class="choice-btn ${input.choice === opt ? 'selected' : ''}" data-std-choice="${escapeHTML(opt)}">
-            ${escapeHTML(opt)}
+        ${opts.map((opt, idx) => `
+          <button class="choice-btn ${input.choice === opt ? 'selected' : ''}" data-std-choice-idx="${idx}">
+            ${formatInlineHTML(opt)}
           </button>
         `).join('')}
       </div>
     `;
-    container.querySelectorAll('[data-std-choice]').forEach(btn => {
+    container.querySelectorAll('[data-std-choice-idx]').forEach(btn => {
       btn.onclick = () => {
-        const val = btn.dataset.stdChoice;
+        const val = opts[Number(btn.dataset.stdChoiceIdx)];
         const next = { ...ctx.getInputState(), choice: val };
         ctx.setInputState(next);
         ctx.setSubmission({ choice: val });
@@ -333,13 +331,13 @@ export function renderStandardQuestion(container, question, ctx) {
     const opts = payload.options || [];
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
       </div>
       <div class="choice-grid" style="flex-direction:column;align-items:stretch;">
         ${opts.map(opt => `
           <button class="choice-btn ${input.choice === opt.id ? 'selected' : ''}" data-std-choice="${escapeHTML(opt.id)}" style="text-align:left;">
             <span class="pill" style="margin-right:8px;">${escapeHTML(opt.id)}</span>
-            ${escapeHTML(opt.label)}
+            ${formatInlineHTML(opt.label)}
           </button>
         `).join('')}
       </div>
@@ -363,14 +361,14 @@ export function renderStandardQuestion(container, question, ctx) {
     const cue = payload.ruleCue ? `<span class="pill">${escapeHTML(payload.ruleCue)}</span>` : '';
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           ${cue}
           <button type="button" class="btn btn-sm" id="spell-dictate-btn">🔊 Hear Word</button>
         </div>
       </div>
       <div class="cloze-sentence">
-        ${escapeHTML(parts[0])}<span class="cloze-blank">${escapeHTML(typedVal || `${wordLen} letters`)}</span>${escapeHTML(parts.slice(1).join(''))}
+        ${formatInlineHTML(parts[0])}<span class="cloze-blank">${escapeHTML(typedVal || `${wordLen} letters`)}</span>${formatInlineHTML(parts.slice(1).join(''))}
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
         <input
@@ -412,13 +410,13 @@ export function renderStandardQuestion(container, question, ctx) {
       : null;
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
         <span class="brand-sub">Tap the proving sentence in the reading passage</span>
       </div>
       <div class="stat-box" style="border-left:4px solid var(--primary);">
         <div class="brand-sub" style="margin-bottom:4px;">Selected Evidence</div>
         <div style="font-weight:600;font-style:${pickedText ? 'normal' : 'italic'};">
-          ${pickedText ? `“${escapeHTML(pickedText)}”` : 'No sentence selected yet — tap a sentence in the passage.'}
+          ${pickedText ? `“${formatInlineHTML(pickedText)}”` : 'No sentence selected yet — tap a sentence in the passage.'}
         </div>
       </div>
     `;
@@ -430,7 +428,7 @@ export function renderStandardQuestion(container, question, ctx) {
     const hintCue = payload.paraCue ? `<span class="pill">${escapeHTML(payload.paraCue)}</span>` : '';
     container.innerHTML = `
       <div class="problem-title-row">
-        <strong>${escapeHTML(question.promptText)}</strong>
+        <strong>${formatInlineHTML(question.promptText)}</strong>
         ${hintCue}
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
@@ -462,7 +460,7 @@ export function renderStandardQuestion(container, question, ctx) {
   // Fallback 'numeric'
   container.innerHTML = `
     <div class="problem-title-row">
-      <strong>${escapeHTML(question.promptText)}</strong>
+      <strong>${formatInlineHTML(question.promptText)}</strong>
     </div>
     <div style="display:flex;justify-content:center;padding:12px 0;">
       <div class="single-ans-box tabular-nums">${escapeHTML(input.value || '')}</div>

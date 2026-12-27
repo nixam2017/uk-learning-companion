@@ -5,15 +5,7 @@
  * Computing, and English Writing without duplicating engine boilerplate.
  */
 
-import { CONTRACT_VERSION, normalizeHint, normalizeTier } from '../../core/contracts.js';
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+import { CONTRACT_VERSION, escapeHTML, formatInlineHTML, stripInlineMarkdown, normalizeHint, normalizeTier } from '../../core/contracts.js';
 
 function normalizeCopiedText(val) {
   return String(val || '')
@@ -161,35 +153,35 @@ export function formatStudyPrintable(question, idx) {
     `<div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">${inner}</div>`;
 
   if (mode === 'mcq') {
-    const opts = (p.options || []).map(o => `${esc(o.id)}) ${esc(o.label)}`).join('<br/>');
+    const opts = (p.options || []).map(o => `${escapeHTML(o.id)}) ${formatInlineHTML(o.label)}`).join('<br/>');
     const rightOpt = (p.options || []).find(o => o.id === p.answer);
     return {
-      html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}<div style="margin-top:4px;font-size:0.86rem;line-height:1.4;">${opts}</div>`),
-      displayAnswer: esc(rightOpt ? `${rightOpt.id}: ${rightOpt.label}` : String(p.answer || ''))
+      html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}<div style="margin-top:4px;font-size:0.86rem;line-height:1.4;">${opts}</div>`),
+      displayAnswer: formatInlineHTML(rightOpt ? `${rightOpt.id}: ${rightOpt.label}` : String(p.answer || ''))
     };
   }
 
   if (mode === 'cloze') {
     const parts = p.sentenceParts || ['', ''];
-    const sentence = `${esc(parts[0])} __________ ${esc(parts.slice(1).join(''))}`;
-    const choices = (p.options || []).map(o => esc(o)).join(' / ');
+    const sentence = `${formatInlineHTML(parts[0])} __________ ${formatInlineHTML(parts.slice(1).join(''))}`;
+    const choices = (p.options || []).map(o => formatInlineHTML(o)).join(' / ');
     return {
-      html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}<div style="margin:4px 0;">${sentence}</div><small>(${choices})</small>`),
-      displayAnswer: esc(String(p.answer || ''))
+      html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}<div style="margin:4px 0;">${sentence}</div><small>(${choices})</small>`),
+      displayAnswer: formatInlineHTML(String(p.answer || ''))
     };
   }
 
   if (mode === 'find-and-copy') {
-    const cue = p.paraCue ? ` (${esc(p.paraCue)})` : '';
+    const cue = p.paraCue ? ` (${escapeHTML(p.paraCue)})` : '';
     return {
-      html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}${cue}<div style="margin-top:6px;">Answer: ____________________</div>`),
-      displayAnswer: esc(String(p.acceptedAnswers?.[0] || ''))
+      html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}${cue}<div style="margin-top:6px;">Answer: ____________________</div>`),
+      displayAnswer: formatInlineHTML(String(p.acceptedAnswers?.[0] || ''))
     };
   }
 
   return {
-    html: wrapItem(`<strong>${num}.</strong> ${esc(question.promptText)}`),
-    displayAnswer: esc(String(p.answer || ''))
+    html: wrapItem(`<strong>${num}.</strong> ${formatInlineHTML(question.promptText)}`),
+    displayAnswer: formatInlineHTML(String(p.answer || ''))
   };
 }
 
@@ -344,7 +336,7 @@ export function createStudyModule({
         marks: question.marks || 1,
         expectedSeconds: actualTier === 1 ? 25 : actualTier === 2 ? 35 : 50,
         promptText: question.promptText,
-        speechText: question.promptText,
+        speechText: stripInlineMarkdown(question.promptText),
         hints: [
           question.hints?.[0] || `Check the "${unit.title}" Study Guide points.`,
           question.hints?.[1] || 'Look closely at the diagram and key vocabulary.',

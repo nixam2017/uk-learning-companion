@@ -2,6 +2,54 @@
  * Formal SubjectModule v1.0 contract constants, normalization, and validation.
  */
 
+export function escapeHTML(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/**
+ * Escapes HTML safely, then renders inline markdown tokens (`code`, **bold**, *italic*)
+ * into semantic HTML tags (`<code class="inline-code">`, `<strong>`, `<em>`).
+ */
+export function formatInlineHTML(str) {
+  const codeSpans = [];
+  let escaped = escapeHTML(str);
+  escaped = escaped.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code class="inline-code">${code}</code>`);
+    return `\u0000CODE_${idx}\u0000`;
+  });
+  escaped = escaped.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+  escaped = escaped.replace(
+    /(^|[^\p{L}\p{N}*])\*([^\s*\n](?:[^*\n]*?[^\s*\n])?)\*(?=$|[^\p{L}\p{N}*])/gu,
+    '$1<em>$2</em>'
+  );
+  return escaped.replace(/\u0000CODE_(\d+)\u0000/g, (_, idx) => codeSpans[Number(idx)] || '');
+}
+
+/**
+ * Strips inline markdown tokens (`code`, **bold**, *italic*) for clean text-to-speech output.
+ */
+export function stripInlineMarkdown(str) {
+  const codeSpans = [];
+  let text = String(str ?? '');
+  text = text.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(code);
+    return `\u0000CODE_${idx}\u0000`;
+  });
+  text = text.replace(/\*\*([^*\n]+?)\*\*/g, '$1');
+  text = text.replace(
+    /(^|[^\p{L}\p{N}*])\*([^\s*\n](?:[^*\n]*?[^\s*\n])?)\*(?=$|[^\p{L}\p{N}*])/gu,
+    '$1$2'
+  );
+  return text.replace(/\u0000CODE_(\d+)\u0000/g, (_, idx) => codeSpans[Number(idx)] || '');
+}
+
 export const CONTRACT_VERSION = '1.0';
 
 export const YEAR_GROUPS = [

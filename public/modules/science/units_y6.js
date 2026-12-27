@@ -1299,7 +1299,7 @@ export const Y6_SCIENCE_UNITS = [
         tier: 3,
         interactionMode: 'find-and-copy',
         promptText: 'Find and copy the single word in point 4 naming helpful medicines made using certain harmless moulds.',
-        payload: { paraCue: 'Point 4', acceptedAnswers: ['antibiotics', 'penicillin'] },
+        payload: { paraCue: 'Point 4', acceptedAnswers: ['antibiotics'] },
         hints: ['Check the middle of Point 4 carefully (after yeast and humus).', 'Alexander Fleming discovered penicillin—one of the world’s first _____.', '"antibiotics" fight harmful bacterial infections safely.'],
         explanation: 'Certain moulds secrete natural chemicals developed into life-saving bacterial antibiotics.'
       },

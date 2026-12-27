@@ -648,7 +648,7 @@ export const Y3_WRITING_UNITS = [
       },
       {
         id: 'y3_nf_q09', tier: 3, interactionMode: 'mcq',
-        promptText: 'Compare two ways to explain technical terms inside a KS2 Earth Science report:\nWay 1: `"Water travels up xylem."`\nWay 2: `"Water climbs narrow stem vessels called **xylem**—which act like tiny wooden drinking straws pulling drops toward leaves."`\nWhy does Way 2 teach readers dramatically better?',
+        promptText: 'Compare two ways to explain technical terms inside a KS2 Earth Science report:\nWay 1: "Water travels up xylem."\nWay 2: "Water climbs narrow stem vessels called **xylem**—which act like tiny wooden drinking straws pulling drops toward leaves."\nWhy does Way 2 teach readers dramatically better?',
         payload: {
           options: [
             { id: 'A', label: 'Way 2 introduces the exact scientific word cleanly paired with an immediate everyday comparison (*like drinking straws*) so readers understand instead of getting stuck!' },

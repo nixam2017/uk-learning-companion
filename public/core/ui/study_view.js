@@ -5,7 +5,7 @@
  *   Level 3: Comprehensive 4-Step Interactive Learning Book (Big Picture -> Core Guide -> Insights & Myth Buster -> Glossary & Quiz)
  */
 
-import { escapeHTML } from './standard_renderers.js';
+import { escapeHTML, formatInlineHTML, stripInlineMarkdown } from './standard_renderers.js';
 import { summarizeDomainMastery } from '../mastery.js';
 
 const STUDY_STEPS = [
@@ -14,6 +14,81 @@ const STUDY_STEPS = [
   { id: 'insights', label: '3. Insights & Spot Check' },
   { id: 'glossary', label: '4. Key Words & Check' }
 ];
+
+function resolveStudyBlocks(unit) {
+  const deepDiveBlocks = unit.deepDive && unit.deepDive.length
+    ? unit.deepDive
+    : (unit.paragraphs || []).map((pt, i) => ({
+        heading: `Key Idea ${i + 1}`,
+        detail: pt,
+        example: ''
+      }));
+
+  const glossaryItems = unit.glossary && unit.glossary.length
+    ? unit.glossary
+    : (unit.keyWords || []).map(kw => ({
+        term: kw,
+        meaning: `Important concept covered inside ${unit.title}.`
+      }));
+
+  const didYouKnowItems = unit.didYouKnow && unit.didYouKnow.length
+    ? unit.didYouKnow
+    : [`Notice how ${unit.title} connects directly to everyday British habitats, history, and experiments you can spot around home and school!`];
+
+  const mythItems = unit.myths && unit.myths.length
+    ? unit.myths
+    : [
+        {
+          myth: 'Guessing from one memory without checking key vocabulary.',
+          truth: 'Re-read the numbered study points and trace why each step happens.'
+        }
+      ];
+
+  return { deepDiveBlocks, glossaryItems, didYouKnowItems, mythItems };
+}
+
+/**
+ * Builds step-aware, markdown-free narration text for the active Study Book step.
+ */
+export function buildStudyStepSpeechText(unit, stepIdx = 0) {
+  if (!unit) return '';
+  const idx = Math.max(0, Math.min(Number(stepIdx) || 0, STUDY_STEPS.length - 1));
+  const { deepDiveBlocks, glossaryItems, didYouKnowItems, mythItems } = resolveStudyBlocks(unit);
+  let parts = [];
+
+  if (idx === 0) {
+    parts = [unit.title, unit.hook || '', ...(unit.paragraphs || [])];
+  } else if (idx === 1) {
+    parts = [
+      `${unit.title}. Detailed Topic Breakdown`,
+      ...deepDiveBlocks.flatMap(blk => [
+        blk.heading,
+        blk.detail,
+        blk.example ? `Example: ${blk.example}` : ''
+      ])
+    ];
+  } else if (idx === 2) {
+    const mc = unit.miniCheck;
+    parts = [
+      `${unit.title}. Did You Know?`,
+      ...didYouKnowItems,
+      'Watch Out! Myth versus Truth',
+      ...mythItems.flatMap(m => [`Common Trap: ${m.myth}`, `Truth: ${m.truth}`]),
+      mc ? `Quick Brain-Teaser: ${mc.question}` : '',
+      ...(mc?.options || [])
+    ];
+  } else {
+    parts = [
+      `${unit.title}. Key Subject Vocabulary`,
+      ...glossaryItems.flatMap(item => [
+        `${item.term}: ${item.meaning}`,
+        item.example ? `Example: ${item.example}` : ''
+      ])
+    ];
+  }
+
+  return stripInlineMarkdown(parts.filter(Boolean).join('. '));
+}
 
 function computeModuleStats(mod, yearGroup, registry, masteryMap, now) {
   const topics = registry.curriculum.getTopics({ moduleId: mod.id, yearGroup });
@@ -170,7 +245,7 @@ export function renderStudySubjectScreen({ subjectId, workspace, profile, regist
                 <div class="brand-sub">${escapeHTML(t.subtitle)}</div>
                 ${takeaways.length ? `
                   <ul class="study-takeaway-list">
-                    ${takeaways.map(pt => `<li>${escapeHTML(pt)}</li>`).join('')}
+                    ${takeaways.map(pt => `<li>${formatInlineHTML(pt)}</li>`).join('')}
                   </ul>
                 ` : ''}
               </div>
@@ -242,33 +317,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
   const miniAnswer = studyUnitState.miniAnswer;
   const accent = mod.accentColor || '#0284c7';
 
-  const deepDiveBlocks = unit.deepDive && unit.deepDive.length
-    ? unit.deepDive
-    : (unit.paragraphs || []).map((pt, i) => ({
-        heading: `Key Idea ${i + 1}`,
-        detail: pt,
-        example: ''
-      }));
-
-  const glossaryItems = unit.glossary && unit.glossary.length
-    ? unit.glossary
-    : (unit.keyWords || []).map(kw => ({
-        term: kw,
-        meaning: `Important concept covered inside ${unit.title}.`
-      }));
-
-  const didYouKnowItems = unit.didYouKnow && unit.didYouKnow.length
-    ? unit.didYouKnow
-    : [`Notice how ${unit.title} connects directly to everyday British habitats, history, and experiments you can spot around home and school!`];
-
-  const mythItems = unit.myths && unit.myths.length
-    ? unit.myths
-    : [
-        {
-          myth: 'Guessing from one memory without checking key vocabulary.',
-          truth: `Re-read the numbered study points and trace why each step happens.`
-        }
-      ];
+  const { deepDiveBlocks, glossaryItems, didYouKnowItems, mythItems } = resolveStudyBlocks(unit);
 
   let bodyHTML = '';
 
@@ -278,7 +327,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
         ${unit.hook ? `
           <div class="study-hook-box" style="border-left-color:${escapeHTML(accent)};">
             <span class="pill pill-accent" style="margin-bottom:6px;">Real-World Wonder</span>
-            <div style="font-size:1.05rem;font-weight:600;line-height:1.6;">${escapeHTML(unit.hook)}</div>
+            <div style="font-size:1.05rem;font-weight:600;line-height:1.6;">${formatInlineHTML(unit.hook)}</div>
           </div>
         ` : ''}
 
@@ -292,7 +341,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
           <strong style="font-size:1rem;">Core Summary Points</strong>
           <div class="study-points-list" style="margin-top:8px;">
             ${(unit.paragraphs || []).map((p, i) => `
-              <p class="passage-para"><span class="passage-para-num" style="background:${escapeHTML(accent)}20;color:${escapeHTML(accent)};">${i + 1}</span>${escapeHTML(p)}</p>
+              <p class="passage-para"><span class="passage-para-num" style="background:${escapeHTML(accent)}20;color:${escapeHTML(accent)};">${i + 1}</span>${formatInlineHTML(p)}</p>
             `).join('')}
           </div>
         </div>
@@ -310,12 +359,12 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
             <div class="card study-concept-card" style="border-left:4px solid ${escapeHTML(accent)};">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                 <span class="passage-para-num" style="background:${escapeHTML(accent)};color:#fff;">${i + 1}</span>
-                <strong style="font-size:1.04rem;">${escapeHTML(blk.heading)}</strong>
+                <strong style="font-size:1.04rem;">${formatInlineHTML(blk.heading)}</strong>
               </div>
-              <div style="line-height:1.65;font-size:0.97rem;">${escapeHTML(blk.detail)}</div>
+              <div style="line-height:1.65;font-size:0.97rem;">${formatInlineHTML(blk.detail)}</div>
               ${blk.example ? `
                 <div class="study-example-chip">
-                  <strong>Example:</strong> ${escapeHTML(blk.example)}
+                  <strong>Example:</strong> ${formatInlineHTML(blk.example)}
                 </div>
               ` : ''}
             </div>
@@ -333,7 +382,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
           <div class="card" style="padding:18px;border-top:4px solid #f59e0b;display:flex;flex-direction:column;gap:10px;">
             <strong style="font-size:1.04rem;">💡 Did You Know?</strong>
             ${didYouKnowItems.map(fact => `
-              <div class="stat-box" style="line-height:1.55;font-size:0.95rem;">${escapeHTML(fact)}</div>
+              <div class="stat-box" style="line-height:1.55;font-size:0.95rem;">${formatInlineHTML(fact)}</div>
             `).join('')}
           </div>
 
@@ -341,8 +390,8 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
             <strong style="font-size:1.04rem;">⚠️ Watch Out! Myth vs Truth</strong>
             ${mythItems.map(m => `
               <div class="stat-box" style="display:flex;flex-direction:column;gap:6px;font-size:0.93rem;">
-                <div style="color:var(--danger);"><strong>❌ Common Trap:</strong> ${escapeHTML(m.myth)}</div>
-                <div style="color:var(--success);"><strong>✅ Truth:</strong> ${escapeHTML(m.truth)}</div>
+                <div style="color:var(--danger);"><strong>❌ Common Trap:</strong> ${formatInlineHTML(m.myth)}</div>
+                <div style="color:var(--success);"><strong>✅ Truth:</strong> ${formatInlineHTML(m.truth)}</div>
               </div>
             `).join('')}
           </div>
@@ -354,7 +403,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
               <span class="pill pill-accent">Interactive Quick Brain-Teaser</span>
               <span class="brand-sub">Test your instinct before moving to Key Words</span>
             </div>
-            <strong style="font-size:1.02rem;">${escapeHTML(mc.question)}</strong>
+            <strong style="font-size:1.02rem;">${formatInlineHTML(mc.question)}</strong>
             <div class="choice-grid" style="flex-direction:column;align-items:stretch;">
               ${mc.options.map((opt, idx) => `
                 <button
@@ -363,13 +412,13 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
                   data-study-minicheck="${idx}"
                   style="text-align:left;"
                 >
-                  ${escapeHTML(opt)}
+                  ${formatInlineHTML(opt)}
                 </button>
               `).join('')}
             </div>
             ${picked !== null ? `
               <div class="banner ${isCorrect ? 'banner-ok' : 'banner-warn'}">
-                ${isCorrect ? '✅ ' : '💡 '}${escapeHTML(mc.explanation)}
+                ${isCorrect ? '✅ ' : '💡 '}${formatInlineHTML(mc.explanation)}
               </div>
             ` : ''}
           </div>
@@ -387,9 +436,9 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
         <div class="study-glossary-grid">
           ${glossaryItems.map(item => `
             <div class="card stat-box" style="display:flex;flex-direction:column;gap:4px;">
-              <strong style="color:${escapeHTML(accent)};font-size:1.02rem;">${escapeHTML(item.term)}</strong>
-              <div style="font-size:0.93rem;line-height:1.5;">${escapeHTML(item.meaning)}</div>
-              ${item.example ? `<div class="brand-sub"><em>“${escapeHTML(item.example)}”</em></div>` : ''}
+              <strong style="color:${escapeHTML(accent)};font-size:1.02rem;">${formatInlineHTML(item.term)}</strong>
+              <div style="font-size:0.93rem;line-height:1.5;">${formatInlineHTML(item.meaning)}</div>
+              ${item.example ? `<div class="brand-sub"><em>“${formatInlineHTML(item.example)}”</em></div>` : ''}
             </div>
           `).join('')}
         </div>
@@ -439,7 +488,7 @@ export function renderStudyUnitScreen({ moduleId, topicId, studyUnitState, regis
         </div>
 
         <div>
-          <h2 style="margin:0 0 4px;font-size:1.38rem;">${escapeHTML(unit.title)}</h2>
+          <h2 style="margin:0 0 4px;font-size:1.38rem;">${formatInlineHTML(unit.title)}</h2>
           <div class="brand-sub">Work cleanly through all 4 steps before checking your understanding.</div>
         </div>
 

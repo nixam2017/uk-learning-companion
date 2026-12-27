@@ -80,10 +80,12 @@ test('All 24 Study Units (288 questions across History, Geography, Computing & E
         } else if (q.interactionMode === 'find-and-copy') {
           const accepted = q.payload.acceptedAnswers;
           assert.ok(accepted.length >= 1, `${q.id} missing acceptedAnswers`);
-          assert.ok(
-            joined.includes(normText(accepted[0])),
-            `${q.id} acceptedAnswer "${accepted[0]}" missing from ${mod.id}/${unit.id} study paragraphs`
-          );
+          for (const ans of accepted) {
+            assert.ok(
+              joined.includes(normText(ans)),
+              `${q.id} acceptedAnswer "${ans}" missing from ${mod.id}/${unit.id} study paragraphs`
+            );
+          }
           assert.equal(mod.checkSubmission({ ...q, studyCard: unit }, { text: accepted[0] }).correct, true);
           assert.equal(mod.checkSubmission({ ...q, studyCard: unit }, { text: `“${accepted[0].toUpperCase()}.”` }).correct, true);
           assert.equal(mod.checkSubmission({ ...q, studyCard: unit }, { text: '' }).correct, false);
@@ -147,6 +149,28 @@ test('Every objective in History, Geography, Computing & English Writing generat
       const printed = mod.formatPrintable({ ...q, studyCard: unit }, 0);
       assert.ok(printed.html.includes('<strong>1.</strong>'));
       assert.ok(printed.displayAnswer.length > 0);
+      assert.doesNotMatch(printed.html, /\*\*|`/);
+    }
+
+    // Regression check for US spelling leaks in Study Units
+    for (const u of mod.getStudyUnits()) {
+      const blob = JSON.stringify({
+        title: u.title,
+        hook: u.hook,
+        takeaways: u.takeaways,
+        deepDive: u.deepDive,
+        didYouKnow: u.didYouKnow,
+        myths: u.myths,
+        miniCheck: u.miniCheck,
+        glossary: u.glossary,
+        paragraphs: u.paragraphs,
+        questions: u.questions
+      });
+      assert.doesNotMatch(
+        blob,
+        /\b(harbor|sneakers|traveling|visualize|civilization|pressurized|binary math|meter sticks|SVG center|toward center)\b/i,
+        `US spelling leak found in ${mod.id}/${u.id}`
+      );
     }
   }
 });

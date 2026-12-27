@@ -141,6 +141,7 @@ test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage 
   assert.match(collapsedHTML, /reading-stage-layout passage-hidden/);
   assert.match(collapsedHTML, /passage-collapsed-bar/);
   assert.match(collapsedHTML, /Show Passage/);
+  assert.match(collapsedHTML, /Tap Show Passage to pick your proving sentence/);
 
   // find-and-copy question in Stage + Standard Renderer
   const seenCopy = new Set();
@@ -234,6 +235,7 @@ test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage 
   assert.match(exploreReadingHTML, /Stage 2 · Full Passages/);
   assert.match(exploreReadingHTML, /1\. Word Clues &amp; Similes/);
   assert.match(exploreReadingHTML, /Year 3 Fiction &amp; Stories/);
+  assert.doesNotMatch(exploreReadingHTML, /\(2a, 2b, 2d\)/);
 
   const skillQ = readingModule.generateQuestion({
     yearGroup: 'year3',
@@ -266,6 +268,7 @@ test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage 
   assert.match(stageSkillNoFeedback, /micro-snippet-card/);
   assert.match(stageSkillNoFeedback, /id="check-answer-btn"/);
   assert.doesNotMatch(stageSkillNoFeedback, /passage-clue-mark/);
+  assert.doesNotMatch(stageSkillNoFeedback, /English Reading · 2[a-h] ·/);
 
   // Checking answer highlights the exact proving clue sentence inside the extract
   const stageSkillWithFeedback = renderStageScreen({

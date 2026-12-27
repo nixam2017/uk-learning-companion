@@ -63,7 +63,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'fiction',
     title: 'Year 3 Fiction & Stories',
-    subtitle: 'Character feelings, vocabulary clues and story evidence (2a, 2b, 2d)',
+    subtitle: 'Character feelings, vocabulary clues and story evidence',
     sample: 'Tap the sentence in the story that shows how Mia felt before opening the wooden gate.',
     examTags: [],
     rungs: RUNGS
@@ -74,7 +74,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'nonfiction',
     title: 'Year 3 Non-Fiction & Facts',
-    subtitle: 'Headings, facts, true/false checks and short summaries (2b, 2c, 2f)',
+    subtitle: 'Headings, facts, true/false checks and short summaries',
     sample: 'Find and copy two words that explain how barn owls hunt quietly in the dark.',
     examTags: [],
     rungs: RUNGS
@@ -85,7 +85,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'poetry',
     title: 'Year 3 Poetry & Rhyme',
-    subtitle: 'Poetic imagery, similes, rhythm and word choices (2a, 2d, 2g)',
+    subtitle: 'Poetic imagery, similes, rhythm and word choices',
     sample: 'What does "shivering silver" suggest about the winter river in stanza 2?',
     examTags: [],
     rungs: RUNGS
@@ -144,7 +144,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'fiction',
     title: 'KS2 SATs Fiction Reading',
-    subtitle: 'Deep inference, 2-mark impressions, atmosphere and vocabulary (2a, 2d, 2g)',
+    subtitle: 'Deep inference, 2-mark impressions, atmosphere and vocabulary',
     sample: 'Click the sentence that gives the strongest evidence that Arthur hesitated before boarding.',
     examTags: ['ks2-sats-reading'],
     rungs: RUNGS
@@ -155,7 +155,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'nonfiction',
     title: 'KS2 SATs Non-Fiction Reading',
-    subtitle: 'Scanning, distinguishing fact vs opinion and summarising (2b, 2c, 2f)',
+    subtitle: 'Scanning, distinguishing fact vs opinion and summarising',
     sample: 'Find and copy one phrase meaning "almost impossible to survive" in paragraph 2.',
     examTags: ['ks2-sats-reading'],
     rungs: RUNGS
@@ -166,7 +166,7 @@ export const READING_TOPICS = [
     readingStage: 2,
     domain: 'poetry',
     title: 'KS2 SATs Poetry & Classics',
-    subtitle: 'Figurative language, mood shifts and comparing viewpoints (2a, 2d, 2g, 2h)',
+    subtitle: 'Figurative language, mood shifts and comparing viewpoints',
     sample: 'Explain what the comparison between the locomotive and an iron dragon suggests.',
     examTags: ['ks2-sats-reading'],
     rungs: RUNGS

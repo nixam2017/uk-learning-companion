@@ -270,11 +270,11 @@ export const Y6_WRITING_UNITS = [
       {
         heading: 'Avoiding Ambiguity & Tense Slips',
         detail: 'Watch out for foggy pronoun tangles (`"When Ben met Arthur, he dropped his watch."` — wait, WHO dropped WHOSE watch?!) AND keep complex time flashbacks clearly anchored using **past perfect (`had oiled`, `had sailed`)** alongside simple past!',
-        example: '`Arthur saw pen marks his grandfather **had carved** decades earlier.` cleanly places the older action BEFORE `saw`!'
+        example: '"Arthur saw pen marks his grandfather **had carved** decades earlier." cleanly places the older action BEFORE `saw`!'
       }
     ],
     didYouKnow: [
-      'Formal English retains old **Subjunctive** structures mainly inside wishes (`"If I were Prime Minister..."`) and ultra-formal recommendations (`"I demand that he **be** present."`).',
+      'Formal English retains old **Subjunctive** structures mainly inside wishes ("If I were Prime Minister...") and ultra-formal recommendations ("I demand that he **be** present.").',
       'Newspaper editors pack concise factual summaries cleanly into the very first **5W Lead Paragraph** (*Who, What, Where, When, Why*) before expanding eye-witness quotes!'
     ],
     myths: [
@@ -414,7 +414,7 @@ export const Y6_WRITING_UNITS = [
       },
       {
         id: 'y6_co_q09', tier: 3, interactionMode: 'mcq',
-        promptText: 'Compare modal certainty across three persuasive recommendations:\n1. `"Cars **could** perhaps slow slightly by gates."`\n2. `"Drivers **should** obey school crossing zones."`\n3. `"Urgent speed cameras **must** be installed before autumn to prevent tragedy."`\nHow can shifting modal verbs raise persuasive authority subtly?',
+        promptText: 'Compare modal certainty across three persuasive recommendations:\n1. "Cars **could** perhaps slow slightly by gates."\n2. "Drivers **should** obey school crossing zones."\n3. "Urgent speed cameras **must** be installed before autumn to prevent tragedy."\nHow can shifting modal verbs raise persuasive authority subtly?',
         payload: {
           options: [
             { id: 'A', label: 'Stepping smoothly from gentle possibilities (`might/could`) up toward firm civic duty (`must/will`) controls urgency persuasively without angry shouting' },
@@ -498,7 +498,7 @@ export const Y6_WRITING_UNITS = [
       },
       {
         heading: 'Dashes (`—`) vs Brackets `( )` vs Compound Hyphens (`-`)',
-        detail: 'A tight little **hyphen (`-`)** welds two describing words cleanly before a noun so meanings never trip (`ice-cold harbor wind`, `man-eating shark` vs `man eating shark`, `re-cover` sofa vs `recover` health!). By contrast, wider **parenthesis dashes (`— ... —`)** drop snappy urgent asides right mid-sentence (`The brass bell—rusted solid since 1912—suddenly rang once.`), carrying punchier drama than polite brackets `( )`!',
+        detail: 'A tight little **hyphen (`-`)** welds two describing words cleanly before a noun so meanings never trip (`ice-cold harbour wind`, `man-eating shark` vs `man eating shark`, `re-cover` sofa vs `recover` health!). By contrast, wider **parenthesis dashes (`— ... —`)** drop snappy urgent asides right mid-sentence (`The brass bell—rusted solid since 1912—suddenly rang once.`), carrying punchier drama than polite brackets `( )`!',
         example: 'Notice: hyphens bind words tightly WITH NO SPACES (`three-headed`), whereas dramatic dashes frame asides!'
       }
     ],

@@ -16,6 +16,7 @@ import {
   createMathsInputState,
   handleMathsNumpadKey,
   handleMathsNumpadBackspace,
+  advanceMathsField,
   buildMathsSubmission,
   renderMathsQuestion,
   renderMathsHintVisual,
@@ -355,6 +356,10 @@ const mathsModule = {
 
   handleNumpadBackspace(question, inputState, settings) {
     return handleMathsNumpadBackspace(question, inputState, settings);
+  },
+
+  advanceField(question, inputState, direction, settings, onlyIfSubsequentEmpty) {
+    return advanceMathsField(question, inputState, direction, settings, onlyIfSubsequentEmpty);
   },
 
   buildSubmission(question, inputState) {

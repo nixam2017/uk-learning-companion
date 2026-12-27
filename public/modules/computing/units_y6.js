@@ -179,7 +179,7 @@ export const Y6_COMPUTING_UNITS = [
         payload: {
           options: [
             { id: 'A', label: 'Line 1’s true `IF` wiped `score` down to `0`; then Line 2 ran unconditionally afterward and saw `0 < 10` TRUE! An `IF ... ELSE` skips Line 2 cleanly' },
-            { id: 'B', label: 'Because `60 < 10` evaluates True in binary math' },
+            { id: 'B', label: 'Because `60 < 10` evaluates True in binary maths' },
             { id: 'C', label: 'Because strings erase numbers automatically' },
             { id: 'D', label: 'Because `say` commands always run BEFORE loops start' }
           ],
@@ -278,7 +278,7 @@ export const Y6_COMPUTING_UNITS = [
       }
     ],
     miniCheck: {
-      question: 'Suppose a single digital photo chops into 4 Packets (`1/4, 2/4, 3/4, 4/4`) traveling from London to Edinburgh. Packet 3 detours slightly through Leeds and arrives AFTER Packet 4 (`1, 2, 4, 3`). What happens on your screen?',
+      question: 'Suppose a single digital photo chops into 4 Packets (`1/4, 2/4, 3/4, 4/4`) travelling from London to Edinburgh. Packet 3 detours slightly through Leeds and arrives AFTER Packet 4 (`1, 2, 4, 3`). What happens on your screen?',
       options: [
         'Because packets carry exact sequence numbers (`3/4`), your computer cleanly re-sorts `1, 2, 3, 4` before rendering the unscrambled photo.',
         'The top edge of the photo swaps permanently below the bottom.',

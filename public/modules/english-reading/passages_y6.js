@@ -44,6 +44,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'How long had Arthur worked as Master Penrose’s apprentice?',
         payload: {
           options: [
@@ -66,10 +67,11 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [2],
         promptText: 'Find and copy two words from paragraph 1 that tell you what kind of boats depended on the tide-clock.',
         payload: {
           paraCue: 'Paragraph 1',
-          acceptedAnswers: ['fishing smack', "fishing smack's", 'fishing smacks']
+          acceptedAnswers: ['fishing smack', "fishing smack's"]
         },
         hints: [
           'Read sentence 3 of paragraph 1 carefully.',
@@ -83,6 +85,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [1],
         promptText: 'In paragraph 1, what does the word "entrusted" mean in "entrusted him with the harbour’s tide-clock"?',
         payload: {
           highlightTerm: 'entrusted',
@@ -123,6 +126,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [6],
         promptText: 'What delicate part did Arthur nudge back into place in paragraph 2?',
         payload: {
           options: [
@@ -145,6 +149,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7],
         promptText: 'In paragraph 2, why did Arthur experience "three agonising heartbeats"?',
         payload: {
           highlightTerm: 'agonising',
@@ -168,6 +173,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'In paragraph 2, why did Penrose slide the loupe across the mat "without raising his eyes"?',
         payload: {
           options: [
@@ -190,6 +196,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 10],
         promptText: 'How does the relationship between Penrose and Arthur shift from the start of the extract to the final line?',
         payload: {
           options: [
@@ -213,6 +220,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'Look at "a hairspring finer than a spider’s filament" in paragraph 2. What effect does this comparison create?',
         payload: {
           options: [
@@ -252,6 +260,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [9],
         promptText: 'Find and copy the exact three-word phrase in paragraph 3 that shows Penrose held back from showing too much emotion, even when pleased.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -269,6 +278,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2, 8],
         promptText: 'Why does paragraph 3 mention captains hoisting olive sails at four o’clock?',
         payload: {
           options: [
@@ -323,6 +333,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'Where did Nadia and Omar begin their walk earlier that day?',
         payload: {
           options: [
@@ -345,6 +356,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [1],
         promptText: 'Find and copy the two words in paragraph 1 describing the dangerous bright-green moss beside the path.',
         payload: {
           paraCue: 'Paragraph 1',
@@ -362,6 +374,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [5],
         promptText: 'In paragraph 2, what does "invariably" mean about the old parish walls?',
         payload: {
           highlightTerm: 'invariably',
@@ -402,6 +415,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3],
         promptText: 'Which landmark was Omar hoping to spot near the stunted rowan tree in paragraph 2?',
         payload: {
           options: [
@@ -424,6 +438,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'In paragraph 1, what does "treacherous" warn the reader about the moss?',
         payload: {
           highlightTerm: 'treacherous',
@@ -447,6 +462,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4, 6],
         promptText: 'Why did Nadia touch the weathered dry-stone dyke instead of replying straight away to Omar?',
         payload: {
           options: [
@@ -469,6 +485,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5, 6],
         promptText: 'Which option summarises Grandad’s advice ("trust granite over guesswork") in your own words?',
         payload: {
           options: [
@@ -492,6 +509,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [8],
         promptText: 'Look at "Woodsmoke drifted upward from a crooked chimney like an encouraging wave from shore" in paragraph 3. Why is this simile particularly effective?',
         payload: {
           options: [
@@ -531,6 +549,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [9],
         promptText: 'Find and copy the two-word phrase in paragraph 3 that sums up the quality that got Nadia safely down off the moor.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -548,6 +567,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 7, 8],
         promptText: 'How does the setting shift emotionally from paragraph 1 to paragraph 3?',
         payload: {
           options: [
@@ -601,6 +621,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'How far was Endurance from the Antarctic continent when the ice locked her in place?',
         payload: {
           options: [
@@ -623,10 +644,11 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [3],
         promptText: 'Find and copy the exact number of months the ship drifted trapped in the ice before breaking apart.',
         payload: {
           paraCue: 'Paragraph 2',
-          acceptedAnswers: ['ten', 'ten gruelling months', 'ten months']
+          acceptedAnswers: ['ten', 'ten gruelling months']
         },
         hints: [
           'Read the opening line of paragraph 2.',
@@ -640,6 +662,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [2],
         promptText: 'In paragraph 1, what does the word "immobilising" mean?',
         payload: {
           highlightTerm: 'immobilising',
@@ -680,6 +703,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Which activity is NOT mentioned in paragraph 2 as part of Shackleton’s daily routine to keep spirits high?',
         payload: {
           options: [
@@ -702,6 +726,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [6],
         promptText: 'In paragraph 3, what are "provisions" in "essential survival provisions"?',
         payload: {
           highlightTerm: 'provisions',
@@ -725,6 +750,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Why did Shackleton bother making men scrub decks and play moonlit hockey on a stuck ship?',
         payload: {
           options: [
@@ -747,6 +773,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [8],
         promptText: 'Which statement from paragraph 3 expresses an OPINION / historical judgement rather than a simple physical fact?',
         payload: {
           options: [
@@ -770,6 +797,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3, 8],
         promptText: 'Why did the author describe the sea ice as "a grinding fortress of pressure ridges" in paragraph 2?',
         payload: {
           options: [
@@ -809,6 +837,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [5],
         promptText: 'Find and copy the simile in paragraph 2 that tells us how loud and violent the breaking wood sounded.',
         payload: {
           paraCue: 'Paragraph 2',
@@ -826,6 +855,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7, 8],
         promptText: 'Why do historians still admire Shackleton’s expedition despite never achieving its main goal?',
         payload: {
           options: [
@@ -878,6 +908,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'How long did the original Sussex underwater kelp forest once stretch?',
         payload: {
           options: [
@@ -900,6 +931,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [2],
         promptText: 'Find and copy the percentage figure from paragraph 1 showing how much of the Sussex kelp had disappeared by 2019.',
         payload: {
           paraCue: 'Paragraph 1',
@@ -917,6 +949,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [1],
         promptText: 'In paragraph 1, what does the adjective "terrestrial" mean in "terrestrial forests"?',
         payload: {
           highlightTerm: 'terrestrial',
@@ -957,6 +990,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3],
         promptText: 'According to paragraph 2, which groups worked together to support the 2021 coastal byelaws?',
         payload: {
           options: [
@@ -979,6 +1013,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'In paragraph 2, what does "replenish" mean in "healthy nurseries would soon replenish catches"?',
         payload: {
           highlightTerm: 'replenish',
@@ -1002,6 +1037,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Why did the 2021 byelaws NOT have to plant millions of lab-grown kelp plants straight away?',
         payload: {
           options: [
@@ -1024,6 +1060,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'What two sides of the 2021 debate are balanced in paragraph 2 sentence 3?',
         payload: {
           options: [
@@ -1047,6 +1084,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [7],
         promptText: 'Why did the author choose the adjective "bruised" in "bruised coastlines can regenerate swiftly"?',
         payload: {
           options: [
@@ -1086,6 +1124,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [7],
         promptText: 'Find and copy the two-word phrase in paragraph 3 that shows recovery takes long-term patience rather than overnight magic.',
         payload: {
           paraCue: 'Paragraph 3',
@@ -1103,6 +1142,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 6, 7],
         promptText: 'Why has the author tilted the article "Britain\'s Forgotten Underwater Forests" rather than "Seaweed Rules"?',
         payload: {
           options: [
@@ -1153,6 +1193,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'How many coaches is the locomotive pulling behind it in stanza 2?',
         payload: {
           options: [
@@ -1175,6 +1216,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [4],
         promptText: 'Find and copy the one-word name of the sleeping wild animal untouched by the passing train in stanza 3.',
         payload: {
           paraCue: 'Stanza 3',
@@ -1192,6 +1234,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [0],
         promptText: 'In stanza 1, what does "tidings" mean in "tidings foretold"?',
         payload: {
           highlightTerm: 'tidings',
@@ -1232,6 +1275,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1],
         promptText: 'What does the metaphor "an iron-chested steed" compare the steam locomotive to?',
         payload: {
           options: [
@@ -1254,6 +1298,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [3],
         promptText: 'Why does the poet refer to letters in stanza 2 as "sealed promises"?',
         payload: {
           highlightTerm: 'promises',
@@ -1277,6 +1322,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'In stanza 2, why do the chestnut trees "bend low as her pistons complain"?',
         payload: {
           options: [
@@ -1299,6 +1345,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0, 4, 5],
         promptText: 'How does the noise level and pace evolve from stanza 1 through stanza 3?',
         payload: {
           options: [
@@ -1322,6 +1369,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [5],
         promptText: 'Look at the final sentence: "Then hills swallow echo and ember alike". What effect does the verb "swallow" create?',
         payload: {
           options: [
@@ -1361,6 +1409,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [1],
         promptText: 'Find and copy the two-word colour contrast phrase in stanza 1 that captures hot furnace sparks bursting into night.',
         payload: {
           paraCue: 'Stanza 1',
@@ -1378,6 +1427,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 5],
         promptText: 'What is the significance of "wet silver along the quiet dyke" in the closing line?',
         payload: {
           options: [
@@ -1427,6 +1477,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'How many limestone steps lead up inside the lighthouse tower?',
         payload: {
           options: [
@@ -1449,6 +1500,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.retrieval,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [1],
         promptText: 'Find and copy the verb in stanza 1 that shows how cleanly the keeper’s beam cuts across the dark ocean.',
         payload: {
           paraCue: 'Stanza 1',
@@ -1466,6 +1518,7 @@ export const Y6_PASSAGES = [
         tier: 1,
         objectiveId: OBJ.vocab,
         interactionMode: 'cloze',
+        clueSentenceIndices: [2],
         promptText: 'In stanza 2, what does the word "detonate" suggest about the Atlantic waves hitting the reef?',
         payload: {
           highlightTerm: 'detonate',
@@ -1506,6 +1559,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [0],
         promptText: 'Why does the poet call the staircase tower the building’s "stone spine" in stanza 1?',
         payload: {
           options: [
@@ -1528,6 +1582,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.vocab,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'In stanza 3, what does "yielded to" mean in "oil lamps yielded to silver wire and switch"?',
         payload: {
           highlightTerm: 'yielded',
@@ -1551,6 +1606,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.inference,
         interactionMode: 'mcq',
+        clueSentenceIndices: [4],
         promptText: 'Why did sailors call the lighthouse light a "watchful star" in stanza 3?',
         payload: {
           options: [
@@ -1573,6 +1629,7 @@ export const Y6_PASSAGES = [
         tier: 2,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2, 3],
         promptText: 'What is the main focus of stanza 2?',
         payload: {
           options: [
@@ -1596,6 +1653,7 @@ export const Y6_PASSAGES = [
         marks: 2,
         objectiveId: OBJ.lang,
         interactionMode: 'mcq',
+        clueSentenceIndices: [2],
         promptText: 'Look at "White squalls may batter shuttered glass and claw at slate and granite block" in stanza 2. Why does the poet say the storm "claws" at stone?',
         payload: {
           options: [
@@ -1635,6 +1693,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.lang,
         interactionMode: 'find-and-copy',
+        clueSentenceIndices: [3],
         promptText: 'Find and copy the two-word phrase in stanza 2 naming the sunken coastal hazard that ships must avoid.',
         payload: {
           paraCue: 'Stanza 2',
@@ -1652,6 +1711,7 @@ export const Y6_PASSAGES = [
         tier: 3,
         objectiveId: OBJ.summary,
         interactionMode: 'mcq',
+        clueSentenceIndices: [1, 3, 4],
         promptText: 'Which overarching message best connects all three stanzas across decades of change?',
         payload: {
           options: [
