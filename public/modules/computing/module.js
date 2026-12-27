@@ -13,10 +13,10 @@ export default createStudyModule({
   id: 'computing',
   title: 'Computing',
   icon: '💻',
-  tagline: 'Master algorithms, loops, variables & debugging alongside how routers, search engines & online safety work.',
+  tagline: 'Start with playful everyday tech, robot steps & animations, then master coding logic, pixel bits, networks & online safety.',
   description:
-    'KS2 National Curriculum Computing (Years 3 & 6): Computer Science logic, Information Technology networks, and Digital Citizenship.',
-  version: '1.0.0',
+    'Complete KS2 Computing (Years 3 & 6): playful digital systems, step-by-step Barefoot/Scratch coding, data bits, networks & digital literacy.',
+  version: '2.0.0',
   role: 'study',
   accentColor: '#7c3aed',
   supportedYears: ['year3', 'year6'],

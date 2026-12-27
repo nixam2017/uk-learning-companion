@@ -373,7 +373,11 @@ export function createStudyModule({
 
     listConceptLessons(yearGroup = null) {
       if (!yearGroup) return lessons;
-      return lessons.map(l => ({
+      const yearSpecific = lessons.filter(l => l.yearGroup === yearGroup);
+      const pool = yearSpecific.length > 0 && lessons.some(l => l.yearGroup !== yearGroup)
+        ? yearSpecific
+        : lessons;
+      return pool.map(l => ({
         ...l,
         yearGroup,
         objectiveId: yearGroup === 'year3' && l.y3ObjectiveId ? l.y3ObjectiveId : l.objectiveId

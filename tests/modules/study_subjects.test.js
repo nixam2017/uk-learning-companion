@@ -28,16 +28,18 @@ test('History, Geography, Computing & English Writing conform to SubjectModule v
   }
 });
 
-test('All 24 Study Units (288 questions across History, Geography, Computing & English Writing) pass full checks', () => {
+test('All 28 Study Units (336 questions across History, Geography, Computing & English Writing) pass full checks', () => {
   let grandTotal = 0;
 
   for (const mod of STUDY_MODULES) {
+    const expectedUnits = mod.id === 'computing' ? 10 : 6;
+    const expectedQuestions = expectedUnits * 12;
     const { topics, objectives } = mod.getCurriculum();
-    assert.equal(topics.length, 6, `${mod.id} should have 6 topics`);
-    assert.equal(objectives.length, 6, `${mod.id} should have 6 objectives`);
+    assert.equal(topics.length, expectedUnits, `${mod.id} should have ${expectedUnits} topics`);
+    assert.equal(objectives.length, expectedUnits, `${mod.id} should have ${expectedUnits} objectives`);
 
     const units = mod.getStudyUnits();
-    assert.equal(units.length, 6, `${mod.id} should have 6 units`);
+    assert.equal(units.length, expectedUnits, `${mod.id} should have ${expectedUnits} units`);
 
     let modTotal = 0;
     for (const unit of units) {
@@ -96,10 +98,10 @@ test('All 24 Study Units (288 questions across History, Geography, Computing & E
       }
     }
 
-    assert.equal(modTotal, 72, `${mod.id} should contain 72 questions`);
+    assert.equal(modTotal, expectedQuestions, `${mod.id} should contain ${expectedQuestions} questions`);
   }
 
-  assert.equal(grandTotal, 288);
+  assert.equal(grandTotal, 336);
 });
 
 test('Every objective in History, Geography, Computing & English Writing generates >= 12 unique items, Lessons & Printable HTML', () => {
@@ -139,8 +141,21 @@ test('Every objective in History, Geography, Computing & English Writing generat
       );
     }
 
-    assert.ok(mod.listConceptLessons('year3').length >= 1, `${mod.id} missing year3 lessons`);
-    assert.ok(mod.listConceptLessons('year6').length >= 1, `${mod.id} missing year6 lessons`);
+    const minLessons = mod.id === 'computing' ? 2 : 1;
+    assert.ok(mod.listConceptLessons('year3').length >= minLessons, `${mod.id} missing year3 lessons`);
+    assert.ok(mod.listConceptLessons('year6').length >= minLessons, `${mod.id} missing year6 lessons`);
+    if (mod.id === 'computing') {
+      assert.equal(mod.listConceptLessons('year3').length, 2, 'computing Y3 should expose strictly 2 Y3 lessons');
+      assert.equal(mod.listConceptLessons('year6').length, 2, 'computing Y6 should expose strictly 2 Y6 lessons');
+      for (const yg of ['year3', 'year6']) {
+        const mcqs = mod.getStudyUnits(yg).flatMap(u => u.questions).filter(q => q.interactionMode === 'mcq');
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        for (const q of mcqs) counts[q.payload.answer] = (counts[q.payload.answer] || 0) + 1;
+        for (const l of ['A', 'B', 'C', 'D']) {
+          assert.ok(counts[l] >= 6 && counts[l] <= 14, `computing ${yg} MCQ option ${l} skewed (${counts[l]}/40)`);
+        }
+      }
+    }
 
     for (const mode of ['mcq', 'cloze', 'find-and-copy']) {
       const unit = mod.getStudyUnits().find(u => u.questions.some(q => q.interactionMode === mode));

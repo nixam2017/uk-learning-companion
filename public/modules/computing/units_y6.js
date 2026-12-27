@@ -1,10 +1,257 @@
 /**
- * Year 6 KS2 Computing Study Units: Selection & Variables, Internet Packets & Search Ranking, Digital Privacy & Fact-Checking.
+ * Year 6 KS2 Computing Study Units (5 Sequenced Units):
+ * 1. Bits, Pixel Art, Sensors & Spreadsheet Modelling
+ * 2. Game Logic: Selection (If / Else) & Variables
+ * 3. Logical Reasoning, Polygon Geometry & Systematic Debugging
+ * 4. Internet Packets & Search Engine Ranking
+ * 5. Digital Privacy, Phishing & Fact-Checking
  */
 
 export const Y6_COMPUTING_UNITS = [
   // =========================================================================
-  // UNIT 4 — Y6 SELECTION & VARIABLES
+  // UNIT 1 — Y6 Bits, Pixel Art, Sensors & Spreadsheets
+  // =========================================================================
+  {
+    id: 'comp_unit_y6_data_systems',
+    yearGroup: 'year6',
+    topicId: 'comp_y6_data_systems',
+    objectiveId: 'computing.year6.data_systems',
+    domain: 'Data & Digital Systems',
+    diagramKind: 'binary_pixels',
+    genre: 'KS2 Computing · Data & Systems',
+    title: 'Bits, Pixel Art, Sensors & Spreadsheet Modelling',
+    hook: 'Every glowing photograph, Minecraft texture, and temperature sensor reading lives inside your tablet built completely from lightning-fast switches humming `0` and `1`! Zoom in closely enough on any screen and hidden square grids leap out!',
+    takeaways: [
+      'Decode how binary `0`/`1` bits encode numbers and crisp bitmap pixel art grids',
+      'Compare image resolution & colour depth against storage file size cleanly',
+      'Connect environmental sensor data loggers and live spreadsheet `=SUM` models'
+    ],
+    deepDive: [
+      {
+        heading: 'Binary Switches (`0` & `1`) and Bits to Bytes',
+        detail: 'Microchips hold billions of microscopic electrical switches that sit either **OFF (`0`)** or **ON (`1`)**. One single `0` or `1` is a **bit**, and grouping **8 bits together forms 1 byte**! Using binary place weights (`8 · 4 · 2 · 1`), four bits can count cleanly from `0` to `15`—for example `1010` means `8 + 0 + 2 + 0 = 10`!',
+        example: 'Look at the Binary Pixels SVG: `0` stays dark ink while `1` switches a square light ON cleanly!'
+      },
+      {
+        heading: 'Pixel Grids, Resolution & File Size',
+        detail: 'Digital raster photos slice pictures into tiny square **pixels**. A 5×5 icon stores just 25 monochrome bits—sharp corners look blocky ("pixelated")! Raising **resolution** (packing hundreds of tiny pixels per centimetre) and rich **colour depth** (24 bits mixing Red/Green/Blue per dot) yields lifelike clarity, yet needs far more megabytes of memory.',
+        example: 'Doubling photo width AND height packs 4× as many pixels—growing storage size sharply!'
+      },
+      {
+        heading: 'Micro:bit Sensors & Live Spreadsheet Formulas',
+        detail: 'Outdoor **data loggers** pair sensors (light, temperature, sound) with timers to sample readings faithfully all night when classrooms sleep! Then **spreadsheets** collect those rows inside named cells (`B2`, `C4`). Writing dynamic formulas like **`=SUM(B2:B5)`** instead of hardcoding fixed answers lets models recalculate instantaneously during "What-If?" tests!',
+        example: 'Raise lemonade cup price in cell `B2` -> total profit in `B6` updates immediately!'
+      }
+    ],
+    didYouKnow: [
+      'Early Apollo lunar guidance computers carried barely 72 kilobytes of memory—thousands of times less than a single holiday selfie file today!',
+      'Computer screens mix JUST Red, Green, and Blue sub-pixels (`RGB`) close together to fool eyes into seeing millions of shades!'
+    ],
+    myths: [
+      {
+        myth: 'Computers secretly understand human letters inside silicon wires like ink words.',
+        truth: 'Every single letter (`A = 01000001`), colour, and beat translates cleanly into binary patterns of `0` and `1` voltages!'
+      },
+      {
+        myth: 'Spreadsheets are just fancy ruled tables for typing sums you already worked out by hand.',
+        truth: 'Spreadsheet power lies in live formulas (`=SUM`, `=AVERAGE`, `=B2*C2`) updating models instantaneously whenever numbers shift!'
+      }
+    ],
+    miniCheck: {
+      question: 'Look at a 5-pixel monochrome row code `0 1 1 1 0` where `0 = dark black` and `1 = glowing white`. What appears along that row?',
+      options: [
+        'Number eleven multiplied by ten.',
+        'Five glowing white squares completely across.',
+        'Black, White, White, White, Black (3 glowing centre pixels framed by dark edges!)'
+      ],
+      correctIndex: 2,
+      explanation: 'Matching position by position translates each `0`/`1` switch cleanly into its visual pixel state!'
+    },
+    glossary: [
+      { term: 'Bit / Byte', meaning: 'Single binary `0` or `1` unit (bit); group of 8 bits storing a character or small number (byte).', example: 'One plain ASCII letter takes 1 byte (8 bits).' },
+      { term: 'Pixel & Resolution', meaning: 'Single tiny coloured square on a grid; total pixel density creating smooth clarity.', example: '1920 × 1080 HD screens pack over 2 million pixels!' },
+      { term: 'Data Logger', meaning: 'Sensor device (like Micro:bit) recording environmental readings automatically over timed intervals.', example: 'Measuring greenhouse warmth every 15 minutes overnight.' },
+      { term: 'Spreadsheet Formula', meaning: 'Live calculation starting with `=` that links cell coordinates (`=SUM(B2:B5)`).', example: 'Updating costs automatically recalculates total trip budget.' }
+    ],
+    paragraphs: [
+      'At their lowest hardware layer, microchips store all text, music, and graphics using tiny electronic switches flipped either OFF (0) or ON (1)—known as binary bits, with 8 bits grouped into 1 byte.',
+      'Digital pictures are built from grids of tiny coloured squares called pixels; raising image resolution packs smaller pixels closer together for crisper detail.',
+      'Environmental sensors inside Micro:bit boards or weather stations measure temperature, light, and sound continuously so data loggers can spot trends over hours or days.',
+      'Spreadsheet software organises budgets into named cells (such as B2) and live formulas like =SUM(B2:B5) that automatically recalculate answers whenever prices change.'
+    ],
+    keyWords: ['binary', 'byte', 'pixels', 'resolution', 'data loggers', '=SUM'],
+    questions: [
+      {
+        id: 'y6_ds_q01', tier: 1, interactionMode: 'mcq',
+        promptText: 'How many **binary bits** (`0` or `1`) join together to make ONE standard **byte** of computer memory?',
+        payload: {
+          options: [
+            { id: 'A', label: '10 bits' },
+            { id: 'B', label: '2 bits' },
+            { id: 'C', label: '8 bits' },
+            { id: 'D', label: '100 bits' }
+          ],
+          answer: 'C'
+        },
+        hints: ['Check Point 1 and Deep Dive 1!', 'Every standard byte packs an octet of bits.', '8 bits = 1 byte!'],
+        explanation: 'Computer memory groups 8 bits into 1 byte as its classic building block.'
+      },
+      {
+        id: 'y6_ds_q02', tier: 1, interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the single word in point 2 naming the tiny coloured squares that build every digital photo.',
+        payload: { paraCue: 'Point 2', acceptedAnswers: ['pixels'] },
+        hints: ['Check the middle of the first clause in Point 2.', 'Short for "picture elements"!', '"pixels" grid together into bright photos.'],
+        explanation: 'Every raster image sits on a rectangular array of discrete pixels.'
+      },
+      {
+        id: 'y6_ds_q03', tier: 1, interactionMode: 'cloze',
+        promptText: 'Decode one row of a 1-bit pixel bitmap (`1 = white glow, 0 = black off`):',
+        payload: {
+          sentenceParts: ['Reading the 5-bit row `0 1 0 1 0` draws ', ' across the grid row.'],
+          options: [
+            'black, white, black, white, black',
+            'all five glowing white squares',
+            'zero dark squares anywhere',
+            'ten green triangles'
+          ],
+          answer: 'black, white, black, white, black'
+        },
+        hints: ['Swap every `0` -> black and every `1` -> white cleanly in order!', 'Position 2 and position 4 light up white!', 'Black-white-black-white-black!'],
+        explanation: '1-bit monochrome grids map each bit straight onto two visual pixel states.'
+      },
+      {
+        id: 'y6_ds_q04', tier: 1, interactionMode: 'mcq',
+        promptText: 'In a Year 6 spreadsheet budget table, how do you name the single cell sitting inside **Column C, Row 4**?',
+        payload: {
+          options: [
+            { id: 'A', label: 'C4' },
+            { id: 'B', label: '4C' },
+            { id: 'C', label: 'R4C3' },
+            { id: 'D', label: '=SUM' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Check Deep Dive 3 & Point 4 (`B2`)!', 'Column LETTER comes cleanly BEFORE Row NUMBER!', 'Column C + Row 4 = `C4`!'],
+        explanation: 'Standard cell notation addresses Column letter followed strictly by Row number.'
+      },
+      {
+        id: 'y6_ds_q05', tier: 2, interactionMode: 'mcq',
+        promptText: 'Compare a chunky 8×8 pixel heart icon against an 80×80 high-resolution smooth photograph of a real butterfly. What trade-off comes with raising **resolution**?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Lower resolution packs infinitely sharp detail cleanly' },
+            { id: 'B', label: 'Higher resolution shrinks file sizes down to 1 single bit' },
+            { id: 'C', label: 'Higher resolution turns colour images strictly greyscale' },
+            { id: 'D', label: 'Higher resolution gives far smoother, sharper edges, yet stores many more pixels so the file needs larger storage space' }
+          ],
+          answer: 'D'
+        },
+        hints: ['Count pixels: 8×8 = 64 vs 80×80 = 6,400 pixels!!', 'More detail needs more bits stored per photo!', 'Clarity vs file size is a key digital trade-off.'],
+        explanation: 'Higher pixel counts capture finer edges while proportionally expanding file storage size.'
+      },
+      {
+        id: 'y6_ds_q06', tier: 2, interactionMode: 'mcq',
+        promptText: 'Year 6 Eco Council suspects classroom heaters run needlessly late on cold winter evenings when nobody sits inside school! How can a **Micro:bit data logger** prove whether energy is wasted overnight?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Touch one radiator lightly with your thumb at lunchtime only' },
+            { id: 'B', label: 'Program its temperature sensor to log readings automatically every 15 minutes over 24 hours, then graph overnight heat spikes' },
+            { id: 'C', label: 'Delete every heating bill on the office laptop' },
+            { id: 'D', label: 'Paint the Micro:bit case bright red' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Check Point 3 carefully!', 'Sensors tirelessly collect accurate timestamped numbers overnight while humans go home!', 'Continuous automatic sampling spots overnight trends cleanly!'],
+        explanation: 'Automated data logging gathers unbiased longitudinal evidence across unmonitored hours.'
+      },
+      {
+        id: 'y6_ds_q07', tier: 2, interactionMode: 'cloze',
+        promptText: 'Understand dynamic spreadsheet formulas vs manual mental arithmetic:',
+        payload: {
+          sentenceParts: ['Typing `=SUM(B2:B5)` into total cell B6 beats typing `24` directly because whenever any item price in B2..B5 changes, B6 ', '.'],
+          options: [
+            'recalculates the new correct total automatically instantaneously',
+            'erases the whole budget table immediately',
+            'locks cells until next school term',
+            'switches fonts from bold to pink'
+          ],
+          answer: 'recalculates the new correct total automatically instantaneously'
+        },
+        hints: ['Check Point 4 carefully!', 'Think what happens if lemons jump +£3 next morning!', 'Dynamic cell references keep totals automatically synchronised!'],
+        explanation: 'Formulas express relationships between cells rather than static historical snapshots.'
+      },
+      {
+        id: 'y6_ds_q08', tier: 3, interactionMode: 'mcq',
+        promptText: 'Crack this 4-bit binary puzzle using place values (`8 · 4 · 2 · 1`): what normal decimal number does **`1010`** represent?',
+        payload: {
+          options: [
+            { id: 'A', label: '1,010 (one thousand ten)' },
+            { id: 'B', label: '10 (8 + 0 + 2 + 0)' },
+            { id: 'C', label: '2 (two)' },
+            { id: 'D', label: '15 (fifteen)' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Line up columns carefully: `8 | 4 | 2 | 1` underneath `1 | 0 | 1 | 0`!', 'Switches 8 and 2 are ON (`1`); switches 4 and 1 are OFF (`0`)!', '8 + 2 = 10!'],
+        explanation: 'Binary weights double right-to-left (1, 2, 4, 8), so `1010₂ = 8 + 2 = 10₁₀`.'
+      },
+      {
+        id: 'y6_ds_q09', tier: 3, interactionMode: 'mcq',
+        promptText: 'Check a Year 6 stall spreadsheet: `B2` (Cups) = `12`, `B3` (Lemons) = `8`, `B4` (Sugar) = `4`, and `B5` holds `=SUM(B2:B4)`. Suddenly lemon prices jump from `8` to `13` in cell `B3`. What number appears inside `B5` right away?',
+        payload: {
+          options: [
+            { id: 'A', label: '0 (error message)' },
+            { id: 'B', label: '24 (frozen at old sum)' },
+            { id: 'C', label: '13 (only B3 shows)' },
+            { id: 'D', label: '29 (12 + 13 + 4)' }
+          ],
+          answer: 'D'
+        },
+        hints: ['`=SUM(B2:B4)` adds the LIVE values currently sitting inside B2, B3, and B4!', 'Compute 12 + 13 + 4 calmly.', '12 + 13 + 4 = 29 cleanly!'],
+        explanation: 'Live range formulas (`=SUM(B2:B4)`) re-evaluate automatically upon any input cell update.'
+      },
+      {
+        id: 'y6_ds_q10', tier: 2, interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the single word in point 1 naming the two-state (`0` and `1`) number system inside digital microchips.',
+        payload: { paraCue: 'Point 1', acceptedAnswers: ['binary'] },
+        hints: ['Look near the end of Point 1.', 'Bi- means TWO states (`0` and `1`)!', '"binary" bits encode every file inside computers!'],
+        explanation: 'Binary base-2 representation maps directly onto high/low electrical switch states.'
+      },
+      {
+        id: 'y6_ds_q11', tier: 3, interactionMode: 'mcq',
+        promptText: 'A tiny black-and-white 1-bit pixel badge needs just 1 bit per square (`0` or `1`). Yet a vivid smartphone photo needs **24 bits (Red, Green & Blue mix!)** per pixel across **4,000,000 pixels**! Why do cloud drives fill up quickly with rich photos compared with pixel icons?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Millions more pixels multiplied by 24 colour bits per dot demands tens of millions more bits per photo!' },
+            { id: 'B', label: 'Because PNG icons strip headers so metadata stays zero bytes regardless of pixel count' },
+            { id: 'C', label: 'Because camera shutters record lossless stereo audio tracks alongside every snapshot' },
+            { id: 'D', label: 'Because smartphones transmit each RGB channel twice before compressing thumbnails' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Total Image Bits = Width × Height × Colour Depth (bits per pixel)!', 'Multiplying two large factors scales file bytes multiplicatively!', 'Both pixel count AND colour depth determine storage size!'],
+        explanation: 'Image data scales multiplicatively with pixel dimensions and per-pixel colour bit depth.'
+      },
+      {
+        id: 'y6_ds_q12', tier: 3, interactionMode: 'mcq',
+        promptText: 'Spot a tricky fair-test error with sensors: Maya leaves her Micro:bit logger sitting right next to a hot sunny windowpane all afternoon—producing `34 °C` "outdoor shade temperature" results for November! Which rule did she break?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Because sunny windows change binary 1s into 2s' },
+            { id: 'B', label: 'Because Micro:bit thermometers only measure July temperatures' },
+            { id: 'C', label: 'Sensors read exact local surroundings honestly—misplaced greenhouse glare distorts fair data unless placed consistently in shaded air!' },
+            { id: 'D', label: 'Because spreadsheets round 34 °C down to zero automatically' }
+          ],
+          answer: 'C'
+        },
+        hints: ['Remember: sensors aren’t lying—they measure EXACTLY where you placed them!', 'Comparing shaded playground air vs direct radiator/window glass mixes unwanted variables!', 'Reliable scientific data needs careful fair sensor placement!'],
+        explanation: 'Data integrity depends critically on proper environmental calibration and physical sensor positioning.'
+      }
+    ]
+  },
+
+  // =========================================================================
+  // UNIT 2 — Y6 Game Logic: Selection (If / Else) & Variables
   // =========================================================================
   {
     id: 'comp_unit_y6_selection_vars',
@@ -77,12 +324,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'In programming, what does a VARIABLE (`lives`, `timer`, `score`) act like?',
         payload: {
           options: [
-            { id: 'A', label: 'A named container inside memory storing a single value that can update while the program runs' },
+            { id: 'A', label: 'An unchangeable picture hanging outdoors' },
             { id: 'B', label: 'A glass hardware keyboard' },
             { id: 'C', label: 'A permanent Wi-Fi switch on classroom walls' },
-            { id: 'D', label: 'An unchangeable picture hanging outdoors' }
+            { id: 'D', label: 'A named container inside memory storing a single value that can update while the program runs' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Check Point 1 and the Selection SVG top box!', 'Notice its root word *vary* (capable of changing!).', 'Variables store values like numbers or text in named boxes!'],
         explanation: 'Named variables store dynamic runtime values cleanly.'
@@ -117,12 +364,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Look at this quiz grader using `IF score > 8 THEN say "Gold" ELSE IF score > 5 THEN say "Silver" ELSE say "Keep Trying"`.\nNotice a student scores EXACTLY `8`. Which message appears?',
         payload: {
           options: [
-            { id: 'A', label: '"Silver" — because `8 > 8` is FALSE (`>` is strictly greater than!), whereas `8 > 5` is TRUE!' },
+            { id: 'A', label: '"Keep Trying"' },
             { id: 'B', label: '"Gold" — because 8 equals 8' },
-            { id: 'C', label: '"Keep Trying"' },
+            { id: 'C', label: '"Silver" — because `8 > 8` is FALSE (`>` is strictly greater than!), whereas `8 > 5` is TRUE!' },
             { id: 'D', label: 'Both "Gold" and "Silver" together' }
           ],
-          answer: 'A'
+          answer: 'C'
         },
         hints: ['WATCH STRICT `>` vs `>=`!! Is `8 > 8` True or False?!', '`8 > 8` is FALSE! Only `>= 8` includes 8 itself!', 'So execution falls smoothly into `ELSE IF 8 > 5` -> "Silver"!'],
         explanation: 'Boundary off-by-one distinctions (`>` vs `>=`) sit at the heart of careful Year 6 debugging!'
@@ -133,9 +380,9 @@ export const Y6_COMPUTING_UNITS = [
         payload: {
           options: [
             { id: 'A', label: 'Rooms lose heat whenever doors open or dusk cools outdoors, so looping keeps re-measuring and holding steady comfort automatically' },
-            { id: 'B', label: 'Because thermostats turn water directly into copper' },
-            { id: 'C', label: 'Because variables reset to zero at noon' },
-            { id: 'D', label: 'Because boilers only obey 1 check per year' }
+            { id: 'B', label: 'Because an initial single `IF` always remembers room temperature permanently without needing re-checks' },
+            { id: 'C', label: 'Because `ELSE` branches reverse heating circuits manually every hour by default' },
+            { id: 'D', label: 'Because temperature variables can only update when a user taps Reset on the wall screen' }
           ],
           answer: 'A'
         },
@@ -159,16 +406,16 @@ export const Y6_COMPUTING_UNITS = [
         explanation: 'Frame-rate ticks repeat overlap checks unless state flags or `hide` consume the pickup once.'
       },
       {
-        id: 'y6_sv_q08', tier: 2, interactionMode: 'mcq',
+        id: 'y6_sv_q08', tier: 3, interactionMode: 'mcq',
         promptText: 'A pupil writes:\n`a = 10; b = 20`\n`a = b`\n`b = a`\ntrying to SWAP `a` and `b`. Instead BOTH `a` and `b` end up holding `20`! Why did the swap fail?',
         payload: {
           options: [
-            { id: 'A', label: '`a = b` immediately overwrote `a`’s original `10` with `20`, erasing `10` before `b` could grab it—you need a 3rd `temp` variable to save `10` safely first!' },
+            { id: 'A', label: 'Because equals signs mean comparison rather than assignment here' },
             { id: 'B', label: 'Because `b` refuses holding integers smaller than 15' },
-            { id: 'C', label: 'Because equals signs mean comparison rather than assignment here' },
+            { id: 'C', label: '`a = b` immediately overwrote `a`’s original `10` with `20`, erasing `10` before `b` could grab it—you need a 3rd `temp` variable to save `10` safely first!' },
             { id: 'D', label: 'Because swapping needs Wi-Fi switches' }
           ],
-          answer: 'A'
+          answer: 'C'
         },
         hints: ['Remember Myth #1: variables keep ONLY ONE value—writing `a = 20` deletes `10` forever!', 'Picture pouring red water in Cup A and blue water in Cup B: you need an empty Cup C (`temp = a`) to swap cleanly!', 'Using `temp = a; a = b; b = temp` swaps cleanly!'],
         explanation: 'Destructive assignment loses old values unless preserved temporarily inside a holding variable.'
@@ -178,12 +425,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Examine these two independent `IF` blocks vs an `IF / ELSE` chain:\nCode A: `IF score >= 50 { score = 0 } ; IF score < 10 { say "Beginner!" }`\nWhen `score` starts at `60` and runs Code A, why does it bizarrely announce `"Beginner!"` right after hitting `60`?!',
         payload: {
           options: [
-            { id: 'A', label: 'Line 1’s true `IF` wiped `score` down to `0`; then Line 2 ran unconditionally afterward and saw `0 < 10` TRUE! An `IF ... ELSE` skips Line 2 cleanly' },
+            { id: 'A', label: 'Because `say` commands always run BEFORE loops start' },
             { id: 'B', label: 'Because `60 < 10` evaluates True in binary maths' },
             { id: 'C', label: 'Because strings erase numbers automatically' },
-            { id: 'D', label: 'Because `say` commands always run BEFORE loops start' }
+            { id: 'D', label: 'Line 1’s true `IF` wiped `score` down to `0`; then Line 2 ran unconditionally afterward and saw `0 < 10` TRUE! An `IF ... ELSE` skips Line 2 cleanly' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Trace `score` carefully line by line when starting at 60!!', 'Line 1 sees `60 >= 50` (TRUE!), resets `score = 0`! THEN Line 2 evaluates `score < 10` -> sees `0 < 10` (TRUE!!)!', '`ELSE` guarantees mutually exclusive branches never step on each other!'],
         explanation: 'Sequential unlinked `IF` tests re-evaluate mutations made by earlier statements; `IF / ELSE` avoids cascading collisions.'
@@ -193,18 +440,18 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Look at a countdown timer script:\n`timer = 10`\n`Repeat until timer == 0 { wait 1 sec; change timer by -1 }`\nNotice someone changes `wait 1 sec` accidentally into `timer = 10; wait 1 sec; change timer by -1` INSIDE the loop! What happens?',
         payload: {
           options: [
-            { id: 'A', label: '`timer` resets back to `10 -> 9` forever endlessly, never reaching `0` (infinite loop trap!)' },
-            { id: 'B', label: 'The timer finishes twice as fast at 5 seconds' },
+            { id: 'A', label: 'The timer finishes twice as fast at 5 seconds' },
+            { id: 'B', label: '`timer` resets back to `10 -> 9` forever endlessly, never reaching `0` (infinite loop trap!)' },
             { id: 'C', label: 'The game ends instantly in 0 seconds' },
             { id: 'D', label: '`Repeat until` automatically fixes initialisations' }
           ],
-          answer: 'A'
+          answer: 'B'
         },
         hints: ['Walk through Cycle 1, Cycle 2, Cycle 3!', 'Resetting `timer = 10` EVERY pass prevents `timer` ever marching below 9!', 'Always check loop exit conditions actually move closer toward terminating!'],
         explanation: 'Re-initialising a loop guard variable inside its own body creates an accidental non-terminating infinite loop.'
       },
       {
-        id: 'y6_sv_q11', tier: 3, interactionMode: 'find-and-copy',
+        id: 'y6_sv_q11', tier: 2, interactionMode: 'find-and-copy',
         promptText: 'Find and copy the single computing word in point 2 naming data tests that always evaluate strictly to True or False.',
         payload: { paraCue: 'Point 2', acceptedAnswers: ['boolean'] },
         hints: ['Check the middle of Point 2 carefully.', 'Named after English logician George Boole!', '"Boolean" comparisons drive every conditional selection branch.'],
@@ -217,8 +464,8 @@ export const Y6_COMPUTING_UNITS = [
           options: [
             { id: 'A', label: 'Descriptive names make code self-explanatory for yourself or teammates returning weeks later to extend or debug cleanly' },
             { id: 'B', label: 'Because CPUs run long variable names strictly faster electrically' },
-            { id: 'C', label: 'Because `x` only stores negative integers' },
-            { id: 'D', label: 'Because monitors display colours matched to name letters' }
+            { id: 'C', label: 'Because single-letter names only store negative numbers in block code' },
+            { id: 'D', label: 'Because shorter variable names cannot be reused across If / Else branches' }
           ],
           answer: 'A'
         },
@@ -229,7 +476,239 @@ export const Y6_COMPUTING_UNITS = [
   },
 
   // =========================================================================
-  // UNIT 5 — Y6 INTERNET PACKETS & SEARCH RANKING
+  // UNIT 3 — Y6 Logical Reasoning, Polygon Geometry & Systematic Debugging
+  // =========================================================================
+  {
+    id: 'comp_unit_y6_debugging_logic',
+    yearGroup: 'year6',
+    topicId: 'comp_y6_debugging_logic',
+    objectiveId: 'computing.year6.debugging_logic',
+    domain: 'Computer Science',
+    diagramKind: 'debug_trace',
+    genre: 'KS2 Computing · Reasoning & Debugging',
+    title: 'Logical Reasoning, Polygon Geometry & Systematic Debugging',
+    hook: 'Real Year 6 computer scientists don’t mash random blocks hoping glitches vanish—they trace variables line by line on paper like detectives, use 360° exterior turn geometry for sharp shapes, and crush hidden race & boundary bugs on the very first read!',
+    takeaways: [
+      'Dry-run tricky scripts with a **trace table** tracking variables cleanly before pressing Run',
+      'Apply **`Sides × Exterior Turn = 360°`** cleanly without falling for interior-angle traps',
+      'Prevent classic game traps: initialisation misses, `==` boundary skips, and ordered `If / Else` logic'
+    ],
+    deepDive: [
+      {
+        heading: 'Dry-Run Trace Tables & Logical Reasoning',
+        detail: '**Logical reasoning** lets you predict EXACT outputs on paper before running code! A **trace table** creates columns for each variable (`score`, `lives`, `x`) and records new values row by row line-by-line—revealing instantaneously when a loop exits early or overwrites `score` accidentally.',
+        example: 'See the Debug Trace SVG: stepping through row by row exposes bugs instantly cleanly!'
+      },
+      {
+        heading: 'Polygon Geometry (`Sides × Exterior Turn = 360°`) & Nested Patterns',
+        detail: 'Sprites trace polygons by turning through **EXTERIOR angles** totalling one full `360°` turn around a loop: squares turn `90°`, **equilateral triangles turn `120°` (`360° ÷ 3`, NOT interior `60°`!)**, pentagons turn `72°`, and hexagons turn `60°`! Nesting shapes inside outer rotations (`Repeat 12 [ Draw Hexagon, Turn 30° ]`) spins intricate mandala geometry cleanly.',
+        example: 'Trap! Turning `60°` three times leaves your sprite facing completely off track halfway round a triangle!'
+      },
+      {
+        heading: 'Boundary Equality, Initialisation & Ordered Selection Bugs',
+        detail: 'Subtle Y6 logic traps hit three places: 1) Forgetting **initialisation** (`Pen Down`, `set score = 0`, `Go to x:0 y:0`) before loops start; 2) Testing `IF score == 10` when bonus pickups add `+2` (`9 -> 11` leaps clean past `10`! Always prefer **`IF score >= 10`**); 3) Putting loose condition `>= 50` BEFORE `>= 90` inside `IF / ELSE`, swallowing `95` straight into `"Pass"`!',
+        example: 'Always sort descending threshold ladders (`>= 90` first, `>= 50` second) and reset variables BEFORE loops!'
+      }
+    ],
+    didYouKnow: [
+      'Even NASA’s Mars Rover engineering teams draw dry-run state transition tables by hand to verify landing code before sending commands 200 million km across space!',
+      'Margaret Hamilton’s team built Apollo 11 software with defensive priority rules that saved the 1969 Moon landing when unexpected radar interrupts overloaded memory!'
+    ],
+    myths: [
+      {
+        myth: 'Since an equilateral triangle’s corner inside equals 60°, your Scratch sprite should `Turn 60°`.',
+        truth: 'Walk around an actual triangle on the floor: at each corner your body pivots sharply outside by **120°** (`180° - 60°`) so three turns equal 360°!'
+      },
+      {
+        myth: 'Repeating copied enemy scripts across 5 sprites doesn’t hurt anything.',
+        truth: 'Duplicate scripts breed hidden inconsistent bugs—refactor shared patterns into ONE custom procedure or reusable block!'
+      }
+    ],
+    miniCheck: {
+      question: 'Look at this grading chain when a pupil achieves `95`: `IF score >= 50 THEN say "Pass" ELSE IF score >= 90 THEN say "Distinction!"`. What gets spoken?!',
+      options: [
+        '"Pass" — because 95 >= 50 evaluates TRUE FIRST and exits the Else-If chain before ever checking 90!',
+        '"Distinction!" automatically because 95 is closest to 100.',
+        'Both messages print backwards together.'
+      ],
+      correctIndex: 0,
+      explanation: 'Strict descending check order (`>= 90` BEFORE `>= 50`) prevents lower bounds swallowing top scores!'
+    },
+    glossary: [
+      { term: 'Trace Table', meaning: 'Step-by-step grid recording variable values after every line executes dry on paper.', example: 'Cols: Step | lives | score -> tracks mutations cleanly.' },
+      { term: 'Exterior Turn Angle', meaning: 'Angle rotated outward on each polygon vertex (`360° ÷ sides`).', example: 'Triangle exterior turn = `360° ÷ 3 = 120°`.' },
+      { term: 'Initialisation Bug', meaning: 'Forgetting to reset variables, visibility, pen, or start positions prior to entering game loops.', example: 'Forgetting `Pen Down` before loop skips edge #1!' },
+      { term: 'Boundary Error', meaning: 'Fragile `==` equality checks or misordered `< / >=` thresholds failing edge inputs.', example: 'Using `>= 10` instead of fragile `== 10`.' }
+    ],
+    paragraphs: [
+      'Logical reasoning means stepping through code dry on paper with a trace table—tracking each variable and position line by line—to predict exact bugs before even touching Run.',
+      'When programming regular polygons in Scratch or Logo, the exterior turn angle multiplies with sides to complete one 360° spin (Sides × Exterior Turn = 360°), so triangles turn 120° rather than interior 60°.',
+      'Every clean program needs proper initialisation before loops start—resetting scores to zero, positioning sprites cleanly, and calling Pen Down outside repeat loops.',
+      'Comparing exact equality (= 10) inside games causes missed triggers when variables skip straight from 9 to 11; defensive inequalities (>= 10) and ordered If / Else chains keep complex logic airtight.'
+    ],
+    keyWords: ['trace table', 'exterior turn', 'initialisation', '360°', 'refactoring'],
+    questions: [
+      {
+        id: 'y6_db_q01', tier: 1, interactionMode: 'mcq',
+        promptText: 'Which loop script draws a closed **equilateral triangle** cleanly returning your sprite back to start?',
+        payload: {
+          options: [
+            { id: 'A', label: '`Repeat 3 [Move 80, Turn Right 120°]`' },
+            { id: 'B', label: '`Repeat 3 [Move 80, Turn Right 60°]`' },
+            { id: 'C', label: '`Repeat 4 [Move 80, Turn Right 90°]`' },
+            { id: 'D', label: '`Repeat 3 [Turn Right 360°]`' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Check Point 2: Sides × Exterior Turn = 360°!', 'Interior angle = 60°, YET how far must the sprite pivot OUTSIDE along its straight path?!', '360° ÷ 3 = 120° exterior turn!'],
+        explanation: 'Turtle geometry uses exterior turns (`180° - 60° = 120°`) summing to 360°.'
+      },
+      {
+        id: 'y6_db_q02', tier: 1, interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the two-word phrase in point 1 naming the structured paper grid programmers fill in to track variables line by line.',
+        payload: { paraCue: 'Point 1', acceptedAnswers: ['trace table'] },
+        hints: ['Look closely near the middle of Point 1.', 'Helps programmers "trace" variables across a dry-run...', '"trace table" tracks values row by row cleanly!'],
+        explanation: 'Trace tables externalise program state chronologically so hidden bugs pop out clearly.'
+      },
+      {
+        id: 'y6_db_q03', tier: 1, interactionMode: 'cloze',
+        promptText: 'Identify the clean rule keeping Round 2 starts reliable across games and turtle drawings:',
+        payload: {
+          sentenceParts: ['Setting starting positions, resetting `score = 0`, and snapping `Pen Down` cleanly ', ' prevents leftover Round 1 ink or scores ruining Round 2.'],
+          options: ['before loops start', 'randomly inside Forever jaws', 'strictly after Game Over', 'only inside comments'],
+          answer: 'before loops start'
+        },
+        hints: ['Check Point 3 carefully!', 'When must initialisation (`set score = 0`, `Pen Down`) execute?', 'Cleanly BEFORE entering game or drawing loops!'],
+        explanation: 'Pre-loop initialisation ensures deterministic fresh behaviour on every run.'
+      },
+      {
+        id: 'y6_db_q04', tier: 1, interactionMode: 'mcq',
+        promptText: 'Dry-run this mini trace carefully:\n`lives = 5`\n`Repeat 3 [ change lives by -1 ]`\n`Say lives`\nWhat number appears at `Say lives`?',
+        payload: {
+          options: [
+            { id: 'A', label: '3' },
+            { id: 'B', label: '4' },
+            { id: 'C', label: '2' },
+            { id: 'D', label: '8' }
+          ],
+          answer: 'C'
+        },
+        hints: ['Start row: `lives = 5`. Subtract 1 across 3 clean loop steps!', '5 -> 4 -> 3 -> ?', 'After 3 decreases, `lives = 2`!'],
+        explanation: 'Trace step-by-step: 5 - 1(1) = 4, -1(2) = 3, -1(3) = 2.'
+      },
+      {
+        id: 'y6_db_q05', tier: 2, interactionMode: 'mcq',
+        promptText: 'Priya wants to code a regular **pentagon (5 equal sides)**. Using `Sides × Exterior Turn = 360°`, what exterior turn angle completes all 5 sides cleanly?',
+        payload: {
+          options: [
+            { id: 'A', label: '108°' },
+            { id: 'B', label: '72° (360° ÷ 5)' },
+            { id: 'C', label: '60° (draws a hexagon instead)' },
+            { id: 'D', label: '90° (draws a square corner)' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Compute `360° ÷ 5` cleanly!', 'Notice 108° is the INTERIOR angle inside the pentagon—turning 108° over-turns!', '360 ÷ 5 = 72°!'],
+        explanation: 'Dividing full rotation `360°` by 5 sides yields `72°` exterior turn per corner.'
+      },
+      {
+        id: 'y6_db_q06', tier: 2, interactionMode: 'mcq',
+        promptText: 'Spot the subtle initialisation bug in a 5-point star script (`Pen Up` ran right beforehand!):\n`Repeat 5 [ Move 60 -> Pen Down -> Turn Right 144° ]`.\nWhy do ONLY 4 of the 5 star points appear inked on screen?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Because Pen Down toggles ink off again on even passes' },
+            { id: 'B', label: 'Because stars always use 6 points in Scratch' },
+            { id: 'C', label: 'Because `144° × 5` fails to equal 720°' },
+            { id: 'D', label: 'On cycle 1, `Move 60` ran BEFORE `Pen Down`, gliding invisibly across the first edge without ink!' }
+          ],
+          answer: 'D'
+        },
+        hints: ['Walk Iteration #1 slowly with `Pen` initially UP!', 'Step 1: `Move 60` (pen STILL UP!! blank space!). Step 2: `Pen Down`!', 'Dragging `Pen Down` OUTSIDE directly above `Repeat 5` inks edge #1 cleanly!'],
+        explanation: 'Putting state setup inside loop bodies after movement causes a classic cycle-1 missed draw.'
+      },
+      {
+        id: 'y6_db_q07', tier: 2, interactionMode: 'cloze',
+        promptText: 'Prevent boundary equality skips (`9 -> 11`) cleanly:',
+        payload: {
+          sentenceParts: ['If bonus powerups jump `score` by +2 from 9 straight to 11, using `IF score == 10 THEN Unlock Boss` skips cleanly past 10—writing ', ' catches every win!'],
+          options: ['IF score >= 10 THEN Unlock Boss', 'IF score == 0 THEN Unlock Boss', 'IF score < 1 THEN Unlock Boss', 'Repeat 10 forever'],
+          answer: 'IF score >= 10 THEN Unlock Boss'
+        },
+        hints: ['Check Point 4 cleanly!', 'Does 11 satisfy `== 10`? False! Does 11 satisfy `>= 10`?', 'Inequalities (`>=`) defend against multi-point step jumps!'],
+        explanation: 'Defensive inequality checks (`>=` or `<=`) eliminate exact-step overshoot bugs.'
+      },
+      {
+        id: 'y6_db_q08', tier: 3, interactionMode: 'mcq',
+        promptText: 'Trace this **nested polygon** script:\n`Repeat 10 { Repeat 4 [Move 40, Turn 90°]; Turn 36° }`.\nWhat geometric pattern fills the stage?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Ten triangles stacked vertically' },
+            { id: 'B', label: 'One straight diagonal line disappearing off stage' },
+            { id: 'C', label: 'Fourteen disjoint dots' },
+            { id: 'D', label: 'A symmetrical crystal mandala built from 10 squares each rotated cleanly 36° (total outer spin 360°)' }
+          ],
+          answer: 'D'
+        },
+        hints: ['Inner loop draws ONE crisp square (`4 × 90°`); then outer loop pivots `36°` ten times (`10 × 36° = 360°`)!', 'Every cycle adds a rotated square cleanly round the centre!', '10 rotated squares form radial spirograph artwork!'],
+        explanation: 'Combining inner polygon loops with outer rotational increments generates radial geometric symmetry.'
+      },
+      {
+        id: 'y6_db_q09', tier: 3, interactionMode: 'mcq',
+        promptText: 'Check this buggy badge awarder when a high scorer reaches `95`:\n`IF score >= 50 THEN badge = "Bronze"`\n`ELSE IF score >= 80 THEN badge = "Silver"`\n`ELSE IF score >= 90 THEN badge = "Gold"`\nOops—`95` leaves with **Bronze**! Why and how do you fix it?',
+        payload: {
+          options: [
+            { id: 'A', label: '`95 >= 50` tested true FIRST and exited the `ELSE` ladder immediately—order strictest highest checks FIRST (`>= 90` -> `>= 80` -> `>= 50`)!' },
+            { id: 'B', label: 'Because Gold badges don’t work with numbers above 90' },
+            { id: 'C', label: 'Because computers run lines randomly bottom to top' },
+            { id: 'D', label: 'Delete ELSE completely and keep Bronze last only' }
+          ],
+          answer: 'A'
+        },
+        hints: ['Check Mini Check and Deep Dive 3!', 'In an `IF / ELSE IF` ladder, execution picks the VERY FIRST branch testing True and skips the rest!', 'Put narrowest highest threshold (`>= 90`) right at the top!'],
+        explanation: 'Mutually exclusive threshold ladders must evaluate strictest intervals before broader overlaps.'
+      },
+      {
+        id: 'y6_db_q10', tier: 3, interactionMode: 'mcq',
+        promptText: 'Spot the subtle **infinite loop trap** in this timer script:\n`timer = 10`\n`Repeat until timer == 0 { timer = 10; wait 1s; change timer by -1 }`\nWhy will `"Time Up!"` below the loop NEVER execute?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Because subtracting 1 from 10 turns positive' },
+            { id: 'B', label: 'Because Scratch refuses counting down from 10' },
+            { id: 'C', label: 'Initialising `timer = 10` accidentally INSIDE the loop wipes progress every tick (`10 -> 9 -> 10`), never reaching 0!' },
+            { id: 'D', label: 'Because loops require Green Flag colours' }
+          ],
+          answer: 'C'
+        },
+        hints: ['Trace `timer` inside cycle 1, then cycle 2!', 'Line 1 INSIDE loop immediately forces `timer` straight back to `10` over and over!', 'Initialisation (`timer = 10`) belongs ONCE strictly BEFORE entering loops!'],
+        explanation: 'Re-initialising loop progress variables inside the body creates non-terminating loops.'
+      },
+      {
+        id: 'y6_db_q11', tier: 2, interactionMode: 'find-and-copy',
+        promptText: 'Find and copy the two-word geometric phrase in point 2 describing the outside corner turn satisfying `Sides × Exterior Turn = 360°`.',
+        payload: { paraCue: 'Point 2', acceptedAnswers: ['exterior turn'] },
+        hints: ['Check the middle of Point 2 carefully.', 'Not the inside interior angle—the outside...', '"exterior turn" sums to 360° around closed loops!'],
+        explanation: 'Closed polygon paths rotate a cumulative 360° across exterior vertex turns.'
+      },
+      {
+        id: 'y6_db_q12', tier: 3, interactionMode: 'mcq',
+        promptText: 'Look at a space-invaders script where **Red, Green, and Blue Enemy Aliens** ALL copy-paste identical 12-block edge-bounce routines cleanly. When you change screen edge margin from `20` to `35`, Red gets updated while programmers forget Green & Blue—breaking gameplay! Which clean engineering habit prevents this?',
+        payload: {
+          options: [
+            { id: 'A', label: 'Copy-pasting the same bugs into 12 more sprites' },
+            { id: 'B', label: '**Refactoring / Abstraction**: wrap shared bounce logic into ONE reusable custom block (`My Blocks -> Bounce Edge`) so fixing one spot fixes all enemies cleanly!' },
+            { id: 'C', label: 'Turning off alien colours so nobody sees bugs' },
+            { id: 'D', label: 'Deleting variables cleanly across every level' }
+          ],
+          answer: 'B'
+        },
+        hints: ['Remember DRY ("Don’t Repeat Yourself"): group repeated steps into one shared procedure!', 'One custom reusable helper block (`My Blocks -> Bounce Edge`) acts like a single control centre—fix once, fix everywhere!', 'Clean modular procedures beat tangled copy-paste bugs!'],
+        explanation: 'Extracting shared procedures eliminates duplicate-logic drift and eases debugging.'
+      }
+    ]
+  },
+
+  // =========================================================================
+  // UNIT 4 — Y6 Internet Packets & Search Engine Ranking
   // =========================================================================
   {
     id: 'comp_unit_y6_internet_search',
@@ -280,17 +759,17 @@ export const Y6_COMPUTING_UNITS = [
     miniCheck: {
       question: 'Suppose a single digital photo chops into 4 Packets (`1/4, 2/4, 3/4, 4/4`) travelling from London to Edinburgh. Packet 3 detours slightly through Leeds and arrives AFTER Packet 4 (`1, 2, 4, 3`). What happens on your screen?',
       options: [
-        'Because packets carry exact sequence numbers (`3/4`), your computer cleanly re-sorts `1, 2, 3, 4` before rendering the unscrambled photo.',
+        'Your tablet catches fire immediately.',
         'The top edge of the photo swaps permanently below the bottom.',
-        'Your tablet catches fire immediately.'
+        'Because packets carry exact sequence numbers (`3/4`), your computer cleanly re-sorts `1, 2, 3, 4` before rendering the unscrambled photo.'
       ],
-      correctIndex: 0,
+      correctIndex: 2,
       explanation: 'Packet sequence tags guarantee reliable ordered assembly regardless of which physical cable paths packets took!'
     },
     glossary: [
       { term: 'Data Packet', meaning: 'Small standardised slice of digital file carrying source/target IP addresses and sequence tag for routing.', example: 'A video call streams thousands of tiny live packets smoothly.' },
       { term: 'Router', meaning: 'Smart network crossroads machine reading packet IP destinations and picking optimal forward paths.', example: 'Home Wi-Fi routers link tablets onto broadband fibre.' },
-      { term: 'Web Crawler / Index', meaning: 'Automated bot cataloging pages ahead of searches so keywords match in milliseconds.', example: 'Crawlers follow hyperlinks like book references.' },
+      { term: 'Web Crawler / Index', meaning: 'Automated bot cataloguing pages ahead of searches so keywords match in milliseconds.', example: 'Crawlers follow hyperlinks like book references.' },
       { term: 'HTTPS', meaning: 'Encrypted secure web protocol locking browsing privacy with a padlock icon against eavesdropping.', example: 'Never type passwords onto plain unencrypted sites!' }
     ],
     paragraphs: [
@@ -304,7 +783,7 @@ export const Y6_COMPUTING_UNITS = [
       {
         id: 'y6_is_q01', tier: 1, interactionMode: 'mcq',
         promptText: 'Who invented the World Wide Web hypertext system (HTML, URLs, HTTP) in 1989 and shared it freely for global collaboration?',
-        payload: { options: [{ id: 'A', label: 'Sir Tim Berners-Lee' }, { id: 'B', label: 'Emperor Hadrian' }, { id: 'C', label: 'William Harvey' }, { id: 'D', label: 'Alfred the Great' }], answer: 'A' },
+        payload: { options: [{ id: 'A', label: 'Emperor Hadrian' }, { id: 'B', label: 'Sir Tim Berners-Lee' }, { id: 'C', label: 'William Harvey' }, { id: 'D', label: 'Alfred the Great' }], answer: 'B' },
         hints: ['Check Deep Dive 1 and Did You Know!', 'A British computer scientist working at CERN in 1989!', 'Sir Tim Berners-Lee created the WWW!'],
         explanation: 'Tim Berners-Lee unified hypertext, URLs, and HTTP openly in 1989–1993.'
       },
@@ -331,25 +810,25 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'What is a **web crawler** bot doing inside a search engine company’s data centres BEFORE you ever open a browser?',
         payload: {
           options: [
-            { id: 'A', label: 'Following hyperlinks endlessly across public webpages to build and refresh the fast searchable Index' },
+            { id: 'A', label: 'Drawing circuit symbols automatically' },
             { id: 'B', label: 'Physically sweeping cobwebs off broadband routers' },
             { id: 'C', label: 'Reading personal private homework journals offline' },
-            { id: 'D', label: 'Drawing circuit symbols automatically' }
+            { id: 'D', label: 'Following hyperlinks endlessly across public webpages to build and refresh the fast searchable Index' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Check Point 3 carefully!', 'Can one search server read 2 billion pages fresh at the exact moment you press Enter? No—it queries its pre-built Index!', 'Crawlers scan and index keywords ahead of queries!'],
         explanation: 'Crawlers map public hyperlinks into massive inverted Indexes enabling sub-second results.'
       },
       {
         id: 'y6_is_q05', tier: 2, interactionMode: 'mcq',
-        promptText: 'Suppose storm damage cuts a key router cable between Birmingham and London. Why does internet traffic usually STILL get through quickly rather than dying cleanly across the whole country?',
+        promptText: 'Suppose storm damage cuts a key router cable between Birmingham and London. Why does internet traffic usually STILL get through quickly rather than failing across the whole country?',
         payload: {
           options: [
             { id: 'A', label: 'Packets dynamically re-route across alternate healthy mesh paths through Manchester or Bristol routers until arriving intact' },
-            { id: 'B', label: 'Because internet messages walk through stone aqueducts' },
-            { id: 'C', label: 'Because Wi-Fi waves jump cleanly directly from Birmingham to Tokyo without wires' },
-            { id: 'D', label: 'Because packets freeze politely until next summer' }
+            { id: 'B', label: 'Because every webpage already lives cached inside home laptops before opening browsers' },
+            { id: 'C', label: 'Because switches switch off packet sequence numbers until cables get welded' },
+            { id: 'D', label: 'Because routers queue stalled packets cleanly for 24 hours without dropping any connections' }
           ],
           answer: 'A'
         },
@@ -361,12 +840,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'When typing a search query to research *"Roman roads KS2"*, why does adding specific precise terms (`Roman cambered roads construction KS2 BBC`) find better pages than just typing `"roads"`?',
         payload: {
           options: [
-            { id: 'A', label: 'Specific descriptive keywords narrow the search index match sharply away from millions of car traffic or road-repair advert hits' },
+            { id: 'A', label: 'Because search engines ignore every query shorter than 3 words' },
             { id: 'B', label: 'Because typing five words speeds up home router Wi-Fi electricity' },
-            { id: 'C', label: 'Because search engines ignore every query shorter than 3 words' },
+            { id: 'C', label: 'Specific descriptive keywords narrow the search index match sharply away from millions of car traffic or road-repair advert hits' },
             { id: 'D', label: 'Because long searches disable web crawlers globally' }
           ],
-          answer: 'A'
+          answer: 'C'
         },
         hints: ['How many irrelevant pages match the plain single word `"roads"` (motorways, maps, shops, tyres)?!', 'Targeted domain words isolate exact KS2 educational matches cleanly!', 'Effective search skills pick discriminating keywords!'],
         explanation: 'Targeted search terms boost precision inside vast keyword indexes.'
@@ -383,7 +862,7 @@ export const Y6_COMPUTING_UNITS = [
         explanation: 'DNS maps readable domain names into routable numerical IP addresses.'
       },
       {
-        id: 'y6_is_q08', tier: 2, interactionMode: 'mcq',
+        id: 'y6_is_q08', tier: 3, interactionMode: 'mcq',
         promptText: 'Look carefully at a web browser bar: what does the padlock icon + `HTTPS://` at the front of an address guarantee (and what does it NOT guarantee)?',
         payload: {
           options: [
@@ -402,12 +881,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'How did early Google PageRank change search results compared with simple 1990s keyword-counting indexes that spammers tricked by pasting `"games free toys"` invisibly 500 times white-on-white at page bottoms?',
         payload: {
           options: [
-            { id: 'A', label: 'It weighed how many reputable trusted independent websites linked IN to a page—not just how often a page repeated words on itself!' },
-            { id: 'B', label: 'It required web pages to print only white background words' },
+            { id: 'A', label: 'It required web pages to print only white background words' },
+            { id: 'B', label: 'It weighed how many reputable trusted independent websites linked IN to a page—not just how often a page repeated words on itself!' },
             { id: 'C', label: 'It let companies bid money solely for #1 organic encyclopaedia rank' },
             { id: 'D', label: 'It turned routers off every Tuesday afternoon' }
           ],
-          answer: 'A'
+          answer: 'B'
         },
         hints: ['Compare repeating your own name 500 times loudly vs respected universities and museums pointing citations TO your site!', 'Trusted incoming citations measure reputation far better than keyword stuffing!', 'Link-authority signals defeated naive hidden-word spam.'],
         explanation: 'Inbound citation weighting values peer endorsement above manipulable self-repeated keywords.'
@@ -417,18 +896,18 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'When a Year 6 class sends an email via their school mail app to a museum curator, which underlying infrastructure actually transports it across towns, and why doesn’t blocking web browsers stop email apps?',
         payload: {
           options: [
-            { id: 'A', label: 'Email uses dedicated mail protocols running directly across the underlying Internet network, independently of World Wide Web pages' },
+            { id: 'A', label: 'Because email travels solely through sound speakers' },
             { id: 'B', label: 'Because every email sits physically inside printer paper drawers' },
             { id: 'C', label: 'Because the World Wide Web carries the entire Internet inside laptops' },
-            { id: 'D', label: 'Because email travels solely through sound speakers' }
+            { id: 'D', label: 'Email uses dedicated mail protocols running directly across the underlying Internet network, independently of World Wide Web pages' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Reinforce Point 1 cleanly: Internet = shared underlying road system; WWW (HTTP) AND Email (SMTP/IMAP) AND Voice Calls run as distinct services on top!', 'Disabling one web app leaves the underlying packet network functioning for other services!', 'Distinguishing infrastructure from applications deepens systems thinking!'],
         explanation: 'The Internet provides shared transport enabling distinct upper protocols—Web, Email, VoIP, and file transfer.'
       },
       {
-        id: 'y6_is_q11', tier: 3, interactionMode: 'find-and-copy',
+        id: 'y6_is_q11', tier: 2, interactionMode: 'find-and-copy',
         promptText: 'Find and copy the two words in point 2 stating what every data packet carries to ensure routers send it to the right destination computer.',
         payload: { paraCue: 'Point 2', acceptedAnswers: ['ip addresses', 'destination ip addresses'] },
         hints: ['Read Point 2 closely.', 'Stands for Internet Protocol numeric label!', '"IP addresses" identify sender and target ends accurately.'],
@@ -439,12 +918,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Notice web crawlers obey a gentle etiquette file (`robots.txt`) on websites asking bots NOT to index private admin pages or password login forms. Why shouldn’t web crawlers scan private bank accounts into public Search Indexes?',
         payload: {
           options: [
-            { id: 'A', label: 'Private login pages belong strictly to authorised individuals rather than public searches—respecting privacy boundaries protects people’s data' },
+            { id: 'A', label: 'Because bank routers unplug cables before crawling' },
             { id: 'B', label: 'Because search engine servers cannot process numeric digits' },
-            { id: 'C', label: 'Because bank routers unplug cables before crawling' },
+            { id: 'C', label: 'Private login pages belong strictly to authorised individuals rather than public searches—respecting privacy boundaries protects people’s data' },
             { id: 'D', label: 'Because private pages lack IP addresses cleanly' }
           ],
-          answer: 'A'
+          answer: 'C'
         },
         hints: ['Public web pages (`Wikipedia`, `BBC`) welcome indexing cleanly; private messages, doctors’ portals, and bank pages stay locked behind authentication!', 'Boundaries protect human privacy across shared public networks.', 'Crawlers respect access controls and privacy gates!'],
         explanation: 'Search indexing covers public accessible documents while authentication protects private records.'
@@ -453,7 +932,7 @@ export const Y6_COMPUTING_UNITS = [
   },
 
   // =========================================================================
-  // UNIT 6 — Y6 DIGITAL CITIZENSHIP, PRIVACY & SCAMS
+  // UNIT 5 — Y6 Digital Privacy, Phishing & Fact-Checking
   // =========================================================================
   {
     id: 'comp_unit_y6_citizenship',
@@ -494,7 +973,7 @@ export const Y6_COMPUTING_UNITS = [
     myths: [
       {
         myth: 'Any picture showing right on Google Images belongs cleanly to anyone for free without asking.',
-        truth: 'Most photos remain protected copyright works by photographers—look for open/Creative Commons licenses and credit creators respectfully!'
+        truth: 'Most photos remain protected copyright works by photographers—look for open/Creative Commons licences and credit creators respectfully!'
       },
       {
         myth: 'Lookalike messages greeting you politely with official logos MUST be genuine.',
@@ -504,11 +983,11 @@ export const Y6_COMPUTING_UNITS = [
     miniCheck: {
       question: 'Look closely at these two sender web links for an urgent parcel message. Which raises immediate **phishing** red flags?\n1. `royalmail.com/track`\n2. `r0yal-mail-parcel-urgent-fee.xyz/pay`',
       options: [
-        'Link 2 (`r0yal` uses zero `0`, extra weird hyphens, `.xyz`, and demands urgent fees!)',
         'Link 1 (`royalmail.com`)',
+        'Link 2 (`r0yal` uses zero `0`, extra weird hyphens, `.xyz`, and demands urgent fees!)',
         'Both are safe if an envelope image appears'
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation: 'Typosquatting (`0` instead of `o`), extra panicked words, and weird unknown `.xyz` domain endings scream fake phishing!'
     },
     glossary: [
@@ -520,7 +999,7 @@ export const Y6_COMPUTING_UNITS = [
     paragraphs: [
       'Protect digital accounts using unique, lengthy 3-random-word passphrases rather than guessable birthdays or reused shortcuts—paired with privacy locks and parental 2-step approval.',
       'Phishing scams imitate real brands, games, or deliveries using fake urgency ("Act in 60 seconds!") and lookalike domains (`0` swapped for `o`) to steal logins or trick clicks.',
-      'Just as writers cite books, digital citizens respect copyright: check usage licenses (such as open Creative Commons) and credit original artists rather than taking copyrighted media blindly.',
+      'Just as writers cite books, digital citizens respect copyright: check usage licences (such as open Creative Commons) and credit original artists rather than taking copyrighted media blindly.',
       'Wise researchers verify online headlines by examining author expertise, publication date, evidence, and cross-checking 2–3 reputable sources before believing or sharing shocking posts.'
     ],
     keyWords: ['passphrase', 'phishing', 'copyright', 'Creative Commons', 'fact-checking'],
@@ -563,14 +1042,14 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'What three clues expose a suspicious phishing email or game chat popup quickly?',
         payload: {
           options: [
-            { id: 'A', label: 'Artificial urgent panic threats, mis-spelled sender domain addresses, and demands asking straight for private logins or fees' },
-            { id: 'B', label: 'Clean quiet spelling, trusted parent conversation, and official `.gov.uk` school email' },
+            { id: 'A', label: 'Clean quiet spelling, trusted parent conversation, and official `.gov.uk` school email' },
+            { id: 'B', label: 'Artificial urgent panic threats, mis-spelled sender domain addresses, and demands asking straight for private logins or fees' },
             { id: 'C', label: 'Correct grammar paired with zero clickable links' },
             { id: 'D', label: 'Three random words stored securely in memory' }
           ],
-          answer: 'A'
+          answer: 'B'
         },
-        hints: ['Check Point 2 + Deep Dive 2 carefully!', 'Scammers panic targets so they click fast before pausing to inspect domain spelling!', 'Option A spots classic red flags accurately!'],
+        hints: ['Check Point 2 + Deep Dive 2 carefully!', 'Scammers panic targets so they click fast before pausing to inspect domain spelling!', 'Spotting fake deadlines + dodgy URLs + login asks catches classic phishing quickly!'],
         explanation: 'Fake deadlines + dodgy lookalike URLs + credential grabs signal phishing.'
       },
       {
@@ -578,18 +1057,18 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Why is reusing your ONE favourite strong password (`MangoCloudRocket!`) across 12 different games and quizzes still risky?',
         payload: {
           options: [
-            { id: 'A', label: 'If just ONE tiny minor site suffers a data leak, attackers automatically try that leaked email + password across all your other accounts ("credential stuffing")' },
+            { id: 'A', label: 'Because routers limit passwords to 1 use worldwide' },
             { id: 'B', label: 'Because tablets forget passwords if typed on multiple days' },
             { id: 'C', label: 'Because `MangoCloudRocket!` works only on Mondays' },
-            { id: 'D', label: 'Because routers limit passwords to 1 use worldwide' }
+            { id: 'D', label: 'If just ONE tiny minor site suffers a data leak, attackers automatically try that leaked email + password across all your other accounts ("credential stuffing")' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Compare using one single physical house key for your bedroom, bike lock, bank safe, AND school locker—if someone copies the bike key once, everything opens!', 'Unique passphrases per important account prevent domino breaches!', 'Adding 2-Factor authentication stops thieves even harder!'],
         explanation: 'Separate passphrases prevent one weak breach cascading into total account compromise.'
       },
       {
-        id: 'y6_dc_q06', tier: 2, interactionMode: 'mcq',
+        id: 'y6_dc_q06', tier: 3, interactionMode: 'mcq',
         promptText: 'Maya spots an edited photo online claiming *"Giant purple octopus spotted swimming up the River Thames right past Big Ben today!"* She wants to check whether it’s genuine news or an April Fool/AI edit. What is her smartest check?',
         payload: {
           options: [
@@ -624,12 +1103,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Think carefully about **privacy defaults** in a new sports fitness or social game app: why does keeping exact GPS Location ("Live Maps") turned OFF protect primary-age children?',
         payload: {
           options: [
-            { id: 'A', label: 'Live GPS pins reveal your exact home bedroom, walking route to school, and daily schedule transparently to outsiders' },
-            { id: 'B', label: 'Because GPS disables battery power inside bedrooms' },
-            { id: 'C', label: 'Because maps turn upside down near Greenwich Meridian' },
-            { id: 'D', label: 'Because apps use less RAM only when private' }
+            { id: 'A', label: 'Because GPS receivers overheat Wi-Fi routers when turned on indoors' },
+            { id: 'B', label: 'Because GPS tracking automatically uploads every stored family photo to search indexes' },
+            { id: 'C', label: 'Because setting maps private forces apps to encrypt usernames with 2-Factor keys' },
+            { id: 'D', label: 'Live GPS pins reveal your exact home doorstep, walking route to school, and daily routine transparently to outsiders' }
           ],
-          answer: 'A'
+          answer: 'D'
         },
         hints: ['Imagine tagging a morning jog photo every weekday ending at the same doorstep!', 'Minimising metadata and disabling live location sharing prevents real-world tracking!', 'Only share live GPS temporarily with close trusted family when genuinely needed.'],
         explanation: 'Restricting live geolocation and photo EXIF metadata safeguards physical whereabouts.'
@@ -639,12 +1118,12 @@ export const Y6_COMPUTING_UNITS = [
         promptText: 'Why do free "personality quiz games" (`Find out which Hogwarts cookie matches your birth month—just type your pet’s name, street you grew up on, and mother’s middle name!`) actually endanger real digital security?',
         payload: {
           options: [
-            { id: 'A', label: 'They quietly farm common bank/account **security questions** (`first pet`, `childhood street`, `mother’s maiden name`) disguised as harmless fun!' },
-            { id: 'B', label: 'Because quizzes use copyrighted Harry Potter spelling words' },
-            { id: 'C', label: 'Because cookies slow CPUs inside laptops down' },
-            { id: 'D', label: 'Because binary digits disappear on Fridays' }
+            { id: 'A', label: 'Because browser quizzes bypass HTTPS padlocks by turning cookies into binary scripts' },
+            { id: 'B', label: 'Because personality quizzes violate Creative Commons licences by borrowing quiz questions' },
+            { id: 'C', label: 'They quietly farm common bank/account **security questions** (`first pet`, `childhood street`, `mother’s maiden name`) disguised as harmless fun!' },
+            { id: 'D', label: 'Because typing birth dates stores unencrypted IP addresses in public DNS tables' }
           ],
-          answer: 'A'
+          answer: 'C'
         },
         hints: ['WHOA—LOOK AT THOSE THREE QUIZ PROMPTS: first pet + street + mother’s name!!', 'Where have adults seen those exact three prompts?! Account recovery ("Forgot Password?") questions!!', 'Social-engineering quizzes trick families into giving away recovery secrets publicly!'],
         explanation: 'Viral data-harvesting memes often collect classic account-recovery answers under playful disguises.'
@@ -655,9 +1134,9 @@ export const Y6_COMPUTING_UNITS = [
         payload: {
           options: [
             { id: 'A', label: 'Plagiarism (presenting others’ wording as your own) AND omitting clear source citations—pupils should summarise in their own words and cite sources!' },
-            { id: 'B', label: 'Forgetting to pay Wikipedia monthly rent' },
-            { id: 'C', label: 'Using HTTPS encryption improperly' },
-            { id: 'D', label: 'Picking non-Boolean search terms' }
+            { id: 'B', label: 'Assuming non-commercial homework searches automatically forfeit school internet filtering' },
+            { id: 'C', label: 'Using HTTPS encryption rather than plain HTTP bookmarks when citing sources' },
+            { id: 'D', label: 'Uploading raw text straight into spreadsheets before running Creative Commons checks' }
           ],
           answer: 'A'
         },
@@ -665,23 +1144,23 @@ export const Y6_COMPUTING_UNITS = [
         explanation: 'Open licensing still requires attribution and authentic personal synthesis rather than copy-paste plagiarism.'
       },
       {
-        id: 'y6_dc_q11', tier: 3, interactionMode: 'find-and-copy',
+        id: 'y6_dc_q11', tier: 2, interactionMode: 'find-and-copy',
         promptText: 'Find and copy the single legal word in point 3 protecting creators’ original stories, images, music, and code.',
         payload: { paraCue: 'Point 3', acceptedAnswers: ['copyright'] },
         hints: ['Read the first half of Point 3.', 'Literally the legal RIGHT to control *copying* original creative work!', '"copyright" applies automatically upon creation.'],
-        explanation: 'Copyright encourages creative industries while Creative Commons licenses allow gracious open reuse.'
+        explanation: 'Copyright encourages creative industries while Creative Commons licences allow gracious open reuse.'
       },
       {
         id: 'y6_dc_q12', tier: 3, interactionMode: 'mcq',
         promptText: 'Think about **algorithmic "Echo Chambers"** when searching/watching online videos: notice if you click 2 skateboarding crash videos once, video feeds suddenly flood ONLY dramatic crash clips all week—making streets look terrifying! Why should Year 6 readers stay aware of recommendation algorithms?',
         payload: {
           options: [
-            { id: 'A', label: 'Recommendation algorithms maximise watch-time by showing repetitive extreme slices matching your last click rather than balanced real-world proportions' },
-            { id: 'B', label: 'Because internet routers delete peaceful clips after 10 minutes' },
+            { id: 'A', label: 'Because internet routers delete peaceful clips after 10 minutes' },
+            { id: 'B', label: 'Recommendation algorithms maximise watch-time by showing repetitive extreme slices matching your last click rather than balanced real-world proportions' },
             { id: 'C', label: 'Because computers only know skateboarding crashes in UK computing' },
             { id: 'D', label: 'Because video platforms disable keyboards automatically' }
           ],
-          answer: 'A'
+          answer: 'B'
         },
         hints: ['Think how recommendation ranking chases clicks and attention rather than neutral truth!', 'Seeing 50 extreme thumbnails creates false distorted impressions of everyday reality!', 'Actively seeking diverse reliable sources breaks algorithm filter bubbles!'],
         explanation: 'Understanding recommendation bias empowers balanced independent media consumption.'
