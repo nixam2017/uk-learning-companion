@@ -189,11 +189,35 @@ export function mergeWorkspaces(localWs, remoteWs) {
     ws?.evaluationHistoryByProfile?.[pid]?.length ||
     ws?.pausedSessionByProfile?.[pid]
   );
+  const lastActivityTs = (ws, pid) => {
+    let maxTs = Number(ws?.pausedSessionUpdatedAt?.[pid]) || 0;
+    for (const m of Object.values(ws?.masteryByProfile?.[pid] || {})) {
+      maxTs = Math.max(maxTs, Number(m?.lastAssessedAt) || 0);
+    }
+    for (const s of ws?.sprintHistoryByProfile?.[pid] || []) {
+      maxTs = Math.max(maxTs, Number(s?.at) || 0);
+    }
+    for (const ev of ws?.evaluationHistoryByProfile?.[pid] || []) {
+      maxTs = Math.max(maxTs, Number(ev?.at) || 0);
+    }
+    return maxTs;
+  };
+  const isStarterName = name => name === 'Year 3 Explorer' || name === 'Year 6 Explorer';
   const isUntouchedStarter = (ws, p) => (
     (Number(p.updatedAt) || 0) === 0 &&
     !hasProfileActivity(ws, p.id) &&
-    (p.name === 'Year 3 Explorer' || p.name === 'Year 6 Explorer')
+    isStarterName(p.name)
   );
+
+  // Prune orphaned data for tombstoned profiles unless active recreation beats deletion
+  const pruneProfileMaps = pid => {
+    delete merged.masteryByProfile?.[pid];
+    delete merged.sprintHistoryByProfile?.[pid];
+    delete merged.evaluationHistoryByProfile?.[pid];
+    delete merged.recentlySeenByProfile?.[pid];
+    delete merged.pausedSessionByProfile?.[pid];
+    delete merged.pausedSessionUpdatedAt?.[pid];
+  };
 
   const profById = new Map();
   const candidates = [
@@ -204,7 +228,11 @@ export function mergeWorkspaces(localWs, remoteWs) {
     if (!p?.id) continue;
     const delTs = deletedProfiles[p.id] || 0;
     const untouched = isUntouchedStarter(ws, p);
-    if (delTs > 0 && (delTs > (Number(p.createdAt) || 0) || untouched)) continue;
+    const latestOwnTs = Math.max(Number(p.createdAt) || 0, Number(p.updatedAt) || 0, lastActivityTs(ws, p.id));
+    if (delTs > 0 && (delTs >= latestOwnTs || untouched || ((Number(p.updatedAt) || 0) === 0 && isStarterName(p.name)))) {
+      pruneProfileMaps(p.id);
+      continue;
+    }
 
     const prevEntry = profById.get(p.id);
     if (!prevEntry) {
@@ -219,14 +247,30 @@ export function mergeWorkspaces(localWs, remoteWs) {
       } else {
         const prevUp = Number(prev.updatedAt) || 0;
         const curUp = Number(p.updatedAt) || 0;
-        if (curUp > prevUp || (curUp === prevUp && (Number(p.createdAt) || 0) >= (Number(prev.createdAt) || 0))) {
+        if (curUp > prevUp) {
           profById.set(p.id, { ws, p: { ...prev, ...structuredClone(p) } });
+        } else if (curUp === prevUp) {
+          const prevCustomName = !isStarterName(prev.name);
+          const curCustomName = !isStarterName(p.name);
+          if (curCustomName && !prevCustomName) {
+            profById.set(p.id, { ws, p: { ...prev, ...structuredClone(p) } });
+          } else if (prevCustomName && !curCustomName) {
+            profById.set(p.id, prevEntry);
+          } else if (hasProfileActivity(ws, p.id) && !hasProfileActivity(prevEntry.ws, prev.id)) {
+            profById.set(p.id, { ws, p: { ...prev, ...structuredClone(p) } });
+          } else if (!hasProfileActivity(ws, p.id) && hasProfileActivity(prevEntry.ws, prev.id)) {
+            profById.set(p.id, prevEntry);
+          } else if ((Number(p.createdAt) || 0) >= (Number(prev.createdAt) || 0)) {
+            profById.set(p.id, { ws, p: { ...prev, ...structuredClone(p) } });
+          }
         }
       }
     }
   }
   if (!profById.size && localWs.profiles?.length) {
-    profById.set(localWs.profiles[0].id, { ws: localWs, p: structuredClone(localWs.profiles[0]) });
+    const fallback = structuredClone(localWs.profiles[0]);
+    delete merged.deletedProfiles[fallback.id];
+    profById.set(fallback.id, { ws: localWs, p: fallback });
   }
   merged.profiles = [...profById.values()].map(entry => entry.p);
   if (!merged.profiles.some(p => p.id === merged.activeProfileId)) {

@@ -327,3 +327,52 @@ test('Offline sync gracefully degrades without throwing', async () => {
   assert.equal(res.status, 'offline');
   assert.equal(res.workspace, ws);
 });
+
+test('mergeWorkspaces preserves mid-flight Year 3 + Year 6 student additions and prunes deleted profile maps', () => {
+  // Simulates Device A adding Student 1 (Year 3), starting background push (staleRemoteSnapshot),
+  // and adding Student 2 (Year 6) while push is still in flight -> merging stale res.workspace with live workspace keeps both!
+  const staleRemoteSnapshot = createDefaultWorkspace(new Date('2026-12-28T09:00:00Z'));
+  const maya = createProfileRecord(staleRemoteSnapshot, { name: 'Maya', yearGroup: 'year3' });
+
+  const liveWorkspace = structuredClone(staleRemoteSnapshot);
+  const sam = createProfileRecord(liveWorkspace, { name: 'Sam', yearGroup: 'year6' });
+
+  const reconciled = mergeWorkspaces(liveWorkspace, staleRemoteSnapshot);
+  assert.ok(reconciled.profiles.some(p => p.id === maya.id && p.yearGroup === 'year3'));
+  assert.ok(reconciled.profiles.some(p => p.id === sam.id && p.yearGroup === 'year6'));
+  assert.equal(reconciled.activeProfileId, sam.id);
+
+  // Deleted profile cleans up orphaned mastery/paused/sprint maps & stays deleted even if older device still holds it
+  const remoteDel = structuredClone(reconciled);
+  remoteDel.masteryByProfile[maya.id] = recordAttempt(remoteDel.masteryByProfile[maya.id], {
+    objectiveId: 'maths.year3.number.place_value',
+    correct: true,
+    usedHint: false,
+    firstTry: true,
+    tier: 1,
+    timestamp: 1000
+  });
+  const localWithDelete = structuredClone(remoteDel);
+  deleteProfileRecord(localWithDelete, maya.id);
+  const afterTombstone = mergeWorkspaces(localWithDelete, remoteDel);
+  assert.ok(!afterTombstone.profiles.some(p => p.id === maya.id));
+  assert.equal(afterTombstone.masteryByProfile[maya.id], undefined);
+  assert.equal(afterTombstone.pausedSessionByProfile[maya.id], undefined);
+
+  // Starter profile with 1 activity on a newer device must not override a customized profile on the same ID
+  const customLegacy = createDefaultWorkspace(new Date('2026-09-01T09:00:00Z'));
+  customLegacy.profiles[0].name = 'Maya Custom';
+  customLegacy.profiles[0].updatedAt = 0; // e.g., legacy migrated record
+  const freshStarterWithOneTry = createDefaultWorkspace(new Date('2026-12-28T09:00:00Z'));
+  freshStarterWithOneTry.masteryByProfile.learner_1 = recordAttempt(freshStarterWithOneTry.masteryByProfile.learner_1, {
+    objectiveId: 'maths.year3.number.place_value',
+    correct: true,
+    usedHint: false,
+    firstTry: true,
+    tier: 1,
+    timestamp: Date.now()
+  });
+  const keepCustom = mergeWorkspaces(customLegacy, freshStarterWithOneTry);
+  assert.equal(keepCustom.profiles[0].name, 'Maya Custom');
+  assert.equal(keepCustom.masteryByProfile.learner_1['maths.year3.number.place_value'].attempts, 1);
+});

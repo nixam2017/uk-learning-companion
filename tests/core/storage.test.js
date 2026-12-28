@@ -11,6 +11,8 @@ import {
   updateProfileRecord,
   deleteProfileRecord,
   switchActiveProfile,
+  findProfileByName,
+  suggestProfileAvatar,
   normalizeKidPin,
   getPausedSession,
   savePausedSession,
@@ -147,4 +149,58 @@ test('per-profile paused sessions & optional 4-digit Kid PINs persist cleanly ac
 
   clearPausedSession(exported, 'learner_1');
   assert.equal(getPausedSession(exported, 'learner_1'), null);
+});
+
+test('adding Year 3 and Year 6 students back-to-back keeps unique IDs, distinct avatars, and zero overrides', async () => {
+  const ws = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 28)));
+  const startCount = ws.profiles.length;
+
+  const maya = createProfileRecord(ws, { name: 'Maya', yearGroup: 'year3', pin: '1122' });
+  const sam = createProfileRecord(ws, { name: 'Sam', yearGroup: 'year6', pin: '3344' });
+
+  assert.equal(ws.profiles.length, startCount + 2);
+  assert.notEqual(maya.id, sam.id);
+  assert.notEqual(maya.avatar, sam.avatar);
+  assert.equal(ws.profiles.find(p => p.id === maya.id)?.yearGroup, 'year3');
+  assert.equal(ws.profiles.find(p => p.id === sam.id)?.yearGroup, 'year6');
+
+  // suggestProfileAvatar avoids already used starter avatars right after creation
+  const freshForAvatar = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 28)));
+  assert.notEqual(suggestProfileAvatar(freshForAvatar, 'year3'), '🦊');
+  assert.notEqual(suggestProfileAvatar(freshForAvatar, 'year6'), '🚀');
+
+  // Rapid burst creation never produces colliding IDs
+  const burstIds = new Set(ws.profiles.map(p => p.id));
+  for (let i = 0; i < 20; i++) {
+    const child = createProfileRecord(ws, {
+      name: `Student ${i}`,
+      yearGroup: i % 2 === 0 ? 'year3' : 'year6'
+    });
+    assert.ok(!burstIds.has(child.id), `Expected unique profile ID on iteration ${i}`);
+    burstIds.add(child.id);
+  }
+  assert.equal(ws.profiles.length, startCount + 22);
+
+  // Case-insensitive duplicate name lookup prevents accidental duplicate creation while ignoring current edit target
+  assert.equal(findProfileByName(ws, '  maya  ')?.id, maya.id);
+  assert.equal(findProfileByName(ws, 'Maya', maya.id), null);
+
+  // Optional setActive: false preserves current active student when adding silently
+  const prevActive = ws.activeProfileId;
+  const lily = createProfileRecord(ws, { name: 'Lily', yearGroup: 'year3', setActive: false });
+  assert.equal(ws.activeProfileId, prevActive);
+  assert.ok(ws.profiles.some(p => p.id === lily.id));
+
+  // Simultaneous saveWorkspace calls stay clean and strip internal _localSavedAt upon reload
+  const mem = new Map();
+  const lsAdapter = {
+    getItem: k => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, v)
+  };
+  await Promise.all([saveWorkspace(ws, { lsAdapter }), saveWorkspace(ws, { lsAdapter })]);
+  const reloaded = await loadWorkspace({ lsAdapter });
+  assert.equal('_localSavedAt' in reloaded, false);
+  assert.equal(reloaded.profiles.length, startCount + 23);
+  assert.equal(reloaded.profiles.find(p => p.id === maya.id)?.pin, '1122');
+  assert.equal(reloaded.profiles.find(p => p.id === sam.id)?.pin, '3344');
 });

@@ -2,7 +2,7 @@
  * Settings, Learner Profiles, Pluggable Subject Module Registry & Zero-Backend JSON Backup View.
  */
 
-import { PROFILE_AVATARS, defaultAvatarForYear } from '../storage.js';
+import { PROFILE_AVATARS, defaultAvatarForYear, suggestProfileAvatar } from '../storage.js';
 import { escapeHTML } from './standard_renderers.js';
 import { summarizeProfileStats } from './profile_view.js';
 import { DEFAULT_SYNC_ENDPOINT } from '../sync.js';
@@ -126,17 +126,28 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
   const confirmDeleteId = settingsActionState.confirmDeleteId || null;
   const confirmReset = Boolean(settingsActionState.confirmReset);
   const savedNotice = settingsActionState.savedNotice || '';
+  const editError = settingsActionState.editError || '';
+  const profileNotice = settingsActionState.profileNotice || '';
+  const profileError = settingsActionState.profileError || '';
+  const addDraft = settingsActionState.addDraft || null;
+  const editDraft = settingsActionState.editDraft || null;
+  const addYear = addDraft?.yearGroup === 'year6' ? 'year6' : 'year3';
+  const addAvatar = addDraft?.avatar || suggestProfileAvatar(workspace, addYear);
+  const editName = editDraft?.name ?? profile.name;
+  const editAvatar = editDraft?.avatar ?? (profile.avatar || defaultAvatarForYear(yg));
+  const editPin = editDraft?.pin ?? (profile.pin || '');
+  const selectedAvatar = profile.avatar || defaultAvatarForYear(yg);
 
   return `
     <section style="display:flex;flex-direction:column;gap:16px;">
-      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <h2 style="margin:0 0 4px;">Learner Profiles &amp; Companion Settings</h2>
+            <h2 style="margin:0 0 4px;">Learner Profiles (${workspace.profiles.length}) &amp; Companion Settings</h2>
             <div class="brand-sub">All progress lives locally on this device with zero backend accounts required.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" id="export-snapshot-btn">Export JSON Backup</button>
+            <button type="button" class="btn btn-sm" id="export-snapshot-btn">Export JSON Backup</button>
             <label class="btn btn-sm" style="cursor:pointer;">
               Import JSON Backup
               <input type="file" id="import-snapshot-input" accept=".json,application/json" style="display:none;" />
@@ -145,14 +156,82 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
               <button type="button" class="btn btn-sm btn-danger" id="confirm-reset-profile-btn">Confirm Reset (${escapeHTML(profile.name)})</button>
               <button type="button" class="btn btn-sm" id="cancel-reset-profile-btn">Cancel</button>
             ` : `
-              <button type="button" class="btn btn-sm btn-danger" id="reset-profile-btn">Reset Active Profile</button>
+              <button type="button" class="btn btn-sm btn-danger" id="reset-profile-btn">Reset ${escapeHTML(profile.name)}’s Progress</button>
             `}
           </div>
         </div>
 
-        <div class="stat-box" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="settings-panel-box">
+          <div>
+            <strong>1. Students on This Device (${workspace.profiles.length})</strong>
+            <div class="brand-sub">Each student keeps their own Year group, stars, mastery, and paused sessions. Tap a student card to view or edit them.</div>
+          </div>
+
+          <div class="settings-roster-grid">
+            ${workspace.profiles.map(p => {
+              const isCurrent = p.id === profile.id;
+              const av = p.avatar || defaultAvatarForYear(p.yearGroup);
+              const { stars, sessionsDone } = summarizeProfileStats(workspace, p);
+              const yLabel = p.yearGroup === 'year6' ? 'Year 6 SATs' : 'Year 3';
+              return `
+                <button
+                  type="button"
+                  class="settings-roster-card ${isCurrent ? 'active' : ''}"
+                  data-switch-profile="${escapeHTML(p.id)}"
+                  aria-pressed="${isCurrent ? 'true' : 'false'}"
+                >
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span style="font-size:1.45rem;flex-shrink:0;" aria-hidden="true">${escapeHTML(av)}</span>
+                    <div style="min-width:0;">
+                      <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(p.name)}</div>
+                      <div class="brand-sub" style="margin-top:2px;">
+                        ${escapeHTML(yLabel)} · ⭐ ${stars} · 🏅 ${sessionsDone}${p.pin ? ' · 🔐 PIN' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="pill ${isCurrent ? 'pill-accent' : ''}" style="flex-shrink:0;">
+                    ${isCurrent ? '✓ Selected' : 'Select'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="settings-panel-box settings-add-panel">
+          <div>
+            <strong>2. + Add New Student</strong>
+            <div class="brand-sub">Creates a separate student alongside everyone above — never replaces or overrides existing profiles.</div>
+          </div>
+
+          ${profileNotice ? `
+            <div class="banner banner-ok">${escapeHTML(profileNotice)}</div>
+          ` : ''}
+
+          ${profileError ? `
+            <div class="banner banner-warn">⚠️ ${escapeHTML(profileError)}</div>
+          ` : ''}
+
+          <form id="add-profile-form" class="settings-form-row">
+            <select id="new-profile-avatar" class="input-ctl" aria-label="New learner avatar">
+              ${PROFILE_AVATARS.map(av => `<option value="${escapeHTML(av)}" ${av === addAvatar ? 'selected' : ''}>${escapeHTML(av)}</option>`).join('')}
+            </select>
+            <input type="text" id="new-profile-name" class="input-ctl" value="${escapeHTML(addDraft?.name || '')}" placeholder="New student name (e.g. Maya)" maxlength="32" required />
+            <select id="new-profile-year" class="input-ctl" aria-label="New learner year group">
+              <option value="year3" ${addYear === 'year3' ? 'selected' : ''}>Year 3 (Age 7–8)</option>
+              <option value="year6" ${addYear === 'year6' ? 'selected' : ''}>Year 6 SATs (Age 10–11)</option>
+            </select>
+            <input type="text" inputmode="numeric" pattern="[0-9]{4}" id="new-profile-pin" class="input-ctl" value="${escapeHTML(addDraft?.pin || '')}" placeholder="4-digit PIN (opt)" maxlength="4" aria-label="Optional 4-digit passcode for new student" />
+            <button type="submit" class="btn btn-primary">+ Add New Student</button>
+          </form>
+        </div>
+
+        <div class="settings-panel-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <strong>Active Learner Profiles</strong>
+            <div>
+              <strong>3. Edit Selected Student: ${escapeHTML(selectedAvatar)} ${escapeHTML(profile.name)}</strong>
+              <div class="brand-sub">Changes below apply only to <strong>${escapeHTML(profile.name)}</strong>. To create someone else, use section 2 above.</div>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span class="brand-sub" style="font-weight:700;">${escapeHTML(profile.name)}’s School Year:</span>
               <div class="tab-switch">
@@ -165,49 +244,31 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
             </div>
           </div>
 
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            ${workspace.profiles.map(p => {
-              const av = p.avatar || defaultAvatarForYear(p.yearGroup);
-              const { stars } = summarizeProfileStats(workspace, p);
-              const yLabel = p.yearGroup === 'year6' ? 'Year 6' : 'Year 3';
-              return `
-                <button type="button" class="btn btn-sm ${p.id === profile.id ? 'btn-primary' : ''}" data-switch-profile="${escapeHTML(p.id)}">
-                  ${escapeHTML(av)} ${escapeHTML(p.name)} (${escapeHTML(yLabel)} · ⭐ ${stars})
-                </button>
-              `;
-            }).join('')}
-          </div>
+          ${editError ? `
+            <div class="banner banner-warn">⚠️ ${escapeHTML(editError)}</div>
+          ` : ''}
 
-          <form id="edit-profile-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-            <span class="brand-sub" style="font-weight:700;">Rename / Avatar / PIN:</span>
+          ${savedNotice ? `
+            <div class="banner banner-ok">${escapeHTML(savedNotice)}</div>
+          ` : ''}
+
+          <form id="edit-profile-form" data-profile-id="${escapeHTML(profile.id)}" class="settings-edit-row">
             <select id="edit-profile-avatar" class="input-ctl" aria-label="Learner avatar">
-              ${PROFILE_AVATARS.map(av => `<option value="${escapeHTML(av)}" ${(profile.avatar || defaultAvatarForYear(yg)) === av ? 'selected' : ''}>${escapeHTML(av)}</option>`).join('')}
+              ${PROFILE_AVATARS.map(av => `<option value="${escapeHTML(av)}" ${editAvatar === av ? 'selected' : ''}>${escapeHTML(av)}</option>`).join('')}
             </select>
-            <input type="text" id="edit-profile-name" class="input-ctl" value="${escapeHTML(profile.name)}" placeholder="Learner name" maxlength="32" required />
-            <input type="text" inputmode="numeric" pattern="[0-9]{4}" id="edit-profile-pin" class="input-ctl" style="width:148px;" value="${escapeHTML(profile.pin || '')}" placeholder="4-digit PIN (opt)" maxlength="4" aria-label="Optional 4-digit kid passcode" />
-            <button type="submit" class="btn btn-sm btn-primary">Save Learner</button>
+            <input type="text" id="edit-profile-name" class="input-ctl" value="${escapeHTML(editName)}" placeholder="Learner name" maxlength="32" required />
+            <input type="text" inputmode="numeric" pattern="[0-9]{4}" id="edit-profile-pin" class="input-ctl" value="${escapeHTML(editPin)}" placeholder="4-digit PIN (opt)" maxlength="4" aria-label="Optional 4-digit kid passcode" />
+            <button type="submit" class="btn">Save Changes to ${escapeHTML(profile.name)}</button>
             ${workspace.profiles.length > 1 ? (
               confirmDeleteId === profile.id
                 ? `
-                  <button type="button" class="btn btn-sm btn-danger" id="confirm-delete-profile-btn">Confirm Remove ${escapeHTML(profile.name)}</button>
-                  <button type="button" class="btn btn-sm" id="cancel-delete-profile-btn">Cancel</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-danger" id="confirm-delete-profile-btn">Confirm Remove ${escapeHTML(profile.name)}</button>
+                    <button type="button" class="btn btn-sm" id="cancel-delete-profile-btn">Cancel</button>
+                  </div>
                 `
-                : `<button type="button" class="btn btn-sm btn-danger" id="delete-profile-btn">Remove Learner</button>`
+                : `<button type="button" class="btn btn-sm btn-danger" id="delete-profile-btn">Remove ${escapeHTML(profile.name)}</button>`
             ) : ''}
-            ${savedNotice ? `<span class="pill pill-ok">${escapeHTML(savedNotice)}</span>` : ''}
-          </form>
-
-          <form id="add-profile-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-            <span class="brand-sub" style="font-weight:700;">Add Sibling:</span>
-            <select id="new-profile-avatar" class="input-ctl" aria-label="New learner avatar">
-              ${PROFILE_AVATARS.map(av => `<option value="${escapeHTML(av)}" ${av === '🦉' ? 'selected' : ''}>${escapeHTML(av)}</option>`).join('')}
-            </select>
-            <input type="text" id="new-profile-name" class="input-ctl" placeholder="Sibling / learner name" maxlength="32" required />
-            <select id="new-profile-year" class="input-ctl" aria-label="New learner year group">
-              <option value="year3">Year 3</option>
-              <option value="year6">Year 6 SATs</option>
-            </select>
-            <button type="submit" class="btn btn-sm">+ Add Profile</button>
           </form>
         </div>
 

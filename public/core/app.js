@@ -16,6 +16,8 @@ import {
   ensureProfileMaps,
   pushRecentlySeen,
   defaultAvatarForYear,
+  suggestProfileAvatar,
+  findProfileByName,
   normalizeKidPin,
   getPausedSession,
   savePausedSession,
@@ -32,6 +34,7 @@ import {
   loadSyncConfig,
   saveSyncConfig,
   clearSyncConfig,
+  mergeWorkspaces,
   pullSyncedWorkspace,
   pushSyncedWorkspace,
   syncNowWithCloud,
@@ -71,6 +74,8 @@ let registry = null;
 let syncPushTimer = null;
 let syncInFlight = false;
 let syncQueued = null;
+let activeSyncPromise = null;
+let workspaceMutationSeq = 0;
 
 const uiState = {
   screen: 'home', // 'home' | 'profiles' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
@@ -93,6 +98,11 @@ const uiState = {
     confirmReset: false,
     confirmCloudDelete: false,
     savedNotice: '',
+    editError: '',
+    profileNotice: '',
+    profileError: '',
+    addDraft: null,
+    editDraft: null,
     syncNotice: ''
   },
   syncConfig: loadSyncConfig(),
@@ -191,10 +201,34 @@ function resumeTimerIfEnabled() {
 }
 
 function persistWorkspace({ skipSync = false } = {}) {
+  workspaceMutationSeq += 1;
   saveWorkspace(workspace).catch(() => {});
   if (!skipSync && uiState.syncConfig?.enabled) {
     scheduleBackgroundPush(850);
   }
+}
+
+function emptySettingsActionState({ preserveSyncUi = false } = {}) {
+  return {
+    confirmDeleteId: null,
+    confirmReset: false,
+    confirmCloudDelete: preserveSyncUi ? Boolean(uiState.settingsActionState?.confirmCloudDelete) : false,
+    savedNotice: '',
+    editError: '',
+    profileNotice: '',
+    profileError: '',
+    addDraft: null,
+    editDraft: null,
+    syncNotice: preserveSyncUi ? (uiState.settingsActionState?.syncNotice || '') : ''
+  };
+}
+
+function patchSettingsActionState(patch = {}) {
+  uiState.settingsActionState = {
+    ...emptySettingsActionState({ preserveSyncUi: true }),
+    ...uiState.settingsActionState,
+    ...patch
+  };
 }
 
 function canSafelyRerenderFromSync() {
@@ -217,8 +251,12 @@ function scheduleBackgroundPush(delayMs = 850, mode = 'push') {
 async function runBackgroundSync({ mode = 'full', quiet = true } = {}) {
   if (!uiState.syncConfig?.enabled || !uiState.syncConfig?.familyCode) return null;
   if (syncInFlight) {
-    syncQueued = mode === 'full' ? 'full' : (syncQueued || mode);
-    return null;
+    if (!quiet && activeSyncPromise) {
+      await activeSyncPromise.catch(() => {});
+    } else {
+      syncQueued = mode === 'full' ? 'full' : (syncQueued || mode);
+      return null;
+    }
   }
   syncInFlight = true;
   if (!quiet || PARENT_SCREENS.has(uiState.screen)) {
@@ -226,59 +264,69 @@ async function runBackgroundSync({ mode = 'full', quiet = true } = {}) {
     if (!quiet || canSafelyRerenderFromSync()) render();
   }
 
-  try {
-    const res = mode === 'push'
-      ? await pushSyncedWorkspace(workspace, uiState.syncConfig)
-      : mode === 'pull'
-        ? await pullSyncedWorkspace(workspace, uiState.syncConfig)
-        : await syncNowWithCloud(workspace, uiState.syncConfig);
+  const runPromise = (async () => {
+    const seqAtStart = workspaceMutationSeq;
+    try {
+      const res = mode === 'push'
+        ? await pushSyncedWorkspace(workspace, uiState.syncConfig)
+        : mode === 'pull'
+          ? await pullSyncedWorkspace(workspace, uiState.syncConfig)
+          : await syncNowWithCloud(workspace, uiState.syncConfig);
 
-    if (res?.ok) {
-      if (res.workspace) {
-        workspace = res.workspace;
-        ensureProfileMaps(workspace, activeProfile().id);
-        saveWorkspace(workspace).catch(() => {});
+      if (res?.ok) {
+        if (res.workspace) {
+          workspace = mergeWorkspaces(workspace, res.workspace);
+          ensureProfileMaps(workspace, activeProfile().id);
+          saveWorkspace(workspace).catch(() => {});
+        }
+        const nextRev = Number(res.revision) || uiState.syncConfig.revision || 0;
+        const nowTs = Number(res.updatedAt) || Date.now();
+        uiState.syncConfig = saveSyncConfig({
+          ...uiState.syncConfig,
+          revision: nextRev,
+          lastSyncedAt: nowTs
+        });
+        uiState.syncStatus = {
+          state: 'idle',
+          revision: nextRev,
+          lastSyncedAt: nowTs,
+          error: ''
+        };
+        if (workspaceMutationSeq !== seqAtStart) {
+          syncQueued = syncQueued === 'full' ? 'full' : 'push';
+        }
+        if (canSafelyRerenderFromSync()) {
+          applyTheme();
+          render();
+        }
+      } else {
+        uiState.syncStatus = {
+          ...uiState.syncStatus,
+          state: 'error',
+          error: res?.message || 'Could not reach sync server.'
+        };
+        if (PARENT_SCREENS.has(uiState.screen) && canSafelyRerenderFromSync()) render();
       }
-      const nextRev = Number(res.revision) || uiState.syncConfig.revision || 0;
-      const nowTs = Number(res.updatedAt) || Date.now();
-      uiState.syncConfig = saveSyncConfig({
-        ...uiState.syncConfig,
-        revision: nextRev,
-        lastSyncedAt: nowTs
-      });
-      uiState.syncStatus = {
-        state: 'idle',
-        revision: nextRev,
-        lastSyncedAt: nowTs,
-        error: ''
-      };
-      if (canSafelyRerenderFromSync()) {
-        applyTheme();
-        render();
+      return res;
+    } finally {
+      syncInFlight = false;
+      activeSyncPromise = null;
+      if (syncQueued) {
+        const nextMode = syncQueued;
+        syncQueued = null;
+        scheduleBackgroundPush(250, nextMode);
       }
-    } else {
-      uiState.syncStatus = {
-        ...uiState.syncStatus,
-        state: 'error',
-        error: res?.message || 'Could not reach sync server.'
-      };
-      if (PARENT_SCREENS.has(uiState.screen) && canSafelyRerenderFromSync()) render();
     }
-    return res;
-  } finally {
-    syncInFlight = false;
-    if (syncQueued) {
-      const nextMode = syncQueued;
-      syncQueued = null;
-      scheduleBackgroundPush(250, nextMode);
-    }
-  }
+  })();
+
+  activeSyncPromise = runPromise;
+  return runPromise;
 }
 
-function resetDerivedProfileUiState() {
+function resetDerivedProfileUiState({ preserveSyncUi = false } = {}) {
   stopTimer();
   stopLessonFlow();
-  uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, confirmCloudDelete: false, savedNotice: '', syncNotice: '' };
+  uiState.settingsActionState = emptySettingsActionState({ preserveSyncUi });
   uiState.lastGapReport = null;
   uiState.exploreSubjectId = null;
   uiState.studySubjectId = null;
@@ -506,7 +554,7 @@ function navigate(screen) {
     stopLessonFlow();
   }
   if (screen !== 'settings') {
-    uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+    uiState.settingsActionState = emptySettingsActionState({ preserveSyncUi: false });
   }
   uiState.screen = screen;
   if (screen === 'stage' && uiState.stage.timerEnabled && !uiState.timerHandle) {
@@ -1203,7 +1251,7 @@ function bindEvents() {
   document.querySelectorAll('[data-year-btn]').forEach(btn => {
     btn.onclick = () => {
       updateProfileRecord(workspace, activeProfile().id, { yearGroup: btn.dataset.yearBtn });
-      resetDerivedProfileUiState();
+      resetDerivedProfileUiState({ preserveSyncUi: true });
       persistWorkspace();
       render();
     };
@@ -1824,9 +1872,15 @@ function bindEvents() {
 
     if (!switchActiveProfile(workspace, targetId)) return;
     if (!isSameProfile) {
-      resetDerivedProfileUiState();
+      resetDerivedProfileUiState({ preserveSyncUi: true });
     } else {
-      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+      patchSettingsActionState({
+        confirmDeleteId: null,
+        confirmReset: false,
+        savedNotice: '',
+        editError: '',
+        editDraft: null
+      });
     }
     persistWorkspace();
 
@@ -1906,7 +1960,7 @@ function bindEvents() {
     parentProfSel.onchange = () => {
       checkpointActiveProfileSession({ saveStudyUnit: true });
       if (!switchActiveProfile(workspace, parentProfSel.value)) return;
-      resetDerivedProfileUiState();
+      resetDerivedProfileUiState({ preserveSyncUi: true });
       persistWorkspace();
       render();
     };
@@ -1916,18 +1970,50 @@ function bindEvents() {
   if (editProfForm) {
     editProfForm.onsubmit = e => {
       e.preventDefault();
+      const targetId = editProfForm.dataset.profileId || activeProfile().id;
+      const targetProf = (workspace.profiles || []).find(p => p.id === targetId) || activeProfile();
       const name = document.getElementById('edit-profile-name').value.trim();
       const avatar = document.getElementById('edit-profile-avatar').value;
       const pinInp = document.getElementById('edit-profile-pin');
       const rawPin = pinInp ? pinInp.value.trim() : '';
-      if (!name) return;
-      if (rawPin && !/^\d{4}$/.test(rawPin)) {
-        uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: 'PIN must be 4 digits (or blank)' };
+      if (!name) {
+        patchSettingsActionState({
+          savedNotice: '',
+          editError: 'Please enter a learner name.',
+          editDraft: { name: '', avatar, pin: rawPin }
+        });
         render();
         return;
       }
-      updateProfileRecord(workspace, activeProfile().id, { name, avatar, pin: normalizeKidPin(rawPin) });
-      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: 'Saved!' };
+      if (rawPin && !/^\d{4}$/.test(rawPin)) {
+        patchSettingsActionState({
+          confirmDeleteId: null,
+          confirmReset: false,
+          savedNotice: '',
+          editError: 'PIN must be 4 digits (or leave blank).',
+          editDraft: { name, avatar, pin: rawPin }
+        });
+        render();
+        return;
+      }
+      const dup = findProfileByName(workspace, name, targetProf.id);
+      if (dup) {
+        patchSettingsActionState({
+          savedNotice: '',
+          editError: `Another learner is already named “${dup.name}”. Please choose a distinct name.`,
+          editDraft: { name, avatar, pin: rawPin }
+        });
+        render();
+        return;
+      }
+      const updated = updateProfileRecord(workspace, targetProf.id, { name, avatar, pin: normalizeKidPin(rawPin) });
+      patchSettingsActionState({
+        confirmDeleteId: null,
+        confirmReset: false,
+        savedNotice: `Saved changes to ${updated?.name || name}!`,
+        editError: '',
+        editDraft: null
+      });
       persistWorkspace();
       render();
     };
@@ -1936,11 +2022,12 @@ function bindEvents() {
   const deleteProfBtn = document.getElementById('delete-profile-btn');
   if (deleteProfBtn) {
     deleteProfBtn.onclick = () => {
-      uiState.settingsActionState = {
+      patchSettingsActionState({
         confirmDeleteId: activeProfile().id,
         confirmReset: false,
-        savedNotice: ''
-      };
+        savedNotice: '',
+        editError: ''
+      });
       render();
     };
   }
@@ -1948,7 +2035,7 @@ function bindEvents() {
   const cancelDeleteProfBtn = document.getElementById('cancel-delete-profile-btn');
   if (cancelDeleteProfBtn) {
     cancelDeleteProfBtn.onclick = () => {
-      uiState.settingsActionState = { ...uiState.settingsActionState, confirmDeleteId: null };
+      patchSettingsActionState({ confirmDeleteId: null });
       render();
     };
   }
@@ -1956,9 +2043,13 @@ function bindEvents() {
   const confirmDeleteProfBtn = document.getElementById('confirm-delete-profile-btn');
   if (confirmDeleteProfBtn) {
     confirmDeleteProfBtn.onclick = () => {
-      const res = deleteProfileRecord(workspace, activeProfile().id);
+      const targetId = uiState.settingsActionState.confirmDeleteId || activeProfile().id;
+      const res = deleteProfileRecord(workspace, targetId);
       if (!res.deleted) return;
-      resetDerivedProfileUiState();
+      resetDerivedProfileUiState({ preserveSyncUi: true });
+      patchSettingsActionState({
+        profileNotice: `Removed ${res.removed?.name || 'learner'}. ${workspace.profiles.length} learner${workspace.profiles.length === 1 ? '' : 's'} left on this device.`
+      });
       persistWorkspace();
       render();
     };
@@ -1968,7 +2059,7 @@ function bindEvents() {
   const newProfAvatarSel = document.getElementById('new-profile-avatar');
   if (newProfYearSel && newProfAvatarSel) {
     newProfYearSel.onchange = () => {
-      newProfAvatarSel.value = defaultAvatarForYear(newProfYearSel.value);
+      newProfAvatarSel.value = suggestProfileAvatar(workspace, newProfYearSel.value);
     };
   }
 
@@ -1979,9 +2070,49 @@ function bindEvents() {
       const name = document.getElementById('new-profile-name').value.trim();
       const yearGroup = document.getElementById('new-profile-year').value;
       const avatar = newProfAvatarSel ? newProfAvatarSel.value : null;
-      if (!name) return;
-      createProfileRecord(workspace, { name, yearGroup, avatar });
-      resetDerivedProfileUiState();
+      const pinInp = document.getElementById('new-profile-pin');
+      const rawPin = pinInp ? pinInp.value.trim() : '';
+      if (!name) {
+        patchSettingsActionState({
+          profileNotice: '',
+          profileError: 'Please enter the new student’s name.',
+          addDraft: { name: '', yearGroup, avatar, pin: rawPin }
+        });
+        render();
+        return;
+      }
+      if (rawPin && !/^\d{4}$/.test(rawPin)) {
+        patchSettingsActionState({
+          profileNotice: '',
+          profileError: 'Passcode must be 4 digits (or leave blank).',
+          addDraft: { name, yearGroup, avatar, pin: rawPin }
+        });
+        render();
+        return;
+      }
+      const existing = findProfileByName(workspace, name);
+      if (existing) {
+        const exYear = existing.yearGroup === 'year6' ? 'Year 6 SATs' : 'Year 3';
+        patchSettingsActionState({
+          profileNotice: '',
+          profileError: `A learner named “${existing.name}” already exists (${exYear}). Enter a distinct name (e.g. “${existing.name} ${yearGroup === 'year6' ? 'Y6' : 'Y3'}”) or select ${existing.name} above to edit.`,
+          addDraft: { name, yearGroup, avatar, pin: rawPin }
+        });
+        render();
+        return;
+      }
+      checkpointActiveProfileSession({ saveStudyUnit: true });
+      const created = createProfileRecord(workspace, {
+        name,
+        yearGroup,
+        avatar,
+        pin: normalizeKidPin(rawPin)
+      });
+      resetDerivedProfileUiState({ preserveSyncUi: true });
+      const ygLabel = created.yearGroup === 'year6' ? 'Year 6 SATs' : 'Year 3';
+      patchSettingsActionState({
+        profileNotice: `Added ${created.avatar} ${created.name} (${ygLabel})! ${workspace.profiles.length} learners saved on this device — add another below or pick any learner above.`
+      });
       persistWorkspace();
       render();
     };
@@ -2079,7 +2210,7 @@ function bindEvents() {
   const resetBtn = document.getElementById('reset-profile-btn');
   if (resetBtn) {
     resetBtn.onclick = () => {
-      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: true, savedNotice: '' };
+      patchSettingsActionState({ confirmDeleteId: null, confirmReset: true, savedNotice: '', editError: '' });
       render();
     };
   }
@@ -2087,7 +2218,7 @@ function bindEvents() {
   const cancelResetBtn = document.getElementById('cancel-reset-profile-btn');
   if (cancelResetBtn) {
     cancelResetBtn.onclick = () => {
-      uiState.settingsActionState = { ...uiState.settingsActionState, confirmReset: false };
+      patchSettingsActionState({ confirmReset: false });
       render();
     };
   }
@@ -2102,7 +2233,8 @@ function bindEvents() {
       clearPausedSession(workspace, pid);
       if (workspace.recentlySeenByProfile) workspace.recentlySeenByProfile[pid] = [];
       updateProfileRecord(workspace, pid, {});
-      resetDerivedProfileUiState();
+      resetDerivedProfileUiState({ preserveSyncUi: true });
+      patchSettingsActionState({ savedNotice: `Reset ${activeProfile().name}’s progress.` });
       persistWorkspace();
       render();
     };

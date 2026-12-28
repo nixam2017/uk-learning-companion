@@ -92,7 +92,7 @@ function normalizeProfile(raw, idx = 0) {
   const yg = normalizeYearGroup(raw?.yearGroup);
   const name = typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim() : `Learner ${idx + 1}`;
   const avatar = PROFILE_AVATARS.includes(raw?.avatar) ? raw.avatar : defaultAvatarForYear(yg);
-  const createdAt = Number(raw?.createdAt) || Date.now();
+  const createdAt = Number(raw?.createdAt) || 0;
   return {
     id: typeof raw?.id === 'string' && raw.id.trim() ? raw.id.trim() : `learner_${idx + 1}`,
     name,
@@ -133,15 +133,47 @@ export function switchActiveProfile(workspace, profileId) {
   return target;
 }
 
-export function createProfileRecord(workspace, { name, yearGroup = 'year3', avatar = null, pin = '' } = {}) {
+function generateUniqueProfileId(existingProfiles = []) {
+  const used = new Set((existingProfiles || []).map(p => p?.id).filter(Boolean));
+  let candidate = '';
+  do {
+    const suffix = typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID().slice(0, 8)
+      : `${Math.random().toString(36).slice(2, 8)}${Math.floor(Math.random() * 1e4).toString(36)}`;
+    candidate = `learner_${Date.now()}_${suffix}`;
+  } while (used.has(candidate));
+  return candidate;
+}
+
+export function suggestProfileAvatar(workspace, yearGroup = 'year3') {
+  const preferred = defaultAvatarForYear(normalizeYearGroup(yearGroup));
+  const counts = new Map(PROFILE_AVATARS.map(av => [av, 0]));
+  for (const p of workspace?.profiles || []) {
+    if (counts.has(p?.avatar)) counts.set(p.avatar, counts.get(p.avatar) + 1);
+  }
+  if ((counts.get(preferred) || 0) === 0) return preferred;
+  const minCount = Math.min(...counts.values());
+  return PROFILE_AVATARS.find(av => (counts.get(av) || 0) === minCount) || preferred;
+}
+
+export function findProfileByName(workspace, name, excludeId = null) {
+  const target = String(name || '').trim().toLowerCase();
+  if (!target) return null;
+  return (workspace?.profiles || []).find(
+    p => p?.id !== excludeId && String(p?.name || '').trim().toLowerCase() === target
+  ) || null;
+}
+
+export function createProfileRecord(workspace, { name, yearGroup = 'year3', avatar = null, pin = '', setActive = true } = {}) {
+  if (!Array.isArray(workspace.profiles)) workspace.profiles = [];
   const yg = normalizeYearGroup(yearGroup);
   const cleanName = String(name || '').trim() || (yg === 'year6' ? 'Year 6 Learner' : 'Year 3 Learner');
-  const id = `learner_${Date.now()}_${Math.floor(Math.random() * 1e4).toString(36)}`;
+  const id = generateUniqueProfileId(workspace.profiles);
   const now = Date.now();
   const profile = {
     id,
     name: cleanName.slice(0, 32),
-    avatar: PROFILE_AVATARS.includes(avatar) ? avatar : defaultAvatarForYear(yg),
+    avatar: PROFILE_AVATARS.includes(avatar) ? avatar : suggestProfileAvatar(workspace, yg),
     yearGroup: yg,
     pin: normalizeKidPin(pin),
     createdAt: now,
@@ -149,7 +181,9 @@ export function createProfileRecord(workspace, { name, yearGroup = 'year3', avat
   };
   workspace.profiles.push(profile);
   ensureProfileMaps(workspace, profile.id);
-  workspace.activeProfileId = profile.id;
+  if (setActive !== false) {
+    workspace.activeProfileId = profile.id;
+  }
   return profile;
 }
 
@@ -187,7 +221,7 @@ export function deleteProfileRecord(workspace, profileId) {
   }
   const [removed] = workspace.profiles.splice(idx, 1);
   if (!workspace.deletedProfiles) workspace.deletedProfiles = {};
-  workspace.deletedProfiles[profileId] = Date.now();
+  workspace.deletedProfiles[profileId] = Math.max(Date.now(), (Number(removed?.createdAt) || 0) + 1);
   delete workspace.masteryByProfile?.[profileId];
   delete workspace.evaluationHistoryByProfile?.[profileId];
   delete workspace.sprintHistoryByProfile?.[profileId];
@@ -316,6 +350,7 @@ export function migrateLegacyState(legacyRaw, baseWorkspace = createDefaultWorks
     };
     if (legacyRaw.settings.yearGroup) {
       next.profiles[0].yearGroup = legacyRaw.settings.yearGroup;
+      next.profiles[0].updatedAt = Date.now();
     }
   }
 
@@ -373,9 +408,21 @@ function openIDB() {
   });
 }
 
-async function idbGet(key) {
+let idbWriteQueue = Promise.resolve();
+let lastLocalSaveStamp = 0;
+
+function cloneForStorage(value) {
   try {
-    const db = await openIDB();
+    return structuredClone(value);
+  } catch {
+    return JSON.parse(JSON.stringify(value));
+  }
+}
+
+async function idbGet(key) {
+  let db = null;
+  try {
+    db = await openIDB();
     if (!db) return null;
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -385,29 +432,50 @@ async function idbGet(key) {
     });
   } catch {
     return null;
+  } finally {
+    try { db?.close?.(); } catch {}
   }
 }
 
 async function idbSet(key, value) {
-  try {
-    const db = await openIDB();
-    if (!db) return false;
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const req = tx.objectStore(STORE_NAME).put(value, key);
-      req.onsuccess = () => resolve(true);
-      req.onerror = () => reject(req.error);
-    });
-  } catch {
-    return false;
-  }
+  const snapshot = cloneForStorage(value);
+  const runWrite = async () => {
+    let db = null;
+    try {
+      db = await openIDB();
+      if (!db) return false;
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IDB transaction aborted'));
+        tx.objectStore(STORE_NAME).put(snapshot, key);
+      });
+    } catch {
+      return false;
+    } finally {
+      try { db?.close?.(); } catch {}
+    }
+  };
+  const nextWrite = idbWriteQueue.then(runWrite, runWrite);
+  idbWriteQueue = nextWrite.catch(() => false);
+  return nextWrite;
 }
 
 function normalizeWorkspace(raw, referenceDate = new Date()) {
   const base = createDefaultWorkspace(referenceDate);
   if (!raw || typeof raw !== 'object') return base;
   const profilesRaw = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : base.profiles;
-  const profiles = profilesRaw.map((p, idx) => normalizeProfile(p, idx));
+  const seenIds = new Set();
+  const profiles = [];
+  profilesRaw.forEach((p, idx) => {
+    const norm = normalizeProfile(p, idx);
+    while (seenIds.has(norm.id)) {
+      norm.id = generateUniqueProfileId(profiles);
+    }
+    seenIds.add(norm.id);
+    profiles.push(norm);
+  });
   const activeProfileId = profiles.some(p => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
   const normalized = {
     ...base,
@@ -427,6 +495,7 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
     customModules: Array.isArray(raw.customModules) ? raw.customModules : []
   };
+  delete normalized._localSavedAt;
   for (const p of normalized.profiles) {
     ensureProfileMaps(normalized, p.id);
   }
@@ -436,19 +505,31 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
 export async function loadWorkspace({ lsAdapter = null, referenceDate = new Date() } = {}) {
   const ls = lsAdapter || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
 
-  // 1. Try IndexedDB first (unless explicit test lsAdapter is passed)
+  let fromIdb = null;
   if (!lsAdapter) {
-    const fromIdb = await idbGet(WORKSPACE_DOC_KEY);
-    if (fromIdb) return normalizeWorkspace(fromIdb, referenceDate);
+    fromIdb = await idbGet(WORKSPACE_DOC_KEY);
   }
 
-  // 2. Try unified localStorage fallback
+  let fromLs = null;
   if (ls) {
     try {
       const raw = ls.getItem(LS_FALLBACK_KEY);
-      if (raw) return normalizeWorkspace(JSON.parse(raw), referenceDate);
+      if (raw) fromLs = JSON.parse(raw);
+    } catch {
+      fromLs = null;
+    }
+  }
 
-      // 3. Migrate legacy year3_math_drills_v1 automatically
+  if (fromIdb || fromLs) {
+    const idbStamp = Number(fromIdb?._localSavedAt) || 0;
+    const lsStamp = Number(fromLs?._localSavedAt) || 0;
+    const chosen = fromIdb && (!fromLs || idbStamp >= lsStamp) ? fromIdb : fromLs;
+    return normalizeWorkspace(chosen, referenceDate);
+  }
+
+  // 3. Migrate legacy year3_math_drills_v1 automatically
+  if (ls) {
+    try {
       const legacy = ls.getItem(LEGACY_LS_KEY);
       if (legacy) {
         const migrated = migrateLegacyState(JSON.parse(legacy), createDefaultWorkspace(referenceDate));
@@ -464,16 +545,19 @@ export async function loadWorkspace({ lsAdapter = null, referenceDate = new Date
 }
 
 export async function saveWorkspace(workspace, { lsAdapter = null } = {}) {
+  lastLocalSaveStamp = Math.max(Date.now(), lastLocalSaveStamp + 1);
+  const stamped = cloneForStorage(workspace);
+  stamped._localSavedAt = lastLocalSaveStamp;
   const ls = lsAdapter || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
   if (ls) {
     try {
-      ls.setItem(LS_FALLBACK_KEY, JSON.stringify(workspace));
+      ls.setItem(LS_FALLBACK_KEY, JSON.stringify(stamped));
     } catch {
       // Ignore storage quota errors
     }
   }
   if (!lsAdapter) {
-    await idbSet(WORKSPACE_DOC_KEY, workspace);
+    await idbSet(WORKSPACE_DOC_KEY, stamped);
   }
 }
 

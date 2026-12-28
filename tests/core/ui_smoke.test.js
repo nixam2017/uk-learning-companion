@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadModuleRegistry } from '../../public/core/registry.js';
-import { createDefaultWorkspace, savePausedSession, updateProfileRecord } from '../../public/core/storage.js';
+import { createDefaultWorkspace, createProfileRecord, savePausedSession, updateProfileRecord } from '../../public/core/storage.js';
 import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from '../../public/core/diagnostic.js';
 import { renderHomeScreen, buildDailyMissionSpecs } from '../../public/core/ui/home.js';
 import { renderExploreSubjectScreen } from '../../public/core/ui/explore_view.js';
@@ -347,4 +347,36 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(!todayHTML.includes('Cross-Device Family Sync'));
   assert.ok(!todayHTML.includes('OWL-ABCD-2345-6789'));
   assert.ok(!exploreHTML.includes('Cross-Device Family Sync'));
+
+  // Sprint 04: Verify unambiguous "+ Add New Student" vs "Edit Selected Student" layout & feedback banners
+  const dualStudentWs = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 28)));
+  const y3Kid = createProfileRecord(dualStudentWs, { name: 'Maya', yearGroup: 'year3', avatar: '🦋', pin: '1234' });
+  const y6Kid = createProfileRecord(dualStudentWs, { name: 'Sam', yearGroup: 'year6', avatar: '🦁', pin: '5678' });
+  const hardenedSettingsHTML = renderSettingsView({
+    workspace: dualStudentWs,
+    profile: y6Kid,
+    registry,
+    settingsActionState: {
+      profileNotice: 'Added Sam (Year 6 SATs)! 4 learners saved.',
+      profileError: 'Example warning check',
+      editError: 'PIN warning check',
+      savedNotice: 'Saved changes to Sam!'
+    }
+  });
+  assert.ok(hardenedSettingsHTML.includes('+ Add New Student'));
+  assert.ok(hardenedSettingsHTML.includes('new-profile-pin'));
+  assert.ok(hardenedSettingsHTML.includes('Edit Selected Student:'));
+  assert.ok(hardenedSettingsHTML.includes('Save Changes to Sam'));
+  assert.ok(hardenedSettingsHTML.includes('Reset Sam’s Progress'));
+  assert.ok(hardenedSettingsHTML.includes('Remove Sam'));
+  assert.ok(hardenedSettingsHTML.includes('Maya'));
+  assert.ok(hardenedSettingsHTML.includes('Added Sam (Year 6 SATs)!'));
+  assert.ok(hardenedSettingsHTML.includes('Example warning check'));
+  assert.ok(hardenedSettingsHTML.includes('PIN warning check'));
+  assert.ok(hardenedSettingsHTML.includes('Saved changes to Sam!'));
+  // Add section appears BEFORE Edit section so parents never mistakenly overwrite existing student when adding
+  assert.ok(hardenedSettingsHTML.indexOf('add-profile-form') < hardenedSettingsHTML.indexOf('edit-profile-form'));
+  // Both created profiles show in the roster
+  assert.ok(hardenedSettingsHTML.includes(`data-switch-profile="${y3Kid.id}"`));
+  assert.ok(hardenedSettingsHTML.includes(`data-switch-profile="${y6Kid.id}"`));
 });
