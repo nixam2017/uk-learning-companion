@@ -1,6 +1,12 @@
 # UK Primary Learning Companion — Workspace Rules
 
-All agents and roles working on this repository must preserve these architectural and product boundaries:
+All agents and roles working on this repository must follow the canonical documentation before modifying code or docs:
+- Architecture & Storage: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md)
+- UI & Kid-First UX: [docs/UI_AND_UX.md](../../docs/UI_AND_UX.md)
+- JavaScript & Learning Modules: [docs/MODULES_AND_JS.md](../../docs/MODULES_AND_JS.md)
+- Coding Standards & Release Gates: [docs/CODING_STANDARDS.md](../../docs/CODING_STANDARDS.md)
+
+Core non-negotiable boundaries:
 
 1. **Zero-Build Native ESM & Offline PWA**:
    - All browser code under `public/` MUST be vanilla ES Modules (no TypeScript compilation, no JSX, no bundlers, no runtime npm dependencies, no JSON module imports in browser JS).

@@ -70,6 +70,16 @@ try {
 
     if (missingDisk.length) problems.push(`public/sw.js lists non-existent files: ${missingDisk.join(', ')}`);
     if (missingSw.length) problems.push(`Files missing from public/sw.js CORE_ASSETS: ${missingSw.join(', ')}`);
+
+    const idxPath = path.join(publicDir, 'index.html');
+    const cacheM = swText.match(/CACHE_NAME\s*=\s*'uk-primary-companion-(v\d+)'/);
+    if (fs.existsSync(idxPath) && cacheM) {
+      const idxText = fs.readFileSync(idxPath, 'utf8');
+      const idxVers = [...idxText.matchAll(/\?v=(\d+)/g)].map(x => `v${x[1]}`);
+      if (!idxVers.length || idxVers.some(v => v !== cacheM[1])) {
+        problems.push(`public/index.html ?v= tags (${[...new Set(idxVers)].join(', ') || 'none'}) do not match public/sw.js CACHE_NAME (${cacheM[1]}).`);
+      }
+    }
   }
 } catch {
   process.stdout.write('{}');

@@ -2,29 +2,35 @@
 
 A lightweight, zero-backend, modular education platform built for the **UK National Curriculum (KS1 & KS2)**. Designed around **zero-build native ES Modules + PWA** so subject modules can be developed, tested, and hosted independently at minimal cost while remaining cleanly portable to a MacBook or Apple App Store wrapper in the future.
 
+## Canonical Documentation
+
+- [**Application Architecture**](docs/ARCHITECTURE.md) — system boundaries, Core vs Study roles, IndexedDB/localStorage workspace schema, and pause/resume lifecycle
+- [**UI Architecture & Kid-First UX**](docs/UI_AND_UX.md) — Option 1 "Two Worlds Split", Staged Reading (Option A), 3-Level Study Books, visual lessons, and responsive standards
+- [**JavaScript & Learning Modules**](docs/MODULES_AND_JS.md) — native browser ESM rules, `SubjectModule v1.0` contract, `createStudyModule` shared factory, and deduplication invariants
+- [**Coding Standards & Release Gates**](docs/CODING_STANDARDS.md) — style conventions, `.editorconfig`, CI checks, agent stop hooks, and git pre-commit setup
+
 ## Key Capabilities
 
 - **Pluggable Subject Modules (`SubjectModule v1.0`)**:
-  - Modules register via [`public/modules.json`](public/modules.json) or dynamic HTTPS URLs in Settings (`loadModuleRegistry` in [`public/core/registry.js`](public/core/registry.js)).
-  - Ships with **Mathematics** ([`public/modules/maths/module.js`](public/modules/maths/module.js) — Year 3 & Year 6 SATs Arithmetic + Reasoning with 12+ SVG/HTML manipulatives) and **English SPaG** ([`public/modules/english-spag/module.js`](public/modules/english-spag/module.js) — Year 3 & Year 6 KS2 GPS).
-- **SATs Dates & Custom Upcoming Tests Planner** ([`public/core/planner.js`](public/core/planner.js)):
-  - Built-in editable UK statutory assessment calendar (KS2 SATs GPS, Maths Paper 1, Maths Papers 2–3, Year 4 MTC) plus custom school quizzes/assessments.
-  - Phase-aware daily prep (`foundation` → `consolidation` → `taper` with timed pacing).
-- **Random Evaluations & Tailored Gap Diagnostics** ([`public/core/diagnostic.js`](public/core/diagnostic.js), [`public/core/mastery.js`](public/core/mastery.js)):
-  - Stratified weighted random sampling across curriculum domains (`Pulse Check`, `Deep Diagnostic`, `Test Mock`).
-  - Real-time adaptive probing: escalates to Tier 3 reasoning on solo passes and steps down to Tier 1 or cross-year prerequisite objectives on misses.
-  - Distinguishes `critical_gap`, `surface_fluency`, `stale_review`, and `secure_mastery`, generating one-click **Tailored Remediation Sprints** and **2-page Printable Gap Worksheets**.
-- **Zero-Backend Persistence & Offline PWA** ([`public/core/storage.js`](public/core/storage.js), [`public/sw.js`](public/sw.js)):
-  - IndexedDB primary storage + `localStorage` fallback (auto-migrates legacy `year3_math_drills_v1` data), multi-learner profiles, and portable JSON backup export/import.
+  - Registers via [`public/modules.json`](public/modules.json) or dynamic HTTPS URLs (`loadModuleRegistry` in [`public/core/registry.js`](public/core/registry.js)).
+  - **Exam Core (`core`)**: **Mathematics**, **English SPaG**, and **English Reading** (Two-Stage IXL-style Bite-Sized Skills → Complete Passages).
+  - **Explore Topics & Writing Studio (`study`)**: **Science** (10 statutory Y3 & Y6 units), **History**, **Geography**, **Computing**, and **English Writing** powered by [`public/modules/shared/study_engine.js`](public/modules/shared/study_engine.js).
+- **Kid Mode + Locked Grown-Ups Workbench**:
+  - Kid top bar stays focused on **`🎯 Today`**, **`🗺️ Explore`**, **`🔒 Grown-Ups`**, and per-learner **`Who’s learning today?`** switching with live pause/resume checkpoints and optional 4-digit Kid PINs.
+- **SATs Dates, Random Evaluations & 2-Page Print Sheets**:
+  - Adaptive stratified evaluations ([`public/core/diagnostic.js`](public/core/diagnostic.js)), SATs calendar planner ([`public/core/planner.js`](public/core/planner.js)), and printable worksheets behind the Grown-Ups workbench.
 
-## Running & Deploying
+## Running & Verifying
 
 ```bash
 # Run local static server (http://127.0.0.1:4173)
 npm start
 
-# Run full core + module test suite
+# Run full test suite (core + all subject modules + standards checks)
 npm test
+
+# Run full release verification gate (JS syntax + SW cache parity + tests + 5x stress tests)
+npm run check
 
 # Deploy static assets to Cloudflare (zero server backend, free tier friendly)
 npm run deploy
