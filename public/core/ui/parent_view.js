@@ -71,7 +71,24 @@ export function renderParentGateScreen({ challenge, wrongAttempt = false }) {
   `;
 }
 
-export function renderParentSubnav({ activeScreen, profile, workspace }) {
+function formatSyncBadge(syncConfig, syncStatus = {}) {
+  if (!syncConfig?.enabled) return '';
+  const state = syncStatus.state || 'idle';
+  if (state === 'syncing') {
+    return '<span class="pill pill-accent" title="Syncing family progress">⏳ Syncing…</span>';
+  }
+  if (state === 'error') {
+    const err = syncStatus.error || 'Offline — changes kept safely on this device';
+    return `<span class="pill pill-warn" title="${escapeHTML(err)}">⚠️ Sync paused</span>`;
+  }
+  const lastTs = syncStatus.lastSyncedAt || syncConfig.lastSyncedAt || 0;
+  const timeStr = lastTs
+    ? new Date(lastTs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  return `<span class="pill pill-ok" title="Cross-device Family Sync active">${timeStr ? `☁️ Synced ${escapeHTML(timeStr)}` : '☁️ Family Sync'}</span>`;
+}
+
+export function renderParentSubnav({ activeScreen, profile, workspace, syncConfig = null, syncStatus = {} }) {
   const yg = profile.yearGroup || 'year3';
   const tabs = [
     { id: 'parent-hub', label: '🏠 Overview' },
@@ -83,11 +100,13 @@ export function renderParentSubnav({ activeScreen, profile, workspace }) {
 
   const profiles = Array.isArray(workspace?.profiles) ? workspace.profiles : [profile];
   const avatar = profile.avatar || defaultAvatarForYear(yg);
+  const syncBadge = formatSyncBadge(syncConfig, syncStatus);
 
   return `
     <div class="card parent-subnav no-print">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="pill pill-accent">🔓 Grown-Ups</span>
+        ${syncBadge}
         ${profiles.length > 1 ? `
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;">
             <span>Learner:</span>

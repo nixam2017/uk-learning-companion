@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v15';
+const CACHE_NAME = 'uk-primary-companion-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './core/platform.js',
   './core/registry.js',
   './core/storage.js',
+  './core/sync.js',
   './core/ui/dock.js',
   './core/ui/evaluate_view.js',
   './core/ui/explore_view.js',

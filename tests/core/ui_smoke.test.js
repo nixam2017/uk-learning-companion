@@ -303,4 +303,48 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   });
   assert.ok(missedSummaryHTML.includes('Concepts Worth Reviewing'));
   assert.ok(missedSummaryHTML.includes('data-open-lesson="maths.year6.written.long_mult"'));
+
+  // Verify Phase 2 Family Sync UI in Grown-Ups Settings & subnav (and absence in Kid Mode)
+  const unlinkedSettingsHTML = renderSettingsView({
+    workspace,
+    profile,
+    registry,
+    syncConfig: { enabled: false, familyCode: '', endpoint: 'https://uk-learning-sync.samueltvsub.workers.dev' },
+    syncStatus: { state: 'idle', error: '' }
+  });
+  assert.ok(unlinkedSettingsHTML.includes('Cross-Device Family Sync'));
+  assert.ok(unlinkedSettingsHTML.includes('sync-create-btn'));
+  assert.ok(unlinkedSettingsHTML.includes('sync-join-form'));
+
+  const connectedCfg = {
+    enabled: true,
+    familyCode: 'OWL-ABCD-2345-6789',
+    endpoint: 'https://uk-learning-sync.samueltvsub.workers.dev',
+    revision: 2,
+    lastSyncedAt: Date.now()
+  };
+  const connectedSettingsHTML = renderSettingsView({
+    workspace,
+    profile,
+    registry,
+    syncConfig: connectedCfg,
+    syncStatus: { state: 'idle', revision: 2, lastSyncedAt: Date.now(), error: '' }
+  });
+  assert.ok(connectedSettingsHTML.includes('OWL-ABCD-2345-6789'));
+  assert.ok(connectedSettingsHTML.includes('sync-now-btn'));
+  assert.ok(connectedSettingsHTML.includes('sync-unlink-btn'));
+  assert.ok(connectedSettingsHTML.includes('sync-delete-cloud-btn'));
+
+  const syncedSubnavHTML = renderParentSubnav({
+    activeScreen: 'parent-hub',
+    profile,
+    workspace,
+    syncConfig: connectedCfg,
+    syncStatus: { state: 'idle', lastSyncedAt: Date.now() }
+  });
+  assert.ok(syncedSubnavHTML.includes('Synced'));
+
+  assert.ok(!todayHTML.includes('Cross-Device Family Sync'));
+  assert.ok(!todayHTML.includes('OWL-ABCD-2345-6789'));
+  assert.ok(!exploreHTML.includes('Cross-Device Family Sync'));
 });

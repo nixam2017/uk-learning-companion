@@ -13,6 +13,7 @@ import {
   exportWorkspaceSnapshot,
   importWorkspaceSnapshot,
   createDefaultWorkspace,
+  ensureProfileMaps,
   pushRecentlySeen,
   defaultAvatarForYear,
   normalizeKidPin,
@@ -24,6 +25,18 @@ import {
   deleteProfileRecord,
   switchActiveProfile
 } from './storage.js';
+import {
+  DEFAULT_SYNC_ENDPOINT,
+  normalizeFamilyCode,
+  generateFamilyCode,
+  loadSyncConfig,
+  saveSyncConfig,
+  clearSyncConfig,
+  pullSyncedWorkspace,
+  pushSyncedWorkspace,
+  syncNowWithCloud,
+  deleteRemoteSyncedWorkspace
+} from './sync.js';
 import { platform } from './platform.js';
 import { escapeHTML } from './ui/standard_renderers.js';
 import { redrawScratchpad } from './ui/dock.js';
@@ -55,6 +68,9 @@ const PARENT_SCREENS = new Set(['parent-hub', 'evaluate', 'planner', 'print', 's
 
 let workspace = null;
 let registry = null;
+let syncPushTimer = null;
+let syncInFlight = false;
+let syncQueued = null;
 
 const uiState = {
   screen: 'home', // 'home' | 'profiles' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
@@ -75,7 +91,16 @@ const uiState = {
   settingsActionState: {
     confirmDeleteId: null,
     confirmReset: false,
-    savedNotice: ''
+    confirmCloudDelete: false,
+    savedNotice: '',
+    syncNotice: ''
+  },
+  syncConfig: loadSyncConfig(),
+  syncStatus: {
+    state: 'idle',
+    lastSyncedAt: 0,
+    revision: 0,
+    error: ''
   },
   studyUnit: {
     moduleId: null,
@@ -165,14 +190,95 @@ function resumeTimerIfEnabled() {
   }, 1000);
 }
 
-function persistWorkspace() {
+function persistWorkspace({ skipSync = false } = {}) {
   saveWorkspace(workspace).catch(() => {});
+  if (!skipSync && uiState.syncConfig?.enabled) {
+    scheduleBackgroundPush(850);
+  }
+}
+
+function canSafelyRerenderFromSync() {
+  const safeScreens = ['home', 'profiles', 'parent-hub', 'planner', 'settings', 'evaluate', 'explore-subject', 'study-subject'];
+  if (!safeScreens.includes(uiState.screen)) return false;
+  const tag = typeof document !== 'undefined' ? document.activeElement?.tagName : null;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+  return true;
+}
+
+function scheduleBackgroundPush(delayMs = 850, mode = 'push') {
+  if (!uiState.syncConfig?.enabled || !uiState.syncConfig?.familyCode) return;
+  if (syncPushTimer) clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => {
+    syncPushTimer = null;
+    runBackgroundSync({ mode, quiet: true });
+  }, delayMs);
+}
+
+async function runBackgroundSync({ mode = 'full', quiet = true } = {}) {
+  if (!uiState.syncConfig?.enabled || !uiState.syncConfig?.familyCode) return null;
+  if (syncInFlight) {
+    syncQueued = mode === 'full' ? 'full' : (syncQueued || mode);
+    return null;
+  }
+  syncInFlight = true;
+  if (!quiet || PARENT_SCREENS.has(uiState.screen)) {
+    uiState.syncStatus = { ...uiState.syncStatus, state: 'syncing', error: '' };
+    if (!quiet || canSafelyRerenderFromSync()) render();
+  }
+
+  try {
+    const res = mode === 'push'
+      ? await pushSyncedWorkspace(workspace, uiState.syncConfig)
+      : mode === 'pull'
+        ? await pullSyncedWorkspace(workspace, uiState.syncConfig)
+        : await syncNowWithCloud(workspace, uiState.syncConfig);
+
+    if (res?.ok) {
+      if (res.workspace) {
+        workspace = res.workspace;
+        ensureProfileMaps(workspace, activeProfile().id);
+        saveWorkspace(workspace).catch(() => {});
+      }
+      const nextRev = Number(res.revision) || uiState.syncConfig.revision || 0;
+      const nowTs = Number(res.updatedAt) || Date.now();
+      uiState.syncConfig = saveSyncConfig({
+        ...uiState.syncConfig,
+        revision: nextRev,
+        lastSyncedAt: nowTs
+      });
+      uiState.syncStatus = {
+        state: 'idle',
+        revision: nextRev,
+        lastSyncedAt: nowTs,
+        error: ''
+      };
+      if (canSafelyRerenderFromSync()) {
+        applyTheme();
+        render();
+      }
+    } else {
+      uiState.syncStatus = {
+        ...uiState.syncStatus,
+        state: 'error',
+        error: res?.message || 'Could not reach sync server.'
+      };
+      if (PARENT_SCREENS.has(uiState.screen) && canSafelyRerenderFromSync()) render();
+    }
+    return res;
+  } finally {
+    syncInFlight = false;
+    if (syncQueued) {
+      const nextMode = syncQueued;
+      syncQueued = null;
+      scheduleBackgroundPush(250, nextMode);
+    }
+  }
 }
 
 function resetDerivedProfileUiState() {
   stopTimer();
   stopLessonFlow();
-  uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+  uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, confirmCloudDelete: false, savedNotice: '', syncNotice: '' };
   uiState.lastGapReport = null;
   uiState.exploreSubjectId = null;
   uiState.studySubjectId = null;
@@ -831,7 +937,13 @@ function renderTopbar() {
   const yg = prof.yearGroup || 'year3';
 
   if (PARENT_SCREENS.has(uiState.screen)) {
-    return renderParentSubnav({ activeScreen: uiState.screen, profile: prof, workspace });
+    return renderParentSubnav({
+      activeScreen: uiState.screen,
+      profile: prof,
+      workspace,
+      syncConfig: uiState.syncConfig,
+      syncStatus: uiState.syncStatus
+    });
   }
 
   if (uiState.screen === 'parent-gate') {
@@ -982,7 +1094,9 @@ function render() {
       workspace,
       profile: prof,
       registry,
-      settingsActionState: uiState.settingsActionState
+      settingsActionState: uiState.settingsActionState,
+      syncConfig: uiState.syncConfig,
+      syncStatus: uiState.syncStatus
     });
   } else if (uiState.screen === 'lesson') {
     body = renderLessonView({
@@ -1088,7 +1202,7 @@ function bindEvents() {
 
   document.querySelectorAll('[data-year-btn]').forEach(btn => {
     btn.onclick = () => {
-      activeProfile().yearGroup = btn.dataset.yearBtn;
+      updateProfileRecord(workspace, activeProfile().id, { yearGroup: btn.dataset.yearBtn });
       resetDerivedProfileUiState();
       persistWorkspace();
       render();
@@ -1099,6 +1213,7 @@ function bindEvents() {
   if (themeBtn) {
     themeBtn.onclick = () => {
       workspace.settings.theme = workspace.settings.theme === 'dark' ? 'light' : 'dark';
+      workspace.settingsUpdatedAt = Date.now();
       persistWorkspace();
       applyTheme();
       render();
@@ -1590,7 +1705,8 @@ function bindEvents() {
         },
         targetMasteryPct: 80,
         dailyTargetQuestions: 6,
-        isStatutoryPreset: false
+        isStatutoryPreset: false,
+        updatedAt: Date.now()
       });
       persistWorkspace();
       render();
@@ -1602,6 +1718,7 @@ function bindEvents() {
       const t = workspace.upcomingTests.find(x => x.id === inp.dataset.editTestDate);
       if (t && inp.value) {
         t.targetDate = inp.value;
+        t.updatedAt = Date.now();
         persistWorkspace();
         render();
       }
@@ -1610,7 +1727,10 @@ function bindEvents() {
 
   document.querySelectorAll('[data-delete-test]').forEach(btn => {
     btn.onclick = () => {
-      workspace.upcomingTests = workspace.upcomingTests.filter(t => t.id !== btn.dataset.deleteTest);
+      const delId = btn.dataset.deleteTest;
+      workspace.upcomingTests = workspace.upcomingTests.filter(t => t.id !== delId);
+      if (!workspace.deletedTests) workspace.deletedTests = {};
+      workspace.deletedTests[delId] = Date.now();
       persistWorkspace();
       render();
     };
@@ -1868,22 +1988,22 @@ function bindEvents() {
   }
 
   const rtlBox = document.getElementById('set-rtl');
-  if (rtlBox) rtlBox.onchange = () => { workspace.settings.rtlEntry = rtlBox.checked; persistWorkspace(); };
+  if (rtlBox) rtlBox.onchange = () => { workspace.settings.rtlEntry = rtlBox.checked; workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   const pacingBox = document.getElementById('set-pacing');
-  if (pacingBox) pacingBox.onchange = () => { workspace.settings.satsPacing = pacingBox.checked; persistWorkspace(); };
+  if (pacingBox) pacingBox.onchange = () => { workspace.settings.satsPacing = pacingBox.checked; workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   const aloudBox = document.getElementById('set-aloud');
-  if (aloudBox) aloudBox.onchange = () => { workspace.settings.readAloud = aloudBox.checked; persistWorkspace(); };
+  if (aloudBox) aloudBox.onchange = () => { workspace.settings.readAloud = aloudBox.checked; workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   const lenSel = document.getElementById('set-length');
-  if (lenSel) lenSel.onchange = () => { workspace.settings.sprintLength = Number(lenSel.value); persistWorkspace(); };
+  if (lenSel) lenSel.onchange = () => { workspace.settings.sprintLength = Number(lenSel.value); workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   const gateBox = document.getElementById('set-parent-gate');
-  if (gateBox) gateBox.onchange = () => { workspace.settings.parentGate = gateBox.checked; persistWorkspace(); };
+  if (gateBox) gateBox.onchange = () => { workspace.settings.parentGate = gateBox.checked; workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   const launchPickerBox = document.getElementById('set-launch-picker');
-  if (launchPickerBox) launchPickerBox.onchange = () => { workspace.settings.launchProfilePicker = launchPickerBox.checked; persistWorkspace(); };
+  if (launchPickerBox) launchPickerBox.onchange = () => { workspace.settings.launchProfilePicker = launchPickerBox.checked; workspace.settingsUpdatedAt = Date.now(); persistWorkspace(); };
 
   document.querySelectorAll('[data-toggle-module]').forEach(box => {
     box.onchange = () => {
@@ -1892,6 +2012,7 @@ function bindEvents() {
       if (box.checked) hidden.delete(id);
       else hidden.add(id);
       workspace.settings.hiddenModules = [...hidden];
+      workspace.settingsUpdatedAt = Date.now();
       if (!box.checked && uiState.moduleFilter === id) uiState.moduleFilter = 'all';
       persistWorkspace();
       render();
@@ -1980,8 +2101,168 @@ function bindEvents() {
       workspace.sprintHistoryByProfile[pid] = [];
       clearPausedSession(workspace, pid);
       if (workspace.recentlySeenByProfile) workspace.recentlySeenByProfile[pid] = [];
+      updateProfileRecord(workspace, pid, {});
       resetDerivedProfileUiState();
       persistWorkspace();
+      render();
+    };
+  }
+
+  // Family Sync controls (Grown-Ups Settings only)
+  const syncCreateBtn = document.getElementById('sync-create-btn');
+  if (syncCreateBtn) {
+    syncCreateBtn.onclick = async () => {
+      const endpointRaw = document.getElementById('sync-endpoint-input')?.value?.trim();
+      const endpoint = endpointRaw || uiState.syncConfig?.endpoint || DEFAULT_SYNC_ENDPOINT;
+      const familyCode = generateFamilyCode();
+      uiState.syncConfig = saveSyncConfig({
+        enabled: true,
+        endpoint,
+        familyCode,
+        revision: 0,
+        lastSyncedAt: 0
+      });
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmCloudDelete: false, syncNotice: '' };
+      const res = await runBackgroundSync({ mode: 'full', quiet: false });
+      if (res?.ok) {
+        uiState.settingsActionState = {
+          ...uiState.settingsActionState,
+          syncNotice: `Family Sync is now active! Enter ${uiState.syncConfig.familyCode} on your other devices to connect.`
+        };
+      }
+      render();
+    };
+  }
+
+  const syncJoinForm = document.getElementById('sync-join-form');
+  if (syncJoinForm) {
+    syncJoinForm.onsubmit = async e => {
+      e.preventDefault();
+      const rawCode = document.getElementById('sync-join-code')?.value || '';
+      const normalized = normalizeFamilyCode(rawCode);
+      if (normalized.replace(/-/g, '').length < 8) {
+        uiState.syncStatus = {
+          ...uiState.syncStatus,
+          state: 'error',
+          error: 'Please enter a valid Family Sync Code (at least 8 letters/numbers).'
+        };
+        render();
+        return;
+      }
+      const endpointRaw = document.getElementById('sync-endpoint-input')?.value?.trim();
+      const endpoint = endpointRaw || uiState.syncConfig?.endpoint || DEFAULT_SYNC_ENDPOINT;
+      uiState.syncConfig = saveSyncConfig({
+        enabled: true,
+        endpoint,
+        familyCode: normalized,
+        revision: 0,
+        lastSyncedAt: 0
+      });
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmCloudDelete: false, syncNotice: '' };
+      const res = await runBackgroundSync({ mode: 'full', quiet: false });
+      if (res?.ok) {
+        uiState.settingsActionState = {
+          ...uiState.settingsActionState,
+          syncNotice: 'Connected! Your family’s profiles and learning progress are now synced.'
+        };
+      }
+      render();
+    };
+  }
+
+  const syncNowBtn = document.getElementById('sync-now-btn');
+  if (syncNowBtn) {
+    syncNowBtn.onclick = async () => {
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmCloudDelete: false, syncNotice: '' };
+      const res = await runBackgroundSync({ mode: 'full', quiet: false });
+      if (res?.ok) {
+        uiState.settingsActionState = {
+          ...uiState.settingsActionState,
+          syncNotice: 'Everything is up to date across your synced devices.'
+        };
+      }
+      render();
+    };
+  }
+
+  const syncCopyBtn = document.getElementById('sync-copy-btn');
+  if (syncCopyBtn) {
+    syncCopyBtn.onclick = async () => {
+      const code = uiState.syncConfig?.familyCode;
+      if (!code) return;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          uiState.settingsActionState = { ...uiState.settingsActionState, syncNotice: `Copied ${code} to clipboard.` };
+        } else {
+          uiState.settingsActionState = { ...uiState.settingsActionState, syncNotice: `Your Family Sync Code is ${code}.` };
+        }
+      } catch {
+        uiState.settingsActionState = { ...uiState.settingsActionState, syncNotice: `Your Family Sync Code is ${code}.` };
+      }
+      render();
+    };
+  }
+
+  const syncUnlinkBtn = document.getElementById('sync-unlink-btn');
+  if (syncUnlinkBtn) {
+    syncUnlinkBtn.onclick = () => {
+      if (syncPushTimer) {
+        clearTimeout(syncPushTimer);
+        syncPushTimer = null;
+      }
+      syncQueued = null;
+      uiState.syncConfig = clearSyncConfig();
+      uiState.syncStatus = { state: 'idle', lastSyncedAt: 0, revision: 0, error: '' };
+      uiState.settingsActionState = {
+        ...uiState.settingsActionState,
+        confirmCloudDelete: false,
+        syncNotice: 'This device is now unlinked. Local progress stays saved here.'
+      };
+      render();
+    };
+  }
+
+  const syncDelBtn = document.getElementById('sync-delete-cloud-btn');
+  if (syncDelBtn) {
+    syncDelBtn.onclick = () => {
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmCloudDelete: true, syncNotice: '' };
+      render();
+    };
+  }
+
+  const syncCancelDelBtn = document.getElementById('sync-cancel-delete-cloud-btn');
+  if (syncCancelDelBtn) {
+    syncCancelDelBtn.onclick = () => {
+      uiState.settingsActionState = { ...uiState.settingsActionState, confirmCloudDelete: false };
+      render();
+    };
+  }
+
+  const syncConfirmDelBtn = document.getElementById('sync-confirm-delete-cloud-btn');
+  if (syncConfirmDelBtn) {
+    syncConfirmDelBtn.onclick = async () => {
+      if (syncPushTimer) {
+        clearTimeout(syncPushTimer);
+        syncPushTimer = null;
+      }
+      syncQueued = null;
+      try {
+        await deleteRemoteSyncedWorkspace(uiState.syncConfig);
+        uiState.syncConfig = clearSyncConfig();
+        uiState.syncStatus = { state: 'idle', lastSyncedAt: 0, revision: 0, error: '' };
+        uiState.settingsActionState = {
+          ...uiState.settingsActionState,
+          confirmCloudDelete: false,
+          syncNotice: 'Deleted the shared cloud copy and unlinked this device.'
+        };
+      } catch (err) {
+        uiState.syncStatus = {
+          ...uiState.syncStatus,
+          state: 'error',
+          error: err?.message || 'Could not delete cloud copy while offline.'
+        };
+      }
       render();
     };
   }
@@ -2062,6 +2343,13 @@ window.addEventListener('keydown', e => {
 async function boot() {
   workspace = await loadWorkspace();
   if (!workspace) workspace = createDefaultWorkspace();
+  uiState.syncConfig = loadSyncConfig();
+  uiState.syncStatus = {
+    state: 'idle',
+    lastSyncedAt: uiState.syncConfig.lastSyncedAt || 0,
+    revision: uiState.syncConfig.revision || 0,
+    error: ''
+  };
   await reloadModules();
   applyTheme();
   if ((workspace.profiles?.length || 0) > 1 && workspace.settings?.launchProfilePicker !== false) {
@@ -2070,15 +2358,34 @@ async function boot() {
     uiState.screen = 'profiles';
   }
   render();
+  if (uiState.syncConfig?.enabled) {
+    runBackgroundSync({ mode: 'full', quiet: true });
+  }
 }
 
 window.addEventListener('pagehide', () => {
   checkpointActiveProfileSession({ saveStudyUnit: true });
+  if (syncPushTimer) {
+    clearTimeout(syncPushTimer);
+    syncPushTimer = null;
+  }
+  if (uiState.syncConfig?.enabled) {
+    runBackgroundSync({ mode: 'push', quiet: true });
+  }
 });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     checkpointActiveProfileSession({ saveStudyUnit: true });
+    if (syncPushTimer) {
+      clearTimeout(syncPushTimer);
+      syncPushTimer = null;
+    }
+    if (uiState.syncConfig?.enabled) {
+      runBackgroundSync({ mode: 'push', quiet: true });
+    }
+  } else if (document.visibilityState === 'visible' && uiState.syncConfig?.enabled) {
+    runBackgroundSync({ mode: 'full', quiet: true });
   }
 });
 

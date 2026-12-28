@@ -5,8 +5,118 @@
 import { PROFILE_AVATARS, defaultAvatarForYear } from '../storage.js';
 import { escapeHTML } from './standard_renderers.js';
 import { summarizeProfileStats } from './profile_view.js';
+import { DEFAULT_SYNC_ENDPOINT } from '../sync.js';
 
-export function renderSettingsView({ workspace, profile, registry, settingsActionState = {} }) {
+function renderFamilySyncCard({ syncConfig, syncStatus = {}, settingsActionState = {} }) {
+  const enabled = Boolean(syncConfig?.enabled && syncConfig?.familyCode);
+  const state = syncStatus.state || 'idle';
+  const endpointVal = syncConfig?.endpoint || DEFAULT_SYNC_ENDPOINT;
+  const confirmCloudDelete = Boolean(settingsActionState.confirmCloudDelete);
+
+  let statusPill = '<span class="pill">Local Only</span>';
+  if (enabled) {
+    if (state === 'syncing') statusPill = '<span class="pill pill-accent">⏳ Syncing…</span>';
+    else if (state === 'error') statusPill = '<span class="pill pill-warn">⚠️ Sync paused</span>';
+    else statusPill = '<span class="pill pill-ok">☁️ Connected</span>';
+  }
+
+  const lastTs = syncStatus.lastSyncedAt || syncConfig?.lastSyncedAt || 0;
+  const lastSyncedLabel = lastTs
+    ? new Date(lastTs).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
+    : 'Ready to sync';
+
+  return `
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 4px;">Cross-Device Family Sync</h3>
+          <div class="brand-sub">Keep child profiles, mastery, test dates, and paused sessions synced across devices with one shared Family Code — zero accounts or passwords.</div>
+        </div>
+        ${statusPill}
+      </div>
+
+      ${settingsActionState.syncNotice ? `
+        <div class="banner banner-ok">
+          ${escapeHTML(settingsActionState.syncNotice)}
+        </div>
+      ` : ''}
+
+      ${syncStatus.error ? `
+        <div class="banner banner-warn">
+          ⚠️ ${escapeHTML(syncStatus.error)} Your changes remain saved safely on this device and will merge once back online.
+        </div>
+      ` : ''}
+
+      ${enabled ? `
+        <div style="padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-alt);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div class="brand-sub" style="font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Family Sync Code</div>
+            <div id="sync-active-code" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.15rem;font-weight:800;letter-spacing:0.06em;margin-top:2px;">${escapeHTML(syncConfig.familyCode)}</div>
+            <div class="brand-sub" style="margin-top:2px;">
+              Last synced: ${escapeHTML(lastSyncedLabel)} · Revision #${Number(syncStatus.revision ?? syncConfig.revision ?? 0)}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="sync-copy-btn">📋 Copy Code</button>
+            <button type="button" class="btn btn-sm btn-primary" id="sync-now-btn" ${state === 'syncing' ? 'disabled' : ''}>🔄 Sync Now</button>
+            <button type="button" class="btn btn-sm" id="sync-unlink-btn">🔌 Unlink Device</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="brand-sub">Sync server: <code>${escapeHTML(endpointVal)}</code></span>
+          ${confirmCloudDelete ? `
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="brand-sub" style="font-weight:700;">Delete shared cloud copy for all devices?</span>
+              <button type="button" class="btn btn-sm btn-danger" id="sync-confirm-delete-cloud-btn">Yes, Delete Cloud Copy</button>
+              <button type="button" class="btn btn-sm" id="sync-cancel-delete-cloud-btn">Cancel</button>
+            </div>
+          ` : `
+            <button type="button" class="btn btn-sm btn-danger" id="sync-delete-cloud-btn">🗑️ Delete Cloud Copy</button>
+          `}
+        </div>
+      ` : `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary" id="sync-create-btn" ${state === 'syncing' ? 'disabled' : ''}>
+            ✨ Create New Family Code &amp; Turn On Sync
+          </button>
+        </div>
+
+        <form id="sync-join-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input
+            type="text"
+            id="sync-join-code"
+            class="input-ctl"
+            placeholder="Join existing code (e.g. OWL-7492-3815-4209)"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-label="Enter existing Family Sync Code"
+            style="min-width:250px;flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;"
+            required
+          />
+          <button type="submit" class="btn" id="sync-join-btn" ${state === 'syncing' ? 'disabled' : ''}>🔗 Join Family Sync</button>
+        </form>
+
+        <details>
+          <summary class="brand-sub" style="cursor:pointer;font-weight:700;">Advanced: Custom Sync Endpoint (Optional)</summary>
+          <div style="margin-top:8px;">
+            <input
+              type="url"
+              id="sync-endpoint-input"
+              class="input-ctl"
+              value="${escapeHTML(endpointVal)}"
+              aria-label="Custom Family Sync Worker URL"
+              style="width:100%;max-width:460px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.84rem;"
+            />
+          </div>
+        </details>
+      `}
+    </div>
+  `;
+}
+
+export function renderSettingsView({ workspace, profile, registry, settingsActionState = {}, syncConfig = null, syncStatus = {} }) {
   const s = workspace.settings;
   const yg = profile.yearGroup || 'year3';
   const yearSummaries = registry.curriculum.getYearGroupSummary().filter(y => y.active);
@@ -153,6 +263,8 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
           </div>
         </div>
       </div>
+
+      ${renderFamilySyncCard({ syncConfig, syncStatus, settingsActionState })}
 
       <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
         <div>
