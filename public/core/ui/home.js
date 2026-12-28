@@ -5,8 +5,10 @@
  */
 
 import { generateTodayPrepPlan } from '../planner.js';
+import { getPausedSession } from '../storage.js';
 import { escapeHTML } from './standard_renderers.js';
 import { renderExploreDirectoryHTML } from './explore_view.js';
+import { describePausedSession } from './profile_view.js';
 
 export function buildDailyMissionSpecs(workspace, profile, registry, now = Date.now()) {
   const yg = profile.yearGroup || 'year3';
@@ -96,6 +98,8 @@ export function renderHomeScreen({
   const yg = profile.yearGroup || 'year3';
   const mission = buildDailyMissionSpecs(workspace, profile, registry, now);
   const stats = summarizeKidStats(workspace, profile);
+  const paused = getPausedSession(workspace, profile.id);
+  const pausedSummary = describePausedSession(paused);
   const domainNames = [...new Set(
     mission.specs
       .map(s => registry.curriculum.getObjective(s.objectiveId)?.domain)
@@ -106,8 +110,32 @@ export function renderHomeScreen({
     ? `Today’s gentle mix: ${domainNames.join(', ')}.`
     : 'A balanced set of quick questions picked just for your year group.';
 
+  const resumeCardHTML = pausedSummary
+    ? `
+      <div class="card today-resume-card">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+            <span class="pill pill-ok">⏸️ ${escapeHTML(pausedSummary.kindLabel)}</span>
+            <span class="pill">${escapeHTML(pausedSummary.progressText)}</span>
+          </div>
+          <strong style="font-size:1.12rem;">Pick Up: ${escapeHTML(pausedSummary.title)}</strong>
+          <div class="brand-sub" style="margin-top:2px;">Your answers so far are saved safely for ${escapeHTML(profile.name)}.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="resume-paused-btn">
+            ▶ Resume Where You Left Off →
+          </button>
+          <button type="button" class="btn btn-sm" id="discard-paused-btn">
+            ✕ Discard
+          </button>
+        </div>
+      </div>
+    `
+    : '';
+
   return `
     <section class="today-shell">
+      ${resumeCardHTML}
       <!-- Single Hero Mission Card -->
       <div class="card today-hero-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">

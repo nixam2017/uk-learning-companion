@@ -337,6 +337,32 @@ export function submitEvaluationAnswer(session, outcome, curriculumGraph, getMod
 }
 
 /**
+ * Serializes a live diagnostic evaluation session into plain JSON-safe data (converting Sets to arrays).
+ */
+export function serializeEvaluationSession(session) {
+  if (!session || typeof session !== 'object') return null;
+  return {
+    ...session,
+    probedKeys: [...(session.probedKeys || [])],
+    seenContentKeys: [...(session.seenContentKeys || [])]
+  };
+}
+
+/**
+ * Rehydrates a stored JSON evaluation checkpoint back into an active session with live Sets.
+ */
+export function deserializeEvaluationSession(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    ...raw,
+    probedKeys: new Set(Array.isArray(raw.probedKeys) ? raw.probedKeys : []),
+    seenContentKeys: new Set(Array.isArray(raw.seenContentKeys) ? raw.seenContentKeys : []),
+    plannedSlots: Array.isArray(raw.plannedSlots) ? raw.plannedSlots : [],
+    responses: Array.isArray(raw.responses) ? raw.responses : []
+  };
+}
+
+/**
  * Generates a structured Gap Diagnosis Report + one-click Tailored Remediation Plan.
  */
 export function buildGapReport(session, curriculumGraph, masteryMap = session.masterySnapshot, now = Date.now()) {

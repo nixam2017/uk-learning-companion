@@ -5,7 +5,7 @@
 import { normalizeTier } from './contracts.js';
 import { loadModuleRegistry } from './registry.js';
 import { recordAttempt, classifyGap } from './mastery.js';
-import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from './diagnostic.js';
+import { createEvaluationSession, submitEvaluationAnswer, buildGapReport, serializeEvaluationSession, deserializeEvaluationSession } from './diagnostic.js';
 import { generateTodayPrepPlan, computeTestReadiness } from './planner.js';
 import {
   loadWorkspace,
@@ -15,6 +15,10 @@ import {
   createDefaultWorkspace,
   pushRecentlySeen,
   defaultAvatarForYear,
+  normalizeKidPin,
+  getPausedSession,
+  savePausedSession,
+  clearPausedSession,
   createProfileRecord,
   updateProfileRecord,
   deleteProfileRecord,
@@ -56,6 +60,11 @@ const uiState = {
   screen: 'home', // 'home' | 'profiles' | 'explore-subject' | 'study-subject' | 'study-unit' | 'stage' | 'summary' | 'lesson' | 'parent-gate' | 'parent-hub' | 'evaluate' | 'planner' | 'print' | 'settings'
   homeArea: 'today', // 'today' | 'explore'
   profileReturnScreen: 'home',
+  profileColdLaunch: false,
+  pinPromptProfileId: null,
+  pinPromptAction: 'switch',
+  pinEntry: '',
+  pinError: false,
   moduleFilter: 'all',
   exploreSubjectId: null,
   studySubjectId: null,
@@ -199,6 +208,159 @@ function resetDerivedProfileUiState() {
   uiState.print.items = [];
 }
 
+function isStageSessionActive() {
+  if (!uiState.stage.currentQuestion) return false;
+  if (uiState.stage.mode === 'evaluation') {
+    return Boolean(uiState.stage.evalSession && !uiState.stage.evalSession.finishedAt);
+  }
+  return Array.isArray(uiState.stage.items) && uiState.stage.items.length > 0 && uiState.screen !== 'summary';
+}
+
+function buildPausedSnapshotFromUiState({ saveStudyUnit = false } = {}) {
+  if (isStageSessionActive() && (uiState.screen === 'stage' || uiState.screen === 'profiles' || uiState.stage.outcomes.some(o => o !== null) || Object.keys(uiState.stage.acknowledgedPassages || {}).length > 0)) {
+    const isEval = uiState.stage.mode === 'evaluation';
+    return {
+      kind: isEval ? 'evaluation' : 'practice',
+      savedAt: Date.now(),
+      label: uiState.stage.label || (isEval ? 'Progress Check' : 'Practice Mission'),
+      returnScreen: uiState.stage.returnScreen || (isEval ? 'parent-hub' : 'home'),
+      items: isEval ? [] : structuredClone(uiState.stage.items || []),
+      currentIdx: uiState.stage.currentIdx || 0,
+      evalSession: isEval ? serializeEvaluationSession(uiState.stage.evalSession) : null,
+      outcomes: structuredClone(uiState.stage.outcomes || []),
+      inputState: structuredClone(uiState.stage.inputState || {}),
+      submission: structuredClone(uiState.stage.submission || {}),
+      hintStep: uiState.stage.hintStep || 0,
+      hintState: structuredClone(uiState.stage.hintState || { regrouped: false }),
+      parallelAdded: uiState.stage.parallelAdded || 0,
+      dockMode: uiState.stage.dockMode || 'numpad',
+      acknowledgedPassages: structuredClone(uiState.stage.acknowledgedPassages || {}),
+      hidePassage: Boolean(uiState.stage.hidePassage),
+      feedback: uiState.stage.feedback ? { ...uiState.stage.feedback } : null,
+      solvedCurrent: Boolean(uiState.stage.solvedCurrent),
+      wrongAttemptOnCurrent: Boolean(uiState.stage.wrongAttemptOnCurrent),
+      timerEnabled: Boolean(uiState.stage.timerEnabled),
+      elapsedSeconds: uiState.stage.elapsedSeconds || 0
+    };
+  }
+  if ((saveStudyUnit || uiState.screen === 'study-unit') && uiState.studyUnit?.moduleId && uiState.studyUnit?.topicId) {
+    const mod = registry?.getModule(uiState.studyUnit.moduleId);
+    const unit = mod && typeof mod.getStudyUnit === 'function' ? mod.getStudyUnit(uiState.studyUnit.topicId) : null;
+    return {
+      kind: 'study-unit',
+      savedAt: Date.now(),
+      moduleId: uiState.studyUnit.moduleId,
+      topicId: uiState.studyUnit.topicId,
+      stepIdx: uiState.studyUnit.stepIdx || 0,
+      miniAnswer: uiState.studyUnit.miniAnswer ?? null,
+      title: unit?.title || uiState.studyUnit.topicId
+    };
+  }
+  return null;
+}
+
+function checkpointActiveProfileSession(opts = {}) {
+  if (!workspace) return;
+  const snap = buildPausedSnapshotFromUiState(opts);
+  if (!snap) return;
+  savePausedSession(workspace, activeProfile().id, snap);
+  persistWorkspace();
+}
+
+function resumePausedSession(paused) {
+  if (!paused || typeof paused !== 'object') return false;
+
+  if (paused.kind === 'study-unit' && paused.moduleId && paused.topicId) {
+    uiState.homeArea = 'explore';
+    uiState.studySubjectId = paused.moduleId;
+    uiState.studyUnit = {
+      moduleId: paused.moduleId,
+      topicId: paused.topicId,
+      stepIdx: Math.max(0, Math.min(3, Number(paused.stepIdx) || 0)),
+      miniAnswer: paused.miniAnswer ?? null
+    };
+    navigate('study-unit');
+    return true;
+  }
+
+  if (paused.kind === 'evaluation' && paused.evalSession) {
+    const evalSession = deserializeEvaluationSession(paused.evalSession);
+    if (!evalSession || !evalSession.currentQuestion) {
+      clearPausedSession(workspace, activeProfile().id);
+      persistWorkspace();
+      return false;
+    }
+    uiState.stage = {
+      ...uiState.stage,
+      mode: 'evaluation',
+      label: paused.label || 'Progress Check',
+      returnScreen: paused.returnScreen || 'parent-hub',
+      items: [],
+      currentIdx: evalSession.currentIndex || 0,
+      evalSession,
+      currentQuestion: evalSession.currentQuestion,
+      outcomes: Array.isArray(paused.outcomes) ? structuredClone(paused.outcomes) : Array(evalSession.targetCount).fill(null),
+      inputState: paused.inputState ? structuredClone(paused.inputState) : initQuestionInput(evalSession.currentQuestion, registry.getModule(evalSession.currentQuestion.moduleId), workspace.settings),
+      submission: paused.submission ? structuredClone(paused.submission) : {},
+      hintStep: paused.hintStep || 0,
+      hintState: paused.hintState ? structuredClone(paused.hintState) : { regrouped: false },
+      parallelAdded: 0,
+      dockMode: paused.dockMode || 'numpad',
+      acknowledgedPassages: structuredClone(paused.acknowledgedPassages || {}),
+      hidePassage: Boolean(paused.hidePassage),
+      feedback: paused.feedback ? { ...paused.feedback } : null,
+      solvedCurrent: Boolean(paused.solvedCurrent),
+      wrongAttemptOnCurrent: Boolean(paused.wrongAttemptOnCurrent),
+      questionStartedAt: Date.now(),
+      timerEnabled: Boolean(paused.timerEnabled),
+      elapsedSeconds: Number(paused.elapsedSeconds) || 0,
+      strokes: []
+    };
+    uiState.screen = 'stage';
+    resumeTimerIfEnabled();
+    render();
+    return true;
+  }
+
+  if (paused.kind === 'practice' && Array.isArray(paused.items) && paused.items.length > 0) {
+    const idx = Math.max(0, Math.min(paused.items.length - 1, Number(paused.currentIdx) || 0));
+    const currentQ = paused.items[idx];
+    if (!currentQ) return false;
+    uiState.stage = {
+      ...uiState.stage,
+      mode: 'practice',
+      label: paused.label || 'Practice Mission',
+      returnScreen: paused.returnScreen || 'home',
+      items: structuredClone(paused.items),
+      currentIdx: idx,
+      evalSession: null,
+      currentQuestion: currentQ,
+      outcomes: Array.isArray(paused.outcomes) ? structuredClone(paused.outcomes) : Array(paused.items.length).fill(null),
+      inputState: paused.inputState ? structuredClone(paused.inputState) : initQuestionInput(currentQ, registry.getModule(currentQ.moduleId), workspace.settings),
+      submission: paused.submission ? structuredClone(paused.submission) : {},
+      hintStep: paused.hintStep || 0,
+      hintState: paused.hintState ? structuredClone(paused.hintState) : { regrouped: false },
+      parallelAdded: Number(paused.parallelAdded) || 0,
+      dockMode: paused.dockMode || 'numpad',
+      acknowledgedPassages: structuredClone(paused.acknowledgedPassages || {}),
+      hidePassage: Boolean(paused.hidePassage),
+      feedback: paused.feedback ? { ...paused.feedback } : null,
+      solvedCurrent: Boolean(paused.solvedCurrent),
+      wrongAttemptOnCurrent: Boolean(paused.wrongAttemptOnCurrent),
+      questionStartedAt: Date.now(),
+      timerEnabled: Boolean(paused.timerEnabled),
+      elapsedSeconds: Number(paused.elapsedSeconds) || 0,
+      strokes: []
+    };
+    uiState.screen = 'stage';
+    resumeTimerIfEnabled();
+    render();
+    return true;
+  }
+
+  return false;
+}
+
 function stopLessonFlow() {
   if (uiState.lessonTimerHandle) {
     clearInterval(uiState.lessonTimerHandle);
@@ -291,6 +453,7 @@ function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledg
   prepareCurrentQuestion(items[0]);
   uiState.screen = 'stage';
   startTimerIfEnabled();
+  checkpointActiveProfileSession();
   render();
   if ((workspace.settings.readAloud || items[0]?.interactionMode === 'spell-input') && !items[0]?.passage && !items[0]?.studyCard) {
     speakCurrentQuestion(items[0]);
@@ -339,6 +502,7 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
   prepareCurrentQuestion(session.currentQuestion);
   uiState.screen = 'stage';
   startTimerIfEnabled();
+  checkpointActiveProfileSession();
   render();
   if ((workspace.settings.readAloud || session.currentQuestion?.interactionMode === 'spell-input') && !session.currentQuestion?.passage && !session.currentQuestion?.studyCard) {
     speakCurrentQuestion(session.currentQuestion);
@@ -464,6 +628,7 @@ function handleCheckAnswer() {
     }
     uiState.stage.feedback = { kind: 'warn', text: result.message };
   }
+  checkpointActiveProfileSession();
   render();
 }
 
@@ -513,6 +678,7 @@ function handleNextStageItem(forceMissed = false) {
         criticalGaps: report.criticalGaps.length
       });
       workspace.evaluationHistoryByProfile[activeProfile().id] = hist.slice(0, 20);
+      clearPausedSession(workspace, activeProfile().id);
       persistWorkspace();
       uiState.screen = 'evaluate';
       render();
@@ -520,6 +686,7 @@ function handleNextStageItem(forceMissed = false) {
     }
 
     prepareCurrentQuestion(res.session.currentQuestion);
+    checkpointActiveProfileSession();
     render();
     if (workspace.settings.readAloud || res.session.currentQuestion?.interactionMode === 'spell-input') {
       speakCurrentQuestion(res.session.currentQuestion);
@@ -553,6 +720,7 @@ function handleNextStageItem(forceMissed = false) {
   if (uiState.stage.currentIdx + 1 < uiState.stage.items.length) {
     uiState.stage.currentIdx += 1;
     prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
+    checkpointActiveProfileSession();
     render();
     if (workspace.settings.readAloud || uiState.stage.currentQuestion?.interactionMode === 'spell-input') {
       speakCurrentQuestion(uiState.stage.currentQuestion);
@@ -573,6 +741,7 @@ function handleNextStageItem(forceMissed = false) {
       seconds: uiState.stage.timerEnabled ? uiState.stage.elapsedSeconds : null
     });
     workspace.sprintHistoryByProfile[activeProfile().id] = hist.slice(0, 25);
+    clearPausedSession(workspace, activeProfile().id);
     persistWorkspace();
     uiState.screen = 'summary';
     render();
@@ -640,6 +809,7 @@ function handleAdvanceHint() {
       uiState.stage.parallelAdded += 1;
     }
   }
+  checkpointActiveProfileSession();
   render();
 }
 
@@ -730,10 +900,17 @@ function render() {
       Array.isArray(uiState.stage.items) &&
       uiState.stage.items.length > 0 &&
       uiState.stage.outcomes.some(o => o === null);
+    const pinPromptProfile = uiState.pinPromptProfileId
+      ? (workspace.profiles || []).find(p => p.id === uiState.pinPromptProfileId) || null
+      : null;
     body = renderProfileSwitcherScreen({
       workspace,
       activeProfile: prof,
-      inSessionWarning: inMidQuiz
+      inSessionWarning: inMidQuiz,
+      pinPromptProfile,
+      pinEntry: uiState.pinEntry,
+      pinError: uiState.pinError,
+      isColdLaunch: uiState.profileColdLaunch
     });
   } else if (uiState.screen === 'explore-subject') {
     body = renderExploreSubjectScreen({
@@ -853,6 +1030,11 @@ function bindEvents() {
   if (openProfileBtn) {
     openProfileBtn.onclick = () => {
       uiState.parentUnlocked = false;
+      uiState.pinPromptProfileId = null;
+      uiState.pinEntry = '';
+      uiState.pinError = false;
+      uiState.profileColdLaunch = false;
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       if (uiState.screen !== 'profiles') {
         uiState.profileReturnScreen = uiState.screen;
       }
@@ -863,6 +1045,10 @@ function bindEvents() {
   const profilesBackBtn = document.getElementById('profiles-back-btn');
   if (profilesBackBtn) {
     profilesBackBtn.onclick = () => {
+      uiState.pinPromptProfileId = null;
+      uiState.pinEntry = '';
+      uiState.pinError = false;
+      uiState.profileColdLaunch = false;
       navigate(uiState.profileReturnScreen || 'home');
     };
   }
@@ -978,6 +1164,7 @@ function bindEvents() {
         miniAnswer: null
       };
       navigate('study-unit');
+      checkpointActiveProfileSession({ saveStudyUnit: true });
     };
   });
 
@@ -985,6 +1172,7 @@ function bindEvents() {
     btn.onclick = () => {
       platform.stopSpeech();
       uiState.studyUnit.stepIdx = Number(btn.dataset.studyStep);
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       render();
     };
   });
@@ -994,6 +1182,7 @@ function bindEvents() {
     studyPrev.onclick = () => {
       platform.stopSpeech();
       uiState.studyUnit.stepIdx = Math.max(0, (uiState.studyUnit.stepIdx || 0) - 1);
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       render();
     };
   }
@@ -1003,6 +1192,7 @@ function bindEvents() {
     studyNext.onclick = () => {
       platform.stopSpeech();
       uiState.studyUnit.stepIdx = Math.min(3, (uiState.studyUnit.stepIdx || 0) + 1);
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       render();
     };
   }
@@ -1010,6 +1200,7 @@ function bindEvents() {
   document.querySelectorAll('[data-study-minicheck]').forEach(btn => {
     btn.onclick = () => {
       uiState.studyUnit.miniAnswer = Number(btn.dataset.studyMinicheck);
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       render();
     };
   });
@@ -1053,6 +1244,23 @@ function bindEvents() {
     };
   });
 
+  const resumePausedBtn = document.getElementById('resume-paused-btn');
+  if (resumePausedBtn) {
+    resumePausedBtn.onclick = () => {
+      const paused = getPausedSession(workspace, activeProfile().id);
+      if (paused) resumePausedSession(paused);
+    };
+  }
+
+  const discardPausedBtn = document.getElementById('discard-paused-btn');
+  if (discardPausedBtn) {
+    discardPausedBtn.onclick = () => {
+      clearPausedSession(workspace, activeProfile().id);
+      persistWorkspace();
+      render();
+    };
+  }
+
   const todayPrepBtn = document.getElementById('start-today-prep-btn');
   if (todayPrepBtn) {
     todayPrepBtn.onclick = () => {
@@ -1093,6 +1301,7 @@ function bindEvents() {
   const exitBtn = document.getElementById('stage-exit-btn');
   if (exitBtn) {
     exitBtn.onclick = () => {
+      checkpointActiveProfileSession();
       const target = uiState.stage.returnScreen || 'home';
       if (!PARENT_SCREENS.has(target) && target !== 'lesson' && target !== 'stage') {
         uiState.parentUnlocked = false;
@@ -1106,6 +1315,7 @@ function bindEvents() {
       if (uiState.stage.mode === 'evaluation') return;
       uiState.stage.currentIdx = Number(btn.dataset.stageJump);
       prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
+      checkpointActiveProfileSession();
       render();
     };
   });
@@ -1166,6 +1376,7 @@ function bindEvents() {
       uiState.stage.acknowledgedPassages[activeRefId] = true;
       uiState.stage.questionStartedAt = Date.now();
       platform.stopSpeech();
+      checkpointActiveProfileSession();
       render();
       if (workspace.settings.readAloud) {
         speakCurrentQuestion(uiState.stage.currentQuestion);
@@ -1466,35 +1677,114 @@ function bindEvents() {
   const winPrint = document.getElementById('window-print-btn');
   if (winPrint) winPrint.onclick = () => platform.printDocument();
 
-  // Profile switching & management (Kid Mode switcher + Grown-Ups workbench & subnav)
+  // Profile switching, resume & PIN keypad (Kid Mode switcher + Grown-Ups workbench & subnav)
+  const completeProfileSelection = (targetId, action = 'switch', { skipPinCheck = false } = {}) => {
+    const target = (workspace.profiles || []).find(p => p.id === targetId);
+    if (!target) return;
+    const isSameProfile = targetId === activeProfile().id;
+
+    if (!skipPinCheck && !uiState.parentUnlocked && target.pin && (!isSameProfile || uiState.profileColdLaunch || action === 'resume')) {
+      checkpointActiveProfileSession({ saveStudyUnit: true });
+      uiState.pinPromptProfileId = targetId;
+      uiState.pinPromptAction = action;
+      uiState.pinEntry = '';
+      uiState.pinError = false;
+      render();
+      return;
+    }
+
+    if (!isSameProfile) {
+      checkpointActiveProfileSession({ saveStudyUnit: true });
+    }
+    uiState.pinPromptProfileId = null;
+    uiState.pinPromptAction = 'switch';
+    uiState.pinEntry = '';
+    uiState.pinError = false;
+    uiState.profileColdLaunch = false;
+
+    if (!switchActiveProfile(workspace, targetId)) return;
+    if (!isSameProfile) {
+      resetDerivedProfileUiState();
+    } else {
+      uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
+    }
+    persistWorkspace();
+
+    if (action === 'resume') {
+      const paused = getPausedSession(workspace, targetId);
+      if (paused && resumePausedSession(paused)) return;
+    }
+
+    if (uiState.screen === 'profiles') {
+      const stayExplore = uiState.profileReturnScreen === 'home' && uiState.homeArea === 'explore';
+      uiState.homeArea = stayExplore ? 'explore' : 'today';
+      navigate('home');
+    } else {
+      render();
+    }
+  };
+
   document.querySelectorAll('[data-switch-profile]').forEach(btn => {
-    btn.onclick = () => {
-      const targetId = btn.dataset.switchProfile;
-      const isSameProfile = targetId === activeProfile().id;
-      if (isSameProfile && uiState.screen === 'profiles') {
-        navigate(uiState.profileReturnScreen || 'home');
+    btn.onclick = () => completeProfileSelection(btn.dataset.switchProfile, 'switch');
+  });
+
+  document.querySelectorAll('[data-resume-profile]').forEach(btn => {
+    btn.onclick = () => completeProfileSelection(btn.dataset.resumeProfile, 'resume');
+  });
+
+  const handlePinDigit = digit => {
+    if (!uiState.pinPromptProfileId) return;
+    if (uiState.pinEntry.length >= 4) return;
+    uiState.pinEntry += String(digit);
+    uiState.pinError = false;
+    if (uiState.pinEntry.length === 4) {
+      const target = (workspace.profiles || []).find(p => p.id === uiState.pinPromptProfileId);
+      if (target && uiState.pinEntry === target.pin) {
+        completeProfileSelection(target.id, uiState.pinPromptAction, { skipPinCheck: true });
         return;
       }
-      if (!switchActiveProfile(workspace, targetId)) return;
-      if (!isSameProfile) {
-        resetDerivedProfileUiState();
-      } else {
-        uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: '' };
-      }
-      persistWorkspace();
-      if (uiState.screen === 'profiles') {
-        const stayExplore = uiState.profileReturnScreen === 'home' && uiState.homeArea === 'explore';
-        uiState.homeArea = stayExplore ? 'explore' : 'today';
-        navigate('home');
-      } else {
-        render();
-      }
-    };
+      uiState.pinEntry = '';
+      uiState.pinError = true;
+    }
+    render();
+  };
+
+  document.querySelectorAll('[data-kid-pin-digit]').forEach(btn => {
+    btn.onclick = () => handlePinDigit(btn.dataset.kidPinDigit);
   });
+
+  const pinClearBtn = document.getElementById('kid-pin-clear-btn');
+  if (pinClearBtn) {
+    pinClearBtn.onclick = () => {
+      uiState.pinEntry = '';
+      uiState.pinError = false;
+      render();
+    };
+  }
+
+  const pinBackBtn = document.getElementById('kid-pin-back-btn');
+  if (pinBackBtn) {
+    pinBackBtn.onclick = () => {
+      uiState.pinEntry = uiState.pinEntry.slice(0, -1);
+      uiState.pinError = false;
+      render();
+    };
+  }
+
+  const pinCancelBtn = document.getElementById('kid-pin-cancel-btn');
+  if (pinCancelBtn) {
+    pinCancelBtn.onclick = () => {
+      uiState.pinPromptProfileId = null;
+      uiState.pinEntry = '';
+      uiState.pinError = false;
+      render();
+    };
+  }
 
   const parentProfSel = document.getElementById('parent-profile-select');
   if (parentProfSel) {
     parentProfSel.onchange = () => {
+      checkpointActiveProfileSession({ saveStudyUnit: true });
       if (!switchActiveProfile(workspace, parentProfSel.value)) return;
       resetDerivedProfileUiState();
       persistWorkspace();
@@ -1508,8 +1798,15 @@ function bindEvents() {
       e.preventDefault();
       const name = document.getElementById('edit-profile-name').value.trim();
       const avatar = document.getElementById('edit-profile-avatar').value;
+      const pinInp = document.getElementById('edit-profile-pin');
+      const rawPin = pinInp ? pinInp.value.trim() : '';
       if (!name) return;
-      updateProfileRecord(workspace, activeProfile().id, { name, avatar });
+      if (rawPin && !/^\d{4}$/.test(rawPin)) {
+        uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: 'PIN must be 4 digits (or blank)' };
+        render();
+        return;
+      }
+      updateProfileRecord(workspace, activeProfile().id, { name, avatar, pin: normalizeKidPin(rawPin) });
       uiState.settingsActionState = { confirmDeleteId: null, confirmReset: false, savedNotice: 'Saved!' };
       persistWorkspace();
       render();
@@ -1584,6 +1881,9 @@ function bindEvents() {
 
   const gateBox = document.getElementById('set-parent-gate');
   if (gateBox) gateBox.onchange = () => { workspace.settings.parentGate = gateBox.checked; persistWorkspace(); };
+
+  const launchPickerBox = document.getElementById('set-launch-picker');
+  if (launchPickerBox) launchPickerBox.onchange = () => { workspace.settings.launchProfilePicker = launchPickerBox.checked; persistWorkspace(); };
 
   document.querySelectorAll('[data-toggle-module]').forEach(box => {
     box.onchange = () => {
@@ -1678,6 +1978,7 @@ function bindEvents() {
       workspace.masteryByProfile[pid] = {};
       workspace.evaluationHistoryByProfile[pid] = [];
       workspace.sprintHistoryByProfile[pid] = [];
+      clearPausedSession(workspace, pid);
       if (workspace.recentlySeenByProfile) workspace.recentlySeenByProfile[pid] = [];
       resetDerivedProfileUiState();
       persistWorkspace();
@@ -1709,6 +2010,18 @@ function tryAdvanceStageField(direction = 1, onlyIfSubsequentEmpty = false) {
 }
 
 window.addEventListener('keydown', e => {
+  if (uiState.screen === 'profiles' && uiState.pinPromptProfileId) {
+    if (e.key >= '0' && e.key <= '9') {
+      const btn = document.querySelector(`[data-kid-pin-digit="${e.key}"]`);
+      if (btn) btn.click();
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      document.getElementById('kid-pin-back-btn')?.click();
+    } else if (e.key === 'Escape') {
+      document.getElementById('kid-pin-cancel-btn')?.click();
+    }
+    return;
+  }
   if (uiState.screen !== 'stage') return;
   const activeEl = document.activeElement;
   const tag = activeEl?.tagName;
@@ -1751,7 +2064,22 @@ async function boot() {
   if (!workspace) workspace = createDefaultWorkspace();
   await reloadModules();
   applyTheme();
+  if ((workspace.profiles?.length || 0) > 1 && workspace.settings?.launchProfilePicker !== false) {
+    uiState.profileColdLaunch = true;
+    uiState.profileReturnScreen = 'home';
+    uiState.screen = 'profiles';
+  }
   render();
 }
+
+window.addEventListener('pagehide', () => {
+  checkpointActiveProfileSession({ saveStudyUnit: true });
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    checkpointActiveProfileSession({ saveStudyUnit: true });
+  }
+});
 
 boot();

@@ -83,6 +83,11 @@ function normalizeYearGroup(yearGroup) {
   return yearGroup === 'year6' ? 'year6' : 'year3';
 }
 
+export function normalizeKidPin(rawPin) {
+  const cleaned = String(rawPin ?? '').trim();
+  return /^\d{4}$/.test(cleaned) ? cleaned : '';
+}
+
 function normalizeProfile(raw, idx = 0) {
   const yg = normalizeYearGroup(raw?.yearGroup);
   const name = typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim() : `Learner ${idx + 1}`;
@@ -92,6 +97,7 @@ function normalizeProfile(raw, idx = 0) {
     name,
     avatar,
     yearGroup: yg,
+    pin: normalizeKidPin(raw?.pin),
     createdAt: Number(raw?.createdAt) || Date.now()
   };
 }
@@ -102,10 +108,14 @@ export function ensureProfileMaps(workspace, profileId) {
   if (!workspace.evaluationHistoryByProfile) workspace.evaluationHistoryByProfile = {};
   if (!workspace.sprintHistoryByProfile) workspace.sprintHistoryByProfile = {};
   if (!workspace.recentlySeenByProfile) workspace.recentlySeenByProfile = {};
+  if (!workspace.pausedSessionByProfile) workspace.pausedSessionByProfile = {};
   if (!workspace.masteryByProfile[profileId]) workspace.masteryByProfile[profileId] = {};
   if (!Array.isArray(workspace.evaluationHistoryByProfile[profileId])) workspace.evaluationHistoryByProfile[profileId] = [];
   if (!Array.isArray(workspace.sprintHistoryByProfile[profileId])) workspace.sprintHistoryByProfile[profileId] = [];
   if (!Array.isArray(workspace.recentlySeenByProfile[profileId])) workspace.recentlySeenByProfile[profileId] = [];
+  if (!workspace.pausedSessionByProfile[profileId] || typeof workspace.pausedSessionByProfile[profileId] !== 'object') {
+    workspace.pausedSessionByProfile[profileId] = null;
+  }
 }
 
 export function switchActiveProfile(workspace, profileId) {
@@ -117,7 +127,7 @@ export function switchActiveProfile(workspace, profileId) {
   return target;
 }
 
-export function createProfileRecord(workspace, { name, yearGroup = 'year3', avatar = null } = {}) {
+export function createProfileRecord(workspace, { name, yearGroup = 'year3', avatar = null, pin = '' } = {}) {
   const yg = normalizeYearGroup(yearGroup);
   const cleanName = String(name || '').trim() || (yg === 'year6' ? 'Year 6 Learner' : 'Year 3 Learner');
   const id = `learner_${Date.now()}_${Math.floor(Math.random() * 1e4).toString(36)}`;
@@ -126,6 +136,7 @@ export function createProfileRecord(workspace, { name, yearGroup = 'year3', avat
     name: cleanName.slice(0, 32),
     avatar: PROFILE_AVATARS.includes(avatar) ? avatar : defaultAvatarForYear(yg),
     yearGroup: yg,
+    pin: normalizeKidPin(pin),
     createdAt: Date.now()
   };
   workspace.profiles.push(profile);
@@ -134,7 +145,7 @@ export function createProfileRecord(workspace, { name, yearGroup = 'year3', avat
   return profile;
 }
 
-export function updateProfileRecord(workspace, profileId, { name, yearGroup, avatar } = {}) {
+export function updateProfileRecord(workspace, profileId, { name, yearGroup, avatar, pin } = {}) {
   const target = workspace?.profiles?.find(p => p.id === profileId);
   if (!target) return null;
   if (typeof name === 'string' && name.trim()) {
@@ -147,6 +158,9 @@ export function updateProfileRecord(workspace, profileId, { name, yearGroup, ava
     target.avatar = avatar;
   } else if (!PROFILE_AVATARS.includes(target.avatar)) {
     target.avatar = defaultAvatarForYear(target.yearGroup);
+  }
+  if (pin !== undefined) {
+    target.pin = normalizeKidPin(pin);
   }
   return target;
 }
@@ -167,6 +181,7 @@ export function deleteProfileRecord(workspace, profileId) {
   delete workspace.evaluationHistoryByProfile?.[profileId];
   delete workspace.sprintHistoryByProfile?.[profileId];
   delete workspace.recentlySeenByProfile?.[profileId];
+  delete workspace.pausedSessionByProfile?.[profileId];
   if (workspace.activeProfileId === profileId) {
     workspace.activeProfileId = workspace.profiles[0].id;
     ensureProfileMaps(workspace, workspace.activeProfileId);
@@ -180,8 +195,8 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
     schemaVersion: 1,
     activeProfileId: 'learner_1',
     profiles: [
-      { id: 'learner_1', name: 'Year 3 Explorer', avatar: '🦊', yearGroup: 'year3', createdAt: now },
-      { id: 'learner_2', name: 'Year 6 Explorer', avatar: '🚀', yearGroup: 'year6', createdAt: now }
+      { id: 'learner_1', name: 'Year 3 Explorer', avatar: '🦊', yearGroup: 'year3', pin: '', createdAt: now },
+      { id: 'learner_2', name: 'Year 6 Explorer', avatar: '🚀', yearGroup: 'year6', pin: '', createdAt: now }
     ],
     settings: {
       theme: 'light',
@@ -191,6 +206,7 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
       sprintLength: 6,
       evalHintPolicy: 'locked_until_miss',
       parentGate: true,
+      launchProfilePicker: true,
       hiddenModules: []
     },
     masteryByProfile: {
@@ -209,9 +225,35 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
       learner_1: [],
       learner_2: []
     },
+    pausedSessionByProfile: {
+      learner_1: null,
+      learner_2: null
+    },
     upcomingTests: getDefaultStatutoryTests(referenceDate),
     customModules: []
   };
+}
+
+export function getPausedSession(workspace, profileId) {
+  if (!workspace || !profileId) return null;
+  const entry = workspace.pausedSessionByProfile?.[profileId];
+  return entry && typeof entry === 'object' ? entry : null;
+}
+
+export function savePausedSession(workspace, profileId, sessionSnapshot) {
+  if (!workspace || !profileId || !sessionSnapshot) return null;
+  ensureProfileMaps(workspace, profileId);
+  workspace.pausedSessionByProfile[profileId] = {
+    ...sessionSnapshot,
+    savedAt: sessionSnapshot.savedAt || Date.now()
+  };
+  return workspace.pausedSessionByProfile[profileId];
+}
+
+export function clearPausedSession(workspace, profileId) {
+  if (!workspace || !profileId) return;
+  if (!workspace.pausedSessionByProfile) workspace.pausedSessionByProfile = {};
+  workspace.pausedSessionByProfile[profileId] = null;
 }
 
 /**
@@ -354,6 +396,7 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     evaluationHistoryByProfile: raw.evaluationHistoryByProfile || base.evaluationHistoryByProfile,
     sprintHistoryByProfile: raw.sprintHistoryByProfile || base.sprintHistoryByProfile,
     recentlySeenByProfile: raw.recentlySeenByProfile || base.recentlySeenByProfile,
+    pausedSessionByProfile: raw.pausedSessionByProfile || base.pausedSessionByProfile,
     upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
     customModules: Array.isArray(raw.customModules) ? raw.customModules : []
   };

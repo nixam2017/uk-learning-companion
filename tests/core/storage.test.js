@@ -10,7 +10,11 @@ import {
   createProfileRecord,
   updateProfileRecord,
   deleteProfileRecord,
-  switchActiveProfile
+  switchActiveProfile,
+  normalizeKidPin,
+  getPausedSession,
+  savePausedSession,
+  clearPausedSession
 } from '../../public/core/storage.js';
 
 test('storage migrates legacy year3_math_drills_v1 data and roundtrips JSON workspace snapshots', async () => {
@@ -102,4 +106,45 @@ test('multi-profile CRUD supports Year 3 & Year 6 switching with isolated maps a
   assert.equal(ws.profiles.length, 1);
 
   assert.throws(() => importWorkspaceSnapshot(JSON.stringify({ profiles: [] })), /Invalid workspace backup/);
+});
+
+test('per-profile paused sessions & optional 4-digit Kid PINs persist cleanly across reloads and switches', async () => {
+  const mem = new Map();
+  const lsAdapter = {
+    getItem: k => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, v)
+  };
+  const ws = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 28)));
+  assert.equal(ws.settings.launchProfilePicker, true);
+  assert.equal(normalizeKidPin('1234'), '1234');
+  assert.equal(normalizeKidPin('12a4'), '');
+  assert.equal(normalizeKidPin('99'), '');
+
+  updateProfileRecord(ws, 'learner_1', { pin: '4321' });
+  assert.equal(ws.profiles[0].pin, '4321');
+
+  savePausedSession(ws, 'learner_1', {
+    kind: 'practice',
+    label: 'Fractions Sprint',
+    items: [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }],
+    currentIdx: 1,
+    outcomes: [{ correct: true }, null, null]
+  });
+
+  // Switching to sibling keeps learner_1's paused checkpoint untouched
+  switchActiveProfile(ws, 'learner_2');
+  assert.equal(getPausedSession(ws, 'learner_2'), null);
+  assert.equal(getPausedSession(ws, 'learner_1').currentIdx, 1);
+
+  await saveWorkspace(ws, { lsAdapter });
+  const reloaded = await loadWorkspace({ lsAdapter });
+  assert.equal(reloaded.profiles[0].pin, '4321');
+  assert.equal(getPausedSession(reloaded, 'learner_1').label, 'Fractions Sprint');
+  assert.equal(getPausedSession(reloaded, 'learner_1').currentIdx, 1);
+
+  const exported = importWorkspaceSnapshot(exportWorkspaceSnapshot(reloaded));
+  assert.equal(getPausedSession(exported, 'learner_1').items.length, 3);
+
+  clearPausedSession(exported, 'learner_1');
+  assert.equal(getPausedSession(exported, 'learner_1'), null);
 });

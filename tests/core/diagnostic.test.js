@@ -4,7 +4,9 @@ import { CurriculumGraph } from '../../public/core/curriculum.js';
 import {
   createEvaluationSession,
   submitEvaluationAnswer,
-  buildGapReport
+  buildGapReport,
+  serializeEvaluationSession,
+  deserializeEvaluationSession
 } from '../../public/core/diagnostic.js';
 
 function makeMultiSubjectFixtures() {
@@ -175,4 +177,48 @@ test('random evaluation samples across domains, adapts depth on solo pass, steps
   assert.ok(report.domainBreakdown.length >= 2, 'Expected multi-domain stratified coverage');
   assert.ok(report.remediationSpecs.length >= 1, 'Expected tailored remediation plan from diagnosed gap');
   assert.ok(session.seenContentKeys.size >= 5, 'Expected diagnostic session to track seenContentKeys for deduplication');
+});
+
+test('serializeEvaluationSession & deserializeEvaluationSession resume mid-evaluation across JSON roundtrip', () => {
+  const { graph, getModule } = makeMultiSubjectFixtures();
+  const session = createEvaluationSession({
+    mode: 'pulse',
+    scope: { yearGroup: 'year6' },
+    count: 4,
+    curriculumGraph: graph,
+    masteryMap: {},
+    getModule,
+    rng: () => 0.3
+  });
+
+  const step1 = submitEvaluationAnswer(
+    session,
+    { correct: true, usedHint: false, firstTry: true, durationMs: 4000 },
+    graph,
+    getModule,
+    () => 0.3
+  );
+  assert.equal(step1.finished, false);
+
+  const rawJson = JSON.stringify(serializeEvaluationSession(step1.session));
+  const resumed = deserializeEvaluationSession(JSON.parse(rawJson));
+  assert.ok(resumed.probedKeys instanceof Set);
+  assert.ok(resumed.seenContentKeys instanceof Set);
+  assert.equal(resumed.currentIndex, 1);
+
+  let fin = false;
+  let guard = 0;
+  while (!fin && guard < 10) {
+    const r = submitEvaluationAnswer(
+      resumed,
+      { correct: true, usedHint: false, firstTry: true, durationMs: 4000 },
+      graph,
+      getModule,
+      () => 0.3
+    );
+    fin = r.finished;
+    guard += 1;
+  }
+  assert.equal(fin, true);
+  assert.equal(resumed.responses.length, 4);
 });

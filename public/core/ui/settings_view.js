@@ -69,12 +69,13 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
           </div>
 
           <form id="edit-profile-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-            <span class="brand-sub" style="font-weight:700;">Rename / Avatar:</span>
+            <span class="brand-sub" style="font-weight:700;">Rename / Avatar / PIN:</span>
             <select id="edit-profile-avatar" class="input-ctl" aria-label="Learner avatar">
               ${PROFILE_AVATARS.map(av => `<option value="${escapeHTML(av)}" ${(profile.avatar || defaultAvatarForYear(yg)) === av ? 'selected' : ''}>${escapeHTML(av)}</option>`).join('')}
             </select>
             <input type="text" id="edit-profile-name" class="input-ctl" value="${escapeHTML(profile.name)}" placeholder="Learner name" maxlength="32" required />
-            <button type="submit" class="btn btn-sm btn-primary">Save Name &amp; Avatar</button>
+            <input type="text" inputmode="numeric" pattern="[0-9]{4}" id="edit-profile-pin" class="input-ctl" style="width:148px;" value="${escapeHTML(profile.pin || '')}" placeholder="4-digit PIN (opt)" maxlength="4" aria-label="Optional 4-digit kid passcode" />
+            <button type="submit" class="btn btn-sm btn-primary">Save Learner</button>
             ${workspace.profiles.length > 1 ? (
               confirmDeleteId === profile.id
                 ? `
@@ -131,6 +132,14 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
               <div class="brand-sub">Ask a quick multiplication question before opening Parent tools</div>
             </div>
             <input type="checkbox" id="set-parent-gate" ${s.parentGate !== false ? 'checked' : ''} />
+          </label>
+
+          <label class="stat-box" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <div>
+              <strong>Show “Who’s Learning?” on Open</strong>
+              <div class="brand-sub">Ask which learner is using the app when 2+ profiles exist</div>
+            </div>
+            <input type="checkbox" id="set-launch-picker" ${s.launchProfilePicker !== false ? 'checked' : ''} />
           </label>
 
           <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">

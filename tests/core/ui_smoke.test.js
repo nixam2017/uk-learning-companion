@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadModuleRegistry } from '../../public/core/registry.js';
-import { createDefaultWorkspace } from '../../public/core/storage.js';
+import { createDefaultWorkspace, savePausedSession, updateProfileRecord } from '../../public/core/storage.js';
 import { createEvaluationSession, submitEvaluationAnswer, buildGapReport } from '../../public/core/diagnostic.js';
 import { renderHomeScreen, buildDailyMissionSpecs } from '../../public/core/ui/home.js';
 import { renderExploreSubjectScreen } from '../../public/core/ui/explore_view.js';
@@ -20,7 +20,7 @@ import { renderPrintView } from '../../public/core/ui/print_view.js';
 import { renderSettingsView } from '../../public/core/ui/settings_view.js';
 import { renderStageScreen, renderPracticeSummary, initQuestionInput } from '../../public/core/ui/stage.js';
 import { findConceptLesson, renderLessonView } from '../../public/core/ui/lesson_view.js';
-import { renderProfileSwitcherScreen } from '../../public/core/ui/profile_view.js';
+import { renderProfileSwitcherScreen, describePausedSession } from '../../public/core/ui/profile_view.js';
 
 test('all core UI screens render cleanly across Maths and English SPaG modules', async () => {
   const publicDir = path.resolve(process.cwd(), 'public');
@@ -90,7 +90,7 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
 
   const session = createEvaluationSession({
     mode: 'pulse',
-    scope: { yearGroup: 'year6' },
+    scope: { yearGroup: 'year6', moduleIds: ['maths', 'english-spag'] },
     count: 4,
     curriculumGraph: registry.curriculum,
     masteryMap: {},
@@ -149,6 +149,8 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(settingsHTML.includes('set-parent-gate'));
   assert.ok(settingsHTML.includes('data-year-btn="year3"'));
   assert.ok(settingsHTML.includes('edit-profile-form'));
+  assert.ok(settingsHTML.includes('edit-profile-pin'));
+  assert.ok(settingsHTML.includes('set-launch-picker'));
   assert.ok(settingsHTML.includes('delete-profile-btn'));
 
   const settingsConfirmHTML = renderSettingsView({
@@ -162,6 +164,18 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(settingsConfirmHTML.includes('Saved!'));
 
   const freshWs = createDefaultWorkspace(new Date(Date.UTC(2026, 11, 27)));
+  updateProfileRecord(freshWs, 'learner_1', { pin: '2468' });
+  savePausedSession(freshWs, 'learner_1', {
+    kind: 'practice',
+    label: 'Light & Shadows',
+    items: [{ id: '1' }, { id: '2' }, { id: '3' }],
+    currentIdx: 1,
+    outcomes: [{ correct: true }, null, null]
+  });
+  const pausedDesc = describePausedSession(freshWs.pausedSessionByProfile.learner_1);
+  assert.equal(pausedDesc.title, 'Light & Shadows');
+  assert.match(pausedDesc.progressText, /Question 2 of 3/);
+
   const profilesHTML = renderProfileSwitcherScreen({
     workspace: freshWs,
     activeProfile: freshWs.profiles[0],
@@ -171,9 +185,33 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   assert.ok(profilesHTML.includes('part-way through an activity'));
   assert.ok(profilesHTML.includes('Year 3 Explorer'));
   assert.ok(profilesHTML.includes('Year 6 Explorer'));
+  assert.ok(profilesHTML.includes('Paused: Light &amp; Shadows'));
+  assert.ok(profilesHTML.includes('data-resume-profile="learner_1"'));
+  assert.ok(profilesHTML.includes('🔐 PIN'));
   assert.ok(profilesHTML.includes('data-switch-profile="learner_1"'));
   assert.ok(profilesHTML.includes('data-switch-profile="learner_2"'));
   assert.doesNotMatch(profilesHTML, /Print Sheet|Test Dates|Tier [123]|Stratified/);
+
+  const pinPadHTML = renderProfileSwitcherScreen({
+    workspace: freshWs,
+    activeProfile: freshWs.profiles[1],
+    pinPromptProfile: freshWs.profiles[0],
+    pinEntry: '24',
+    pinError: true
+  });
+  assert.ok(pinPadHTML.includes('Passcode Check'));
+  assert.ok(pinPadHTML.includes('data-kid-pin-digit="7"'));
+  assert.ok(pinPadHTML.includes('Almost!'));
+
+  const todayResumeHTML = renderHomeScreen({
+    workspace: freshWs,
+    profile: freshWs.profiles[0],
+    registry,
+    homeArea: 'today'
+  });
+  assert.ok(todayResumeHTML.includes('Pick Up: Light &amp; Shadows'));
+  assert.ok(todayResumeHTML.includes('id="resume-paused-btn"'));
+  assert.ok(todayResumeHTML.includes('id="discard-paused-btn"'));
 
   const summaryHTML = renderPracticeSummary({
     stageState: { label: 'Mixed Test Prep', outcomes: [{ correct: true, usedHint: false, firstTry: true }], timerEnabled: false, parentUnlocked: false },
