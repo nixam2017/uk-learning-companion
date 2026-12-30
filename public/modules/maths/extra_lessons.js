@@ -561,26 +561,36 @@ export const EXTRA_MATHS_LESSONS = [
           { text: 'L = 50', tone: 'warn' },
           { text: 'C = 100', tone: 'rose' }
         ],
-        explanation: 'A **smaller symbol before a bigger one** means subtract: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`.'
+        explanation: 'A **smaller symbol before a bigger one** means subtract: IV = 4, IX = 9, XL = 40, XC = 90.'
       },
       {
-        shortLabel: '24-Hour Clock',
+        shortLabel: '12h ↔ 24h',
         label: '2. Switching Between 12-Hour (a.m./p.m.) & 24-Hour',
         compare: [
-          { kicker: 'Morning (a.m.)', title: 'Keep the Hour', body: 'Add a leading zero under 10: `8:15 a.m.` → **`08:15`**.', example: '00:00 – 11:59', colour: '#2563eb' },
-          { kicker: 'Afternoon (p.m.)', title: 'Add 12 to the Hour', body: 'Minutes never change! `3:45 p.m.` → `3 + 12 =` **`15:45`**.', example: '12:00 – 23:59', colour: '#7c3aed' }
+          { kicker: 'Morning (a.m.)', title: 'Keep the Hour', body: 'Add a leading zero under 10: 8:15 a.m. → **08:15**.', example: '00:00 – 11:59', colour: '#2563eb' },
+          { kicker: 'Afternoon (p.m.)', title: 'Add 12 to the Hour', body: 'Minutes never change: 3:45 p.m. → 3 + 12 = **15:45**.', example: '12:00 – 23:59', colour: '#7c3aed' }
         ],
-        explanation: 'For **time duration**, hop to the next whole hour first, then add the leftover minutes.'
+        explanation: 'Notice midnight is **00:00** and midday is **12:00** — keep minutes identical every time.'
+      },
+      {
+        shortLabel: 'Time Duration',
+        label: '3. Bridge to the Next Whole Hour First',
+        chain: [
+          { tag: 'Start', label: '09:40', colour: '#2563eb' },
+          { tag: '+ 20 min', label: '10:00', note: 'Next whole hour', colour: '#d97706' },
+          { tag: '+ 25 min', label: '10:25', note: 'Total = 45 min', colour: '#16a34a' }
+        ],
+        explanation: 'Remember an hour has **60 minutes**, not 100 — hopping to the next hour stops mistakes.'
       },
       {
         shortLabel: 'Shop Change',
-        label: '3. Count UP to Find Change from £1, £2, £5 or £10',
+        label: '4. Count UP to Find Change from £1, £2, £5 or £10',
         chain: [
           { tag: 'Item Price', label: '£1.65', colour: '#2563eb' },
-          { tag: '+35p to £2', label: '£2.00', colour: '#d97706' },
-          { tag: '+£3 to £5', label: '£3.35 change', colour: '#16a34a' }
+          { tag: '+ 35p to £2', label: '£2.00', colour: '#d97706' },
+          { tag: '+ £3 to £5', label: '£3.35 change', colour: '#16a34a' }
         ],
-        explanation: 'Counting UP avoids tricky borrowing across zeros (`500 − 165`) and works in any UK shop!'
+        explanation: 'Counting UP avoids tricky borrowing across zeros (500 − 165) and works in any UK shop!'
       }
     ],
     quiz: {
@@ -616,27 +626,36 @@ export const EXTRA_MATHS_LESSONS = [
           { tag: 'Words', label: '3 tenths', colour: '#7c3aed' },
           { tag: 'Decimal', label: '0.3', note: 'first place after point', colour: '#16a34a' }
         ],
-        explanation: 'Splitting 1 whole into **10 equal pieces** makes tenths. Counting ten tenths reaches **1 whole** (`10/10 = 1.0`).'
+        explanation: 'Splitting 1 whole into **10 equal pieces** makes tenths. Ten tenths reaches **1 whole** (10/10 = 1.0).'
       },
       {
         shortLabel: 'Pictograms & Tally',
         label: '2. Always Read the Key & Crossed Tally Gates',
         compare: [
-          { kicker: 'Pictogram Key', title: '★ = 4 items', body: 'A **half symbol** is worth **half the key** (`½★ = 2`).', example: '★★★½ = 14', colour: '#0f766e' },
+          { kicker: 'Pictogram Key', title: '★ = 4 items', body: 'A **half symbol** is worth **half the key** (½★ = 2).', example: '★★★½ = 14', colour: '#0f766e' },
           { kicker: 'Tally Chart', title: 'Crossed Gate = 5', body: 'Count bundles of **5** first, then add single marks.', example: '2 gates + 3 = 13', colour: '#2563eb' }
         ],
         explanation: 'Always check the key at the bottom before adding symbols — never assume 1 picture equals 1!'
       },
       {
-        shortLabel: '3D Shapes & Lines',
-        label: '3. Faces, Edges, Vertices + Horizontal vs Vertical',
-        tiles: [
-          { text: 'Cube: 6F · 12E · 8V', tone: 'accent' },
-          { text: 'Sq. Pyramid: 5F · 8E · 5V', tone: 'warn' },
-          { text: 'Tri. Prism: 5F · 9E · 6V', tone: 'violet' },
-          { text: 'Cylinder: 3F · 2E · 0V', tone: 'ok' }
+        shortLabel: '3D Shapes',
+        label: '3. Count Faces, Edges & Vertices One Solid at a Time',
+        rows: [
+          { label: 'Cube', detail: '6 faces · 12 edges · 8 vertices', note: 'All 6 faces are matching squares.', colour: '#2563eb' },
+          { label: 'Square Pyramid', detail: '5 faces · 8 edges · 5 vertices', note: '1 square base + 4 triangular sides meeting at the apex.', colour: '#d97706' },
+          { label: 'Triangular Prism', detail: '5 faces · 9 edges · 6 vertices', note: '2 matching triangle ends + 3 rectangular faces.', colour: '#7c3aed' },
+          { label: 'Cylinder', detail: '3 faces · 2 curved edges · 0 vertices', note: '2 flat circular ends + 1 curved surface.', colour: '#16a34a' }
         ],
-        explanation: '**Horizontal** runs flat across (horizon); **Vertical** stands straight up and down.'
+        explanation: '**Faces** are flat or curved surfaces, **edges** are where two faces meet, and **vertices** are corners.'
+      },
+      {
+        shortLabel: 'Line Directions',
+        label: '4. Horizontal vs Vertical Lines',
+        compare: [
+          { kicker: 'Flat Across', title: 'Horizontal ( — )', body: 'Runs straight left to right, just like the **horizon** where sky meets sea.', example: 'Floor or tabletop', colour: '#2563eb' },
+          { kicker: 'Straight Up & Down', title: 'Vertical ( | )', body: 'Stands straight up like a **tree trunk** or flag pole.', example: 'Edge of a doorway', colour: '#16a34a' }
+        ],
+        explanation: 'A horizontal line meeting a vertical line always forms a **90° right angle**!'
       }
     ],
     quiz: {
@@ -722,17 +741,59 @@ export const EXTRA_MATHS_LESSONS = [
     summary: 'Spot primes fast, shift digits cleanly for `×/÷ 10, 100, 1000`, and memorise high-frequency SATs FDP chains.',
     steps: [
       {
-        shortLabel: 'Primes & HCF/LCM',
-        label: '1. Primes, Factors & Multiples Are Easy to Tell Apart',
+        shortLabel: 'Primes',
+        label: '1. What Makes a Number Prime?',
         compare: [
-          { kicker: 'Factors (Divide Into)', title: 'HCF = Biggest Shared', body: 'Factors of `12` (`1,2,3,4,6,12`) & `18` (`1,2,3,6,9,18`) → **HCF = 6**.', example: '1 is NOT prime', colour: '#2563eb' },
-          { kicker: 'Multiples (Times Tables)', title: 'LCM = First Shared', body: 'Multiples of `4` (`4,8,12…`) & `6` (`6,12…`) → **LCM = 12**.', example: '2 is the only even prime', colour: '#7c3aed' }
+          {
+            kicker: 'Prime Numbers',
+            title: 'Exactly 2 factors: 1 and itself',
+            body: 'Examples: 2, 3, 5, 7, 11, 13, 17, 19, 23.',
+            example: '2 is the ONLY even prime',
+            colour: '#2563eb'
+          },
+          {
+            kicker: 'Not Prime (Composite)',
+            title: '3 or more factors',
+            body: 'For example, 9 divides by 1, 3 and 9. Watch out: 1 only has 1 factor.',
+            example: '1 is NOT prime',
+            colour: '#d97706'
+          }
         ],
-        explanation: 'Tip: check if an odd number is divisible by **3** (digits add to a multiple of 3), **5** (ends in 5) or **7**!'
+        explanation: 'Always check whether a number divides cleanly by anything other than 1 and itself.'
       },
       {
-        shortLabel: 'Shift Digits',
-        label: '2. Never “Move the Point” — Shift Every Digit!',
+        shortLabel: 'Quick Tests',
+        label: '2. Fast Divisibility Checks for Odd Numbers',
+        rows: [
+          { label: '÷ 3 test', detail: 'Add the digits together', note: 'e.g. 51 → 5 + 1 = 6 (divides by 3, so 51 is NOT prime!)', colour: '#2563eb' },
+          { label: '÷ 5 test', detail: 'Ends in 0 or 5', note: 'e.g. 35, 55 and 65 are never prime.', colour: '#16a34a' },
+          { label: '÷ 7 test', detail: 'Check your 7× table', note: 'e.g. 49 = 7 × 7, 77 = 7 × 11 and 91 = 7 × 13.', colour: '#7c3aed' }
+        ],
+        explanation: 'These three quick tests catch almost every tricky “fake prime” in Year 6 SATs!'
+      },
+      {
+        shortLabel: 'Factors & HCF',
+        label: '3. Find the Highest Common Factor (HCF)',
+        rows: [
+          { label: 'Factors of 12', detail: '1,  2,  3,  4,  6,  12', note: 'All whole numbers that divide evenly into 12.', colour: '#2563eb' },
+          { label: 'Factors of 18', detail: '1,  2,  3,  6,  9,  18', note: 'All whole numbers that divide evenly into 18.', colour: '#7c3aed' },
+          { label: 'Biggest Shared', detail: 'HCF = 6', note: 'Shared factors are 1, 2, 3 and 6 — the highest is 6.', colour: '#16a34a' }
+        ],
+        explanation: '**Factors** divide evenly *into* a number, so list them in neat pairs first.'
+      },
+      {
+        shortLabel: 'Multiples & LCM',
+        label: '4. Find the Lowest Common Multiple (LCM)',
+        rows: [
+          { label: 'Multiples of 4', detail: '4,  8,  12,  16,  20…', note: 'Skip-count up the 4× table.', colour: '#2563eb' },
+          { label: 'Multiples of 6', detail: '6,  12,  18,  24…', note: 'Skip-count up the 6× table.', colour: '#7c3aed' },
+          { label: 'First Match', detail: 'LCM = 12', note: '12 is the very first number appearing in both lists.', colour: '#16a34a' }
+        ],
+        explanation: '**Multiples** come from *times tables* — count up the bigger table first to spot matches faster.'
+      },
+      {
+        shortLabel: 'Shift Decimals',
+        label: '5. Never “Move the Point” — Shift Every Digit!',
         chain: [
           { tag: 'Start', label: '3.45', colour: '#2563eb' },
           { tag: '× 100 (2 Left)', label: '345', colour: '#16a34a' },
@@ -742,14 +803,14 @@ export const EXTRA_MATHS_LESSONS = [
       },
       {
         shortLabel: 'FDP Anchors',
-        label: '3. Memorise Key SATs FDP Chains',
+        label: '6. Key SATs FDP Equivalence Chains',
         tiles: [
-          { text: '1/8 = 0.125 = 12.5%', tone: 'accent' },
-          { text: '3/8 = 0.375 = 37.5%', tone: 'violet' },
-          { text: '1/5 = 0.2 = 20%', tone: 'ok' },
-          { text: '3/4 = 0.75 = 75%', tone: 'warn' }
+          { text: '1/8 = 0.125', sub: '12.5%', tone: 'accent' },
+          { text: '3/8 = 0.375', sub: '37.5%', tone: 'violet' },
+          { text: '1/5 = 0.2', sub: '20%', tone: 'ok' },
+          { text: '3/4 = 0.75', sub: '75%', tone: 'warn' }
         ],
-        explanation: 'If you know `1/8 = 0.125`, multiply by `3`, `5` or `7` to unlock every eighth instantly!'
+        explanation: 'Once you know 1/8 = 0.125, simply multiply by 3, 5 or 7 to unlock every eighth instantly!'
       }
     ],
     quiz: {
@@ -790,22 +851,31 @@ export const EXTRA_MATHS_LESSONS = [
       {
         shortLabel: 'Scale Factors',
         label: '2. Enlargement Always Multiplies (Never Adds!)',
-        callout: {
-          label: 'Check Both Sides',
-          headline: 'If height grows from 3 cm to 9 cm, scale factor = ×3.',
-          detail: 'So a base of 5 cm enlarges to `5 × 3 = 15 cm` (not `5 + 6 = 11 cm`).',
-          colour: '#0f766e'
-        },
-        explanation: 'Divide matching side lengths (`new ÷ old`) first to reveal the scale factor.'
+        rows: [
+          { label: 'Find scale factor', detail: 'new ÷ old', note: 'Height grows from 3 cm to 9 cm → 9 ÷ 3 = **scale factor ×3**.', colour: '#2563eb' },
+          { label: 'Enlarge other side', detail: '5 cm × 3 = 15 cm', note: 'Multiply **every** side by ×3 — never add +6 (that gives 11 cm, wrong!).', colour: '#16a34a' }
+        ],
+        explanation: 'Keep the **same multiplier** for every edge so the enlarged shape stays mathematically similar.'
       },
       {
         shortLabel: 'Parallelograms',
         label: '3. Parallelogram Area = Base × Perpendicular Height',
         compare: [
-          { kicker: 'Slide the Triangle!', title: 'Makes a Rectangle', body: 'Cut the slanted end off and move it across: area = **`b × h`**.', example: '8 × 5 = 40 cm²', colour: '#16a34a' },
+          { kicker: 'Slide the Triangle!', title: 'Makes a Rectangle', body: 'Cut the slanted end off and move it across: area = **b × h**.', example: '8 × 5 = 40 cm²', colour: '#16a34a' },
           { kicker: 'SATs Trap!', title: 'Ignore the Slant', body: 'Do **NOT** multiply by the sloped edge unless asked for perimeter.', example: 'Use right-angle h', colour: '#dc2626' }
         ],
-        explanation: 'Look for the **dashed vertical line with the right-angle square** — that is always `h`!'
+        explanation: 'Area measures the flat space inside; perimeter adds up the outside edges.'
+      },
+      {
+        shortLabel: 'Spot Height (h)',
+        label: '4. Look for the Right-Angle Square to Spot h',
+        callout: {
+          label: 'Exam Habit',
+          headline: 'Dashed vertical line + ∟ square = perpendicular height',
+          detail: 'If a question gives three lengths (base 8 cm, slant 6 cm, vertical height 5 cm), cross out the slant before multiplying: **8 × 5 = 40 cm²**.',
+          colour: '#0f766e'
+        },
+        explanation: 'This exact same right-angle check works for **triangles** too (½ × b × h)!'
       }
     ],
     quiz: {
@@ -834,35 +904,56 @@ export const EXTRA_MATHS_LESSONS = [
     summary: 'Master `d = 2r`, recognise equal opposite angles and full `360°` turns, and match flat nets to 3D solids.',
     steps: [
       {
-        shortLabel: 'Parts of a Circle',
-        label: '1. Radius, Diameter & Circumference',
-        tiles: [
-          { text: 'Radius (r): centre → edge', tone: 'ok' },
-          { text: 'Diameter (d): edge → centre → edge', tone: 'accent' },
-          { text: 'd = 2 × r', tone: 'violet' },
-          { text: 'Circumference: full outside rim', tone: 'rose' }
+        shortLabel: 'Circle Parts',
+        label: '1. Three Essential Parts of Every Circle',
+        rows: [
+          { label: 'Radius (r)', detail: 'Centre dot → outside edge', note: 'Half the width of the circle.', colour: '#16a34a' },
+          { label: 'Diameter (d)', detail: 'Edge → centre → opposite edge', note: 'Always passes straight through the centre dot.', colour: '#2563eb' },
+          { label: 'Circumference', detail: 'Full distance around the outside rim', note: 'Think of it as the circle’s perimeter.', colour: '#e11d48' }
         ],
-        explanation: 'A **diameter** MUST pass straight through the centre dot — and it is always **double the radius**.'
+        explanation: 'A line that misses the centre dot is **not** a diameter!'
       },
       {
-        shortLabel: 'Angles Rules',
-        label: '2. Crossing Lines & Full Turns',
-        compare: [
-          { kicker: 'X Crossing Lines', title: 'Vertically Opposite = Equal', body: 'Angles directly across the crossing point always match.', example: '68° opposite 68°', colour: '#2563eb' },
-          { kicker: 'Full Circle', title: 'Around a Point = 360°', body: 'Add known angles, then subtract from **`360°`**.', example: '360 − (120 + 110) = 130°', colour: '#7c3aed' }
+        shortLabel: 'd = 2 × r',
+        label: '2. Switching Between Radius and Diameter',
+        chain: [
+          { tag: 'Radius (r)', label: '6 cm', colour: '#16a34a' },
+          { tag: '× 2 (or ÷ 2 back)', label: 'd = 2 × r', colour: '#7c3aed' },
+          { tag: 'Diameter (d)', label: '12 cm', colour: '#2563eb' }
         ],
-        explanation: 'Quick check: straight line = **`180°`**, triangle = **`180°`**, quadrilateral = **`360°`**, around a point = **`360°`**.'
+        explanation: 'Double the radius to get diameter; **halve** the diameter to get radius.'
+      },
+      {
+        shortLabel: 'Opposite Angles',
+        label: '3. Vertically Opposite Angles Are Always Equal',
+        callout: {
+          label: 'Crossing Lines ( X )',
+          headline: 'Angles across the X point match: 68° = 68°',
+          detail: 'Two straight lines crossing always make two matching pairs. Each adjacent pair lies on a straight line, so it adds to **180°**.',
+          colour: '#2563eb'
+        },
+        explanation: 'Spot a straight X crossing first — you can often read a missing angle without calculating!'
+      },
+      {
+        shortLabel: 'Around a Point',
+        label: '4. Angles Around a Full Point Add to 360°',
+        chain: [
+          { tag: 'Known angles', label: '120° + 110°', colour: '#2563eb' },
+          { tag: 'Combine', label: '230°', colour: '#d97706' },
+          { tag: '360° − 230°', label: '130°', note: 'Missing angle!', colour: '#7c3aed' }
+        ],
+        explanation: 'Key totals: straight line = **180°**, triangle = **180°**, quadrilateral = **360°**, full point = **360°**.'
       },
       {
         shortLabel: '3D Nets',
-        label: '3. Fold Any Net Mentally by Counting Face Shapes',
-        tiles: [
-          { text: 'Cube: 6 squares', tone: 'accent' },
-          { text: 'Cuboid: 6 rectangles (3 pairs)', tone: 'ok' },
-          { text: 'Sq. Pyramid: 1 square + 4 triangles', tone: 'warn' },
-          { text: 'Tri. Prism: 2 triangles + 3 rectangles', tone: 'violet' }
+        label: '5. Fold Any Net Mentally by Counting Face Shapes',
+        rows: [
+          { label: 'Cube', detail: '6 matching squares', colour: '#2563eb' },
+          { label: 'Cuboid', detail: '6 rectangles (3 matching pairs)', colour: '#16a34a' },
+          { label: 'Square Pyramid', detail: '1 square base + 4 triangles', colour: '#d97706' },
+          { label: 'Triangular Prism', detail: '2 matching triangles + 3 rectangles', colour: '#7c3aed' }
         ],
-        explanation: 'Always check the **two end shapes** — prisms keep two matching ends joined by rectangles!'
+        explanation: 'Check the **two matching ends** first — prisms always join two identical end shapes with rectangles!'
       }
     ],
     quiz: {
@@ -892,33 +983,43 @@ export const EXTRA_MATHS_LESSONS = [
     steps: [
       {
         shortLabel: 'MTC Tricks',
-        label: '1. Fast Mental Tricks for 6×, 7×, 9×, 11× & 12×',
-        tiles: [
-          { text: '×9 = ×10 minus 1 group', tone: 'accent' },
-          { text: '×11 = ×10 plus 1 group', tone: 'ok' },
-          { text: '×12 = ×10 plus ×2', tone: 'violet' },
-          { text: '×6 = double ×3', tone: 'warn' }
+        label: '1. Fast Mental Tricks for 6×, 9×, 11× & 12×',
+        rows: [
+          { label: '× 6', detail: 'Double × 3', note: 'e.g. 6 × 7 → double 21 = 42', colour: '#d97706' },
+          { label: '× 9', detail: '× 10 minus 1 group', note: 'e.g. 9 × 8 → 80 − 8 = 72', colour: '#2563eb' },
+          { label: '× 11', detail: '× 10 plus 1 group', note: 'e.g. 11 × 7 → 70 + 7 = 77', colour: '#16a34a' },
+          { label: '× 12', detail: '× 10 plus × 2', note: 'e.g. 12 × 6 → 60 + 12 = 72', colour: '#7c3aed' }
         ],
-        explanation: 'Flip any division fact (`56 ÷ 7 = ?`) straight back to multiplication (`7 × ? = 56`).'
+        explanation: 'Build hard facts out of friendly tables (`×2`, `×3`, `×10`) you already know by heart.'
+      },
+      {
+        shortLabel: 'Division Flip',
+        label: '2. Flip Any Division Back to Multiplication',
+        chain: [
+          { tag: 'Ask', label: '56 ÷ 7 = ?', colour: '#2563eb' },
+          { tag: 'Flip It', label: '7 × ? = 56', colour: '#d97706' },
+          { tag: 'Recall', label: '8', note: '7 × 8 = 56', colour: '#16a34a' }
+        ],
+        explanation: 'One times-table fact gives you **two** matching division facts automatically!'
       },
       {
         shortLabel: 'Hundredths',
-        label: '2. Keep Zero Placeholders in Hundredths!',
+        label: '3. Keep Zero Placeholders in Hundredths!',
         compare: [
-          { kicker: 'Tenths (1st place)', title: '7/10 = 0.7', body: '7 out of 10 equal parts (`0.70`).', example: '70p = £0.70', colour: '#2563eb' },
+          { kicker: 'Tenths (1st place)', title: '7/10 = 0.7', body: '7 out of 10 equal parts (0.70).', example: '70p = £0.70', colour: '#2563eb' },
           { kicker: 'Hundredths (2nd place)', title: '7/100 = 0.07', body: 'Keep the **0** in the tenths slot!', example: '7p = £0.07', colour: '#dc2626' }
         ],
-        explanation: 'Think of **British pennies**: `100p = £1`, so `1p = £0.01` (one hundredth of a pound!).'
+        explanation: 'Think of **British pennies**: 100p = £1, so **1p = £0.01** (one hundredth of a pound!).'
       },
       {
         shortLabel: 'Rounding',
-        label: '3. Rounding Decimals Cleanly',
+        label: '4. Rounding Decimals Cleanly',
         chain: [
           { tag: 'Target Column', label: 'Circle digit', colour: '#2563eb' },
           { tag: 'Peek Right', label: '0–4 stay · 5–9 up', colour: '#d97706' },
           { tag: 'Example', label: '4.6 → 5', colour: '#16a34a' }
         ],
-        explanation: 'Rounding to the nearest whole checks **tenths**; rounding to `1 d.p.` checks **hundredths**.'
+        explanation: 'Rounding to the nearest whole checks **tenths**; rounding to 1 d.p. checks **hundredths**.'
       }
     ],
     quiz: {
@@ -949,34 +1050,43 @@ export const EXTRA_MATHS_LESSONS = [
       {
         shortLabel: 'Tricky Facts',
         label: '1. Lock In the Classic SATs Slow-Down Facts',
-        tiles: [
-          { text: '6 × 7 = 42', tone: 'accent' },
-          { text: '7 × 8 = 56', tone: 'ok' },
-          { text: '9 × 7 = 63', tone: 'violet' },
-          { text: '12 × 7 = 84', tone: 'warn' }
+        rows: [
+          { label: '6 × 7', detail: '42', note: 'Also unlocks 42 ÷ 6 = 7 and 42 ÷ 7 = 6', colour: '#2563eb' },
+          { label: '7 × 8', detail: '56', note: 'Handy trick: **5-6-7-8** → 56 = 7 × 8!', colour: '#16a34a' },
+          { label: '9 × 7', detail: '63', note: '70 − 7 = 63', colour: '#7c3aed' },
+          { label: '12 × 7', detail: '84', note: '70 + 14 = 84', colour: '#d97706' }
         ],
-        explanation: 'Use inverse division pairs: knowing `7 × 8 = 56` unlocks `56 ÷ 7 = 8` and `56 ÷ 8 = 7` immediately!'
+        explanation: 'Knowing these four inverse pairs speeds up both long multiplication and fraction cancelling.'
       },
       {
-        shortLabel: 'Hundredths',
+        shortLabel: 'Hundredths → %',
         label: '2. Place Value Before Percentages',
         chain: [
           { tag: 'Fraction', label: '35/100', colour: '#2563eb' },
           { tag: 'Decimal', label: '0.35', colour: '#7c3aed' },
           { tag: 'Percent', label: '35%', colour: '#16a34a' }
         ],
-        explanation: 'Every **hundredth** equals **`1%`** — so `0.07 = 7/100 = 7%`!'
+        explanation: 'Every **hundredth** equals **1%** — so 0.07 = 7/100 = **7%**!'
       },
       {
-        shortLabel: 'Rounding Rule',
-        label: '3. Round to Nearest Whole or 1 Decimal Place',
+        shortLabel: 'Peek One Right',
+        label: '3. Rounding Rule: Stay or Climb?',
+        compare: [
+          { kicker: 'Digit 0–4', title: 'Stay on Same Digit', body: 'Drop digits to the right.', example: '6.43 → 6.4 (1 d.p.)', colour: '#2563eb' },
+          { kicker: 'Digit 5–9', title: 'Round UP by 1', body: 'Halfway (**5**) always rounds UP in primary SATs.', example: '6.45 → 6.5 (1 d.p.)', colour: '#16a34a' }
+        ],
+        explanation: 'Circle the column you are rounding **to**, then peek just **one column right**.'
+      },
+      {
+        shortLabel: 'Worked 1 d.p.',
+        label: '4. Quick Check: Round 6.48 to 1 Decimal Place',
         callout: {
-          label: 'Zero-Slip Check',
-          headline: 'Round 6.48 to 1 d.p. → check the 8 → rounds UP to 6.5',
-          detail: 'Halfway (`5`) always rounds UP in primary SATs!',
+          label: 'Step-by-Step',
+          headline: 'Tenths is 4 · Hundredths is 8 → rounds UP to 6.5',
+          detail: 'Never look past the hundredths column — just check that single **8** next door!',
           colour: '#0f766e'
         },
-        explanation: 'Always check the digit **one column to the right** of the place you are rounding to.'
+        explanation: 'The exact same rule rounds to the nearest whole number (check **tenths**).'
       }
     ],
     quiz: {

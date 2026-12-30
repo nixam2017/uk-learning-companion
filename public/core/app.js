@@ -521,12 +521,39 @@ function resumePausedSession(paused) {
   return false;
 }
 
+function computeLessonStepDelayMs(step) {
+  if (!step) return 6500;
+  const visualRaw = typeof step.renderVisual === 'function' ? String(step.renderVisual() || '') : '';
+  const stripped = `${step.label || ''} ${step.explanation || ''} ${visualRaw.replace(/<[^>]+>/g, ' ')}`;
+  const words = stripped.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(5500, Math.min(12000, Math.round(words * 280 + 2600)));
+}
+
 function stopLessonFlow() {
   if (uiState.lessonTimerHandle) {
-    clearInterval(uiState.lessonTimerHandle);
+    clearTimeout(uiState.lessonTimerHandle);
     uiState.lessonTimerHandle = null;
   }
   uiState.lesson.playing = false;
+}
+
+function scheduleNextLessonStep() {
+  const steps = uiState.lesson.lesson?.steps || [];
+  const step = steps[uiState.lesson.stepIdx];
+  const delayMs = computeLessonStepDelayMs(step);
+  uiState.lesson.stepDurationMs = delayMs;
+  uiState.lessonTimerHandle = setTimeout(() => {
+    const count = uiState.lesson.lesson?.steps?.length || 0;
+    if (uiState.screen !== 'lesson' || !uiState.lesson.playing || uiState.lesson.stepIdx + 1 >= count) {
+      stopLessonFlow();
+      if (uiState.screen === 'lesson') render();
+      return;
+    }
+    uiState.lesson.stepIdx += 1;
+    uiState.lesson.tryFeedback = null;
+    scheduleNextLessonStep();
+    render();
+  }, delayMs);
 }
 
 function startLessonFlow() {
@@ -537,18 +564,8 @@ function startLessonFlow() {
     uiState.lesson.stepIdx = 0;
   }
   uiState.lesson.playing = true;
+  scheduleNextLessonStep();
   render();
-  uiState.lessonTimerHandle = setInterval(() => {
-    const count = uiState.lesson.lesson?.steps?.length || 0;
-    if (uiState.screen !== 'lesson' || uiState.lesson.stepIdx + 1 >= count) {
-      stopLessonFlow();
-      if (uiState.screen === 'lesson') render();
-      return;
-    }
-    uiState.lesson.stepIdx += 1;
-    uiState.lesson.tryFeedback = null;
-    render();
-  }, 3200);
 }
 
 function navigate(screen) {

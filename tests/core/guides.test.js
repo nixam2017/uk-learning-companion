@@ -114,4 +114,19 @@ test('Guides Library view, filtering, search, entry points & lesson back navigat
   });
   assert.ok(lessonHTML.includes('← Back to Guides'));
   assert.ok(lessonHTML.includes('Browse Full Guide Library'));
+
+  // Decompressed guides & calm reading-pace progress indicator
+  const primesLesson = findConceptLessonById(registry, 'lesson_y6_primes_decimals_fdp', 'year6');
+  assert.ok(primesLesson && primesLesson.steps.length === 6, 'Primes/HCF/LCM/FDP guide should breathe across 6 steps');
+  assert.ok(primesLesson.steps[2].renderVisual().includes('lesson-worked-rows'));
+  const circlesLesson = findConceptLessonById(registry, 'lesson_y6_circles_nets_angles', 'year6');
+  assert.ok(circlesLesson && circlesLesson.steps.length === 5, 'Circles/angles/nets guide should split across 5 steps');
+  const playingHTML = renderLessonView({
+    lessonState: { lesson: primesLesson, stepIdx: 0, playing: true, stepDurationMs: 7400, tryInput: {}, tryFeedback: null, returnScreen: 'guides' },
+    registry,
+    yearGroup: 'year6'
+  });
+  assert.ok(playingHTML.includes('Step 1 of 6 · Reading Pace'));
+  assert.ok(playingHTML.includes('lesson-progress-track'));
+  assert.ok(playingHTML.includes('animation-duration:7400ms'));
 });

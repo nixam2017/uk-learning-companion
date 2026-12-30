@@ -260,27 +260,36 @@ const EXTRA_SPAG_LESSONS = [
           { text: 'Verb', tone: 'ok', sub: 'Action / being (leapt)' },
           { text: 'Adverb', tone: 'warn', sub: 'How / when (silently)' }
         ],
-        explanation: 'A **preposition** (*under, before, across, during*) links nouns to time, place, or cause.'
+        explanation: 'Notice how the same word can switch jobs depending on the words sitting beside it.'
       },
       {
-        shortLabel: 'a vs an Sound Rule',
-        label: '2. Listen for the Starting SOUND (`a` vs `an`)',
-        compare: [
-          { kicker: 'Starts with Consonant SOUND', title: 'Use `a`', body: 'Even if spelt with a vowel letter when it sounds like /y/!', example: 'a kite · a uniform · a euro', colour: '#2563eb' },
-          { kicker: 'Starts with Vowel SOUND', title: 'Use `an`', body: 'Even if spelt with a silent `h`!', example: 'an owl · an honest fox · an hour', colour: '#7c3aed' }
+        shortLabel: 'Use “a”',
+        label: '2. Pick “a” Before a Consonant SOUND',
+        rows: [
+          { label: 'Normal consonant', detail: 'a kite · a river', note: 'Clear /k/ and /r/ starting sounds.', colour: '#2563eb' },
+          { label: 'Vowel letter, /y/ sound', detail: 'a uniform · a euro', note: 'Sounds like “yoo-niform” — starts with a /y/ consonant sound!', colour: '#7c3aed' }
         ],
-        explanation: 'Say the words aloud — if your mouth starts open on a vowel sound (*a, e, i, o, u*), pick **`an`**.'
+        explanation: 'Trust your **ears**, not just the first printed letter!'
       },
       {
-        shortLabel: 'Preposition Check',
-        label: '3. Prepositions Answer *Where?*, *When?*, or *Why?*',
+        shortLabel: 'Use “an”',
+        label: '3. Pick “an” Before a Vowel SOUND',
+        rows: [
+          { label: 'Normal vowel', detail: 'an owl · an apple', note: 'Mouth opens smoothly on a vowel sound.', colour: '#16a34a' },
+          { label: 'Silent “h” trap', detail: 'an hour · an honest fox', note: 'The h is silent, so the first sound you hear is a vowel!', colour: '#d97706' }
+        ],
+        explanation: 'Say the noun phrase aloud — “an” keeps two vowel sounds from bumping together.'
+      },
+      {
+        shortLabel: 'Prepositions',
+        label: '4. Prepositions Answer Where?, When? or Why?',
         callout: {
           label: 'Quick Test',
           headline: '“The badger hid **under** the bridge **during** the storm.”',
           detail: '**under** shows *place*; **during** shows *time*. Both link a noun phrase to the action!',
           colour: '#16a34a'
         },
-        explanation: 'Remember: the same word can work differently depending on the words around it.'
+        explanation: 'Common Year 3 prepositions: *before, after, while, during, under, across, because of*.'
       }
     ],
     quiz: {
@@ -596,17 +605,28 @@ const EXTRA_SPAG_LESSONS = [
     summary: 'A **semi-colon `;`** joins two closely linked full sentences. A **colon `:`** introduces a list or explanation. **Hyphens `-`** glue words to stop funny confusion!',
     steps: [
       {
-        shortLabel: '; vs :',
-        label: '1. Semi-Colon vs Colon — Different Jobs!',
-        compare: [
-          { kicker: 'Two Full Sentences', title: 'Semi-Colon ( ; )', body: 'Replaces a full stop or `and/but` between two closely related main clauses.', example: 'The wind rose; the sails filled.', colour: '#7c3aed' },
-          { kicker: 'Introduces / Explains', title: 'Colon ( : )', body: 'Points forwards to a **list**, **quote**, or **explanation**.', example: 'Pack three items: map, torch and coat.', colour: '#2563eb' }
-        ],
-        explanation: 'Never use a comma alone to glue two complete sentences (that is a **comma splice**!).'
+        shortLabel: 'Semi-Colon ( ; )',
+        label: '1. Semi-Colon Joins Two Full Sentences',
+        callout: {
+          label: 'Two Equal Clauses',
+          headline: 'The wind rose; the sails filled.',
+          detail: 'Both halves make complete sense on their own — a comma alone would be a **comma splice**!',
+          colour: '#7c3aed'
+        },
+        explanation: 'Use a **semi-colon** to link two closely related main clauses smoothly without “and” or “but”.'
       },
       {
-        shortLabel: 'Parenthesis Trio',
-        label: '2. Brackets `( )`, Dashes `— —`, Commas `, ,`',
+        shortLabel: 'Colon ( : )',
+        label: '2. Colon Points Forwards to What Comes Next',
+        rows: [
+          { label: 'Before a list', detail: 'Pack three items: map, torch and coat.', colour: '#2563eb' },
+          { label: 'To explain', detail: 'There was one problem: the bridge was flooded.', colour: '#0f766e' }
+        ],
+        explanation: 'The words **before** a colon should usually form a complete sentence on their own.'
+      },
+      {
+        shortLabel: 'Parenthesis',
+        label: '3. Brackets ( ), Dashes — — or Commas , ,',
         tiles: [
           { text: 'The castle', tone: 'base' },
           { text: '— built in 1180 —', tone: 'accent', sub: 'Extra detail (removable!)' },
@@ -615,13 +635,13 @@ const EXTRA_SPAG_LESSONS = [
         explanation: 'Lift out the parenthesis and the remaining sentence must still make **complete grammatical sense**!'
       },
       {
-        shortLabel: 'Hyphens',
-        label: '3. Hyphens Rescue Funny Meanings!',
+        shortLabel: 'Hyphens ( - )',
+        label: '4. Hyphens Rescue Funny Meanings!',
         compare: [
           { kicker: 'With Hyphen (-)', title: 'man-eating shark', body: 'A shark that eats people!', example: 'two-metre plank', colour: '#16a34a' },
           { kicker: 'Without Hyphen', title: 'man eating shark', body: 'A man eating a plate of shark!', example: 're-cover vs recover', colour: '#d97706' }
         ],
-        explanation: 'Use hyphens in compound adjectives before a noun (`well-known author`, `twenty-four hours`).'
+        explanation: 'Use hyphens in compound adjectives before a noun (well-known author, twenty-four hours).'
       }
     ],
     quiz: {
@@ -649,35 +669,42 @@ const EXTRA_SPAG_LESSONS = [
     summary: 'Homophones sound identical aloud but have different meanings and spellings. Use **letter clues** (`c = noun`, `s = verb`, `e = envelopes`) to nail every one!',
     steps: [
       {
-        shortLabel: 'C = Noun / S = Verb',
-        label: '1. UK Noun vs Verb Pairs (`c` vs `s`)',
+        shortLabel: 'c = Noun / s = Verb',
+        label: '1. UK Noun vs Verb Pairs (c vs s)',
         compare: [
-          { kicker: 'NOUN (a thing / event)', title: 'Uses **`c`** (like *ice*)', body: 'You can put `the` or `my` in front.', example: 'football **practice** · good **advice**', colour: '#2563eb' },
-          { kicker: 'VERB (an action)', title: 'Uses **`s`** (action)', body: 'You can put `to` in front or add `-ed`/`-ing`.', example: 'to **practise** · please **advise**', colour: '#16a34a' }
+          { kicker: 'NOUN (thing / event)', title: 'Uses c (like ice)', body: 'Put “the” or “my” in front.', example: 'football **practice** · good **advice**', colour: '#2563eb' },
+          { kicker: 'VERB (action)', title: 'Uses s (action)', body: 'Put “to” in front or add -ed/-ing.', example: 'to **practise** · please **advise**', colour: '#16a34a' }
         ],
-        explanation: 'Same exact pattern works for `licence` (noun) / `license` (verb) and `device` / `devise`!'
+        explanation: 'The exact same rule fits licence/license and device/devise!'
       },
       {
-        shortLabel: 'Visual Letter Hooks',
-        label: '2. Quick Memory Letters Inside Confusables',
-        tiles: [
-          { text: 'station**e**ry', tone: 'violet', sub: 'e = envelopes & pens' },
-          { text: 'station**a**ry', tone: 'base', sub: 'a = at rest (still)' },
-          { text: 'des**ss**ert', tone: 'warn', sub: '2 s = double sweet pudding!' },
-          { text: 'princi**ple**', tone: 'ok', sub: 'le = ru**le**' }
+        shortLabel: 'Letter Hooks',
+        label: '2. One Clue Letter Inside Tricky Confusables',
+        rows: [
+          { label: 'stationery / stationary', detail: '**e** = envelopes · **a** = at rest', note: 'Buy pens at a station**e**ry shop; a parked bus is station**a**ry.', colour: '#7c3aed' },
+          { label: 'dessert / desert', detail: 'de**ss**ert = 2 s for **s**weet pudding', note: 'Dry sandy **desert** only has one s!', colour: '#d97706' },
+          { label: 'principle / principal', detail: 'princip**le** = ru**le**', note: 'A **principal** is the headteacher (your pal).', colour: '#16a34a' }
         ],
-        explanation: 'Link one single letter inside the spelling straight to its meaning (*affect = **a**ction verb; effect = **e**nd result*).'
+        explanation: 'Picture one key letter inside the word so you never hesitate in Paper 2.'
       },
       {
-        shortLabel: 'Substitution Test',
-        label: '3. The Contraction Swap (`their / there / they’re`)',
-        callout: {
-          label: 'Zero-Error Check',
-          headline: '“they’re” = “they are” · “their” = belonging · “there” = place',
-          detail: 'Also check `who’s` (*who is*) vs `whose`, and `it’s` (*it is*) vs `its` before picking your spelling.',
-          colour: '#7c3aed'
-        },
-        explanation: 'Swap in the two expanded words aloud — if it sounds silly, pick the non-apostrophe spelling!'
+        shortLabel: 'affect vs effect',
+        label: '3. Action Verb vs End Result',
+        compare: [
+          { kicker: 'a = Action Verb', title: 'affect', body: 'To change or make a difference.', example: 'Rain may **affect** the match.', colour: '#2563eb' },
+          { kicker: 'e = End Result (Noun)', title: 'effect', body: 'The outcome or result itself.', example: 'The rain had a muddy **effect**.', colour: '#7c3aed' }
+        ],
+        explanation: 'Remember the shortcut **RAVEN**: **R**emember **A**ffect **V**erb, **E**ffect **N**oun!'
+      },
+      {
+        shortLabel: 'Swap Test',
+        label: '4. Expand Apostrophes Aloud to Check',
+        rows: [
+          { label: 'they’re / their / there', detail: 'they’re = **they are**', note: '**their** = belonging · **there** = place.', colour: '#2563eb' },
+          { label: 'who’s / whose', detail: 'who’s = **who is**', note: '**whose** = belonging to whom.', colour: '#7c3aed' },
+          { label: 'it’s / its', detail: 'it’s = **it is**', note: '**its** = belonging to it (no apostrophe!).', colour: '#16a34a' }
+        ],
+        explanation: 'If the expanded two words sound silly, drop the apostrophe!'
       }
     ],
     quiz: {
@@ -707,32 +734,43 @@ const EXTRA_SPAG_LESSONS = [
       {
         shortLabel: '4 Sentence Types',
         label: '1. Four Jobs Every Sentence Can Do',
-        tiles: [
-          { text: 'Statement (fact .)', tone: 'accent' },
-          { text: 'Question (asks ?)', tone: 'violet' },
-          { text: 'Command (verb order .)', tone: 'warn' },
-          { text: 'Exclamation (What/How + verb !)', tone: 'ok' }
+        rows: [
+          { label: 'Statement ( . )', detail: 'Tells a fact or idea', note: 'e.g. *The harbour is calm.*', colour: '#2563eb' },
+          { label: 'Question ( ? )', detail: 'Asks something directly', note: 'e.g. *Where is the map?*', colour: '#7c3aed' },
+          { label: 'Command ( . or ! )', detail: 'Starts with a bossy verb', note: 'e.g. *Close the wooden gate.*', colour: '#d97706' },
+          { label: 'Exclamation ( ! )', detail: 'Starts with What or How + verb', note: 'e.g. *What a bright star it is!*', colour: '#16a34a' }
         ],
-        explanation: 'UK KS2 rule: a true **Exclamation** sentence begins with **`What`** or **`How`** and contains a **verb** (e.g. *What a bright star it is!*).'
+        explanation: 'UK KS2 rule: a short shout like *“Watch out!”* is a **command**, NOT an exclamation sentence!'
       },
       {
         shortLabel: 'Irregular Plurals',
         label: '2. Plurals That Skip Adding -s',
         compare: [
-          { kicker: 'Vowel Change / New Word', title: 'mice · geese · teeth', body: '`child → children`, `foot → feet`, `sheep → sheep` (stays the same!).', example: 'no “mouses”', colour: '#2563eb' },
-          { kicker: '-f / -fe → -ves', title: 'leaves · knives · wolves', body: 'Swap `-f` or `-fe` for **`-ves`** when making many.', example: '1 leaf → 5 leaves', colour: '#16a34a' }
+          { kicker: 'Vowel / Word Change', title: 'mice · geese · teeth', body: 'child → children · foot → feet.', example: 'never “mouses”', colour: '#2563eb' },
+          { kicker: '-f / -fe → -ves', title: 'leaves · knives · wolves', body: 'Swap -f or -fe for **-ves**.', example: '1 leaf → 5 leaves', colour: '#16a34a' }
         ],
-        explanation: 'Listen carefully aloud — irregular plurals sound completely different from `-s`.'
+        explanation: 'Say each pair aloud — irregular plurals sound very different from plain -s endings.'
+      },
+      {
+        shortLabel: 'Unchanged Plurals',
+        label: '3. Watch Nouns That Stay Identical!',
+        callout: {
+          label: 'Zero Change',
+          headline: 'one sheep → five sheep · one deer → three deer',
+          detail: 'Never add “-s” to **sheep**, **deer**, or **aircraft** — the number word tells you it is plural!',
+          colour: '#7c3aed'
+        },
+        explanation: 'Read the whole sentence to check whether one or many is meant.'
       },
       {
         shortLabel: 'Irregular Verbs',
-        label: '3. Past-Tense Verbs Without -ed',
+        label: '4. Past-Tense Verbs Without -ed',
         chain: [
           { tag: 'teach', label: 'taught', colour: '#2563eb' },
           { tag: 'catch', label: 'caught', colour: '#7c3aed' },
           { tag: 'write', label: 'wrote', colour: '#16a34a' }
         ],
-        explanation: 'Never write *teached*, *catched* or *writed* — learn the vowel/ending shift together as pairs!'
+        explanation: 'Never write *teached*, *catched* or *writed* — learn each pair together!'
       }
     ],
     quiz: {
@@ -764,32 +802,42 @@ const EXTRA_SPAG_LESSONS = [
         shortLabel: 'Syn vs Ant',
         label: '1. Same Family vs Exact Opposite',
         compare: [
-          { kicker: 'SYNonym = Same', title: 'Matching Meaning', body: '`tranquil` ≈ **peaceful**, `commence` ≈ **begin**.', example: 'Same direction', colour: '#16a34a' },
-          { kicker: 'ANTonym = Against', title: 'Opposite Meaning', body: '`scarce` ↔ **abundant**, `opaque` ↔ **transparent**.', example: 'Opposite pole', colour: '#dc2626' }
+          { kicker: 'SYNonym = Same', title: 'Matching Meaning', body: 'tranquil ≈ **peaceful** · commence ≈ **begin**.', example: 'Same direction', colour: '#16a34a' },
+          { kicker: 'ANTonym = Against', title: 'Opposite Meaning', body: 'scarce ↔ **abundant** · opaque ↔ **transparent**.', example: 'Opposite pole', colour: '#dc2626' }
         ],
-        explanation: 'Always check whether the word fits the **exact word class** (noun, verb, adjective) of the original word.'
+        explanation: 'Always check whether your choice matches the **exact word class** (noun, verb, adjective).'
       },
       {
         shortLabel: 'Greek Roots',
         label: '2. High-Frequency Greek Roots',
-        tiles: [
-          { text: 'tele = far away', tone: 'accent' },
-          { text: 'chron = time', tone: 'violet' },
-          { text: 'bio = life', tone: 'ok' },
-          { text: 'photo = light', tone: 'warn' }
+        rows: [
+          { label: 'tele', detail: 'far away', note: 'telescope · telephone', colour: '#2563eb' },
+          { label: 'chron', detail: 'time', note: 'chronicle · chronological', colour: '#7c3aed' },
+          { label: 'bio', detail: 'life', note: 'biology · biography', colour: '#16a34a' },
+          { label: 'photo', detail: 'light', note: 'photograph · photosynthesis', colour: '#d97706' }
         ],
-        explanation: 'Break unfamiliar words into pieces: **`tele` + `scope`** = far-seeing tool!'
+        explanation: 'Ancient Greek roots power lots of our **science and technology** vocabulary!'
       },
       {
         shortLabel: 'Latin Roots',
         label: '3. High-Frequency Latin Roots',
-        tiles: [
-          { text: 'aqua = water', tone: 'accent' },
-          { text: 'port = carry', tone: 'ok' },
-          { text: 'spect = look', tone: 'violet' },
-          { text: 'scrib/script = write', tone: 'warn' }
+        rows: [
+          { label: 'aqua', detail: 'water', note: 'aquarium · aquatic', colour: '#2563eb' },
+          { label: 'port', detail: 'carry', note: 'portable · transport · import', colour: '#16a34a' },
+          { label: 'spect', detail: 'look', note: 'inspect · spectator', colour: '#7c3aed' },
+          { label: 'scrib / script', detail: 'write', note: 'describe · manuscript', colour: '#d97706' }
         ],
-        explanation: 'Words like `portable`, `transport` and `import` all share the Latin root **`port` (carry)**.'
+        explanation: 'Spotting one Latin root unlocks an entire **word family** at once.'
+      },
+      {
+        shortLabel: 'Decode Trick',
+        label: '4. Three-Step Decoder for Unfamiliar Words',
+        chain: [
+          { tag: 'Step 1', label: 'Split chunks', note: 'tele + scope', colour: '#2563eb' },
+          { tag: 'Step 2', label: 'Match roots', note: 'far + look', colour: '#7c3aed' },
+          { tag: 'Step 3', label: 'Check sentence', note: 'Does it fit?', colour: '#16a34a' }
+        ],
+        explanation: 'Even tricky SATs words become friendly when you break them into roots!'
       }
     ],
     quiz: {
@@ -828,24 +876,33 @@ const EXTRA_SPAG_LESSONS = [
         explanation: 'Spot the **verb** first! Ask *"Who iced?"* → **subject**. Ask *"Iced what?"* → **object**.'
       },
       {
-        shortLabel: 'Register & Tags',
-        label: '2. Formal Register & Flip-Sign Question Tags',
-        compare: [
-          { kicker: 'Positive → Negative Tag', title: '“She lives here, doesn’t she?”', body: 'Keep the **same auxiliary verb** and flip positive ↔ negative.', example: 'can → can’t', colour: '#7c3aed' },
-          { kicker: 'Formal Standard English', title: 'No Slang or Double Negatives', body: 'Write `should have` (never *should of*), `those` (never *them folders*).', example: 'discover vs suss out', colour: '#0f766e' }
+        shortLabel: 'Question Tags',
+        label: '2. Flip-Sign Question Tags Keep the Same Verb',
+        rows: [
+          { label: 'Positive → Negative', detail: '“She lives here, **doesn’t she?**”', note: 'can → can’t · were → weren’t', colour: '#7c3aed' },
+          { label: 'Negative → Positive', detail: '“He isn’t late, **is he?**”', note: 'won’t → will · didn’t → did', colour: '#2563eb' }
         ],
-        explanation: 'In formal letters, avoid contractions (`we are` rather than `we’re`) and swap idioms for precise verbs.'
+        explanation: 'Copy the **same auxiliary verb**, then flip positive ↔ negative!'
+      },
+      {
+        shortLabel: 'Formal Register',
+        label: '3. Spot Formal Standard English vs Everyday Speech',
+        compare: [
+          { kicker: 'Formal Standard English', title: '“We should have left early.”', body: 'Use full words (**we are**, **those**) and precise verbs (**discover**).', example: 'Zero slang', colour: '#0f766e' },
+          { kicker: 'Avoid Informal Slips', title: 'No “should of” or “them”', body: 'Watch out for double negatives like *didn’t see nothing*.', example: 'discover vs suss out', colour: '#d97706' }
+        ],
+        explanation: 'Formal letters skip contractions and chatty idioms.'
       },
       {
         shortLabel: 'Bullets & Cohesion',
-        label: '3. Parallel Bullets, Ellipsis (`…`) & Cohesive Links',
-        tiles: [
-          { text: 'Add: Furthermore, / In addition,', tone: 'ok' },
-          { text: 'Contrast: However, / Nevertheless,', tone: 'warn' },
-          { text: 'Result: Consequently, / Therefore,', tone: 'accent' },
-          { text: 'Ellipsis: exactly 3 dots (…)', tone: 'violet' }
+        label: '4. Cohesive Links, Ellipsis (…) & Consistent Bullets',
+        rows: [
+          { label: 'Add an idea', detail: 'Furthermore, · In addition,', colour: '#16a34a' },
+          { label: 'Show contrast', detail: 'However, · Nevertheless,', colour: '#d97706' },
+          { label: 'Show result', detail: 'Consequently, · Therefore,', colour: '#2563eb' },
+          { label: 'Ellipsis & bullets', detail: 'Exactly 3 dots (…) · Matching bullet style', note: 'Keep every bullet either all lowercase fragments OR all capitalised full sentences.', colour: '#7c3aed' }
         ],
-        explanation: 'Keep bullet lists **consistent** (all lowercase fragments OR all capitalised full sentences) after a colon.'
+        explanation: 'Signpost adverbials guide your reader cleanly from one paragraph to the next.'
       }
     ],
     quiz: {
@@ -885,23 +942,34 @@ const EXTRA_SPAG_LESSONS = [
       },
       {
         shortLabel: 'Plural Possession',
-        label: '2. Regular `-s’` vs Irregular `’s`',
+        label: '2. Regular -s’ vs Irregular ’s',
         compare: [
-          { kicker: 'Plural Ends in -s', title: 'Add ’ AFTER the s', body: '`the girls’ boots` (several girls share boots).', example: 'teachers’ room', colour: '#2563eb' },
-          { kicker: 'Irregular Plural', title: 'Add ’s Normally', body: '`children`, `men`, `women`, `sheep` do not end in `-s`.', example: 'children’s coats', colour: '#7c3aed' }
+          { kicker: 'Plural Ends in -s', title: 'Add ’ AFTER the s', body: 'the girls’ boots (several girls share boots).', example: 'teachers’ room', colour: '#2563eb' },
+          { kicker: 'Irregular Plural', title: 'Add ’s Normally', body: 'children, men, women and sheep do not end in -s.', example: 'children’s coats', colour: '#7c3aed' }
         ],
-        explanation: 'Ask: **“Who owns it?”** Put the apostrophe immediately after the exact owner word!'
+        explanation: 'Ask: **“Who owns it?”** Put the apostrophe immediately after that exact owner word!'
       },
       {
         shortLabel: 'Standard English',
         label: '3. Fix Everyday Verb Slips',
-        tiles: [
-          { text: 'We were (not was)', tone: 'ok' },
-          { text: 'They did (not done)', tone: 'accent' },
-          { text: 'I saw (not seen)', tone: 'violet' },
-          { text: 'Those books (not them)', tone: 'warn' }
+        rows: [
+          { label: 'we / they', detail: 'We **were** (not was)', colour: '#16a34a' },
+          { label: 'did vs done', detail: 'They **did** (not done)', colour: '#2563eb' },
+          { label: 'saw vs seen', detail: 'I **saw** (not seen)', colour: '#7c3aed' },
+          { label: 'those vs them', detail: '**Those** books (not them)', colour: '#d97706' }
         ],
-        explanation: '`done` and `seen` always need a helper verb (`has / have / had`) in front of them!'
+        explanation: 'Standard English matches every subject cleanly with the right verb form.'
+      },
+      {
+        shortLabel: 'Helper Test',
+        label: '4. “Done” & “Seen” Always Need a Helper!',
+        callout: {
+          label: 'Quick Ear Check',
+          headline: 'has / have / had + done or seen',
+          detail: 'Say *“I **saw** the owl”* (no helper) OR *“I **have seen** the owl”* (with helper **have**).',
+          colour: '#0f766e'
+        },
+        explanation: 'If there is no **has / have / had**, use **did** and **saw**!'
       }
     ],
     quiz: {
@@ -935,30 +1003,41 @@ const EXTRA_SPAG_LESSONS = [
         callout: {
           label: 'SATs GPS Check',
           headline: 'After checking his compass, Ben turned east.',
-          detail: 'Read the sentence up to the subject (`Ben`) — put the comma right there!',
+          detail: 'Read the sentence up to the subject (**Ben**) — put the comma right there!',
           colour: '#2563eb'
         },
         explanation: 'This avoids losing an easy Paper 1 mark to missing or misplaced commas.'
       },
       {
-        shortLabel: 'Apostrophe Rule',
+        shortLabel: 'Owner Test',
         label: '2. Singular vs Plural Possessive Test',
         compare: [
-          { kicker: 'One owner', title: 'the girl’s bag', body: 'Owner word = `girl` → apostrophe goes **before s**.', example: '1 owner', colour: '#16a34a' },
-          { kicker: 'Many owners', title: 'the girls’ bags', body: 'Owner word = `girls` → apostrophe goes **after s**.', example: '2+ owners', colour: '#7c3aed' }
+          { kicker: 'One owner', title: 'the girl’s bag', body: 'Owner word = girl → apostrophe goes **before s**.', example: '1 owner', colour: '#16a34a' },
+          { kicker: 'Many owners', title: 'the girls’ bags', body: 'Owner word = girls → apostrophe goes **after s**.', example: '2+ owners', colour: '#7c3aed' }
         ],
-        explanation: 'Watch out for `children’s`, `men’s`, `women’s` and `sheep’s` — they keep **`’s`**!'
+        explanation: 'Cover everything after the owner word first so you know where to place the apostrophe!'
+      },
+      {
+        shortLabel: 'Irregular Owners',
+        label: '3. Irregular Plurals Keep ’s',
+        callout: {
+          label: 'SATs Classic',
+          headline: 'children’s · men’s · women’s · sheep’s',
+          detail: 'These plurals do not end in -s, so they **never** become *childrens’*!',
+          colour: '#7c3aed'
+        },
+        explanation: 'Check whether the plural noun already ends in **s** before putting the apostrophe after it.'
       },
       {
         shortLabel: 'Standard Verbs',
-        label: '3. Classic SATs Verb Check',
-        tiles: [
-          { text: 'I saw / have seen', tone: 'accent' },
-          { text: 'We did / have done', tone: 'ok' },
-          { text: 'We were / You were', tone: 'violet' },
-          { text: 'He came / has come', tone: 'warn' }
+        label: '4. Classic SATs Verb Check',
+        rows: [
+          { label: 'saw / seen', detail: 'I **saw** · I have **seen**', colour: '#2563eb' },
+          { label: 'did / done', detail: 'We **did** · We have **done**', colour: '#16a34a' },
+          { label: 'were', detail: 'We **were** · You **were**', colour: '#7c3aed' },
+          { label: 'came / come', detail: 'He **came** · He has **come**', colour: '#d97706' }
         ],
-        explanation: 'Read aloud checking whether **`has / have / had`** is present.'
+        explanation: 'Read aloud checking whether **has / have / had** sits in front of the verb.'
       }
     ],
     quiz: {

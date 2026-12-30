@@ -89,13 +89,17 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
   ].join('');
 
   const isPlaying = Boolean(lessonState.playing);
+  const stepDurationMs = lessonState.stepDurationMs || 6500;
 
   const bodyHTML = !isTryStep && currentStep
     ? `
       <div class="lesson-stage">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div class="lesson-step-title">${formatInlineHTML(currentStep.label)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="lesson-step-meta">Step ${stepIdx + 1} of ${steps.length}${isPlaying ? ' · Reading Pace' : ''}</div>
+            <div class="lesson-step-title">${formatInlineHTML(currentStep.label)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <button class="btn btn-sm" id="lesson-replay-btn" title="Replay this step’s animation">↻ Replay Step</button>
             ${steps.length > 1 ? `
               <button class="btn btn-sm ${isPlaying ? 'btn-warning' : 'btn-primary'}" id="lesson-play-btn">
@@ -104,6 +108,11 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
             ` : ''}
           </div>
         </div>
+        ${isPlaying ? `
+          <div class="lesson-progress-track" aria-hidden="true">
+            <div class="lesson-progress-fill" style="animation-duration:${stepDurationMs}ms;"></div>
+          </div>
+        ` : ''}
         <div class="lesson-visual-box">
           ${currentStep.renderVisual()}
         </div>
