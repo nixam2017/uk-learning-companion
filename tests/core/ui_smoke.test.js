@@ -379,4 +379,80 @@ test('all core UI screens render cleanly across Maths and English SPaG modules',
   // Both created profiles show in the roster
   assert.ok(hardenedSettingsHTML.includes(`data-switch-profile="${y3Kid.id}"`));
   assert.ok(hardenedSettingsHTML.includes(`data-switch-profile="${y6Kid.id}"`));
+
+  // Spelling Test Studio UI in Explore -> English SPaG, Weekly School List in Settings, & Dictation/Diff in Stage
+  dualStudentWs.customSpellingLists.year6 = {
+    title: 'Friday Y6 List',
+    words: ['accommodate', 'necessary', 'rhythm'],
+    updatedAt: Date.now()
+  };
+  const spagExploreHTML = renderExploreSubjectScreen({
+    subjectId: 'english-spag',
+    workspace: dualStudentWs,
+    profile: y6Kid,
+    registry
+  });
+  assert.ok(spagExploreHTML.includes('Spelling Test Studio'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="options"'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="gap"'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="dictation"'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="proofread"'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="mixed"'));
+  assert.ok(spagExploreHTML.includes('data-start-spelling="sats-mock"'));
+  assert.ok(spagExploreHTML.includes('Friday Y6 List'));
+
+  const customListSettingsHTML = renderSettingsView({
+    workspace: dualStudentWs,
+    profile: y6Kid,
+    registry
+  });
+  assert.ok(customListSettingsHTML.includes('custom-spelling-form'));
+  assert.ok(customListSettingsHTML.includes('accommodate, necessary, rhythm'));
+
+  const spellQ = registry.getModule('english-spag').generateQuestion({
+    yearGroup: 'year6',
+    spellingMode: 'dictation'
+  });
+  const spellStageHTML = renderStageScreen({
+    stageState: {
+      mode: 'practice',
+      label: 'Spelling Test',
+      items: [spellQ],
+      currentIdx: 0,
+      currentQuestion: spellQ,
+      outcomes: [null],
+      inputState: { typed: 'test' },
+      submission: { text: 'test' },
+      hintStep: 0,
+      hintState: {},
+      dockMode: 'numpad',
+      feedback: {
+        kind: 'warn',
+        text: 'Not quite.',
+        diff: [{ ch: 'a', status: 'match' }, { ch: 'm', status: 'missing' }]
+      },
+      solvedCurrent: false,
+      wrongAttemptOnCurrent: true,
+      timerEnabled: false,
+      elapsedSeconds: 0,
+      strokes: []
+    },
+    registry,
+    settings: dualStudentWs.settings
+  });
+  assert.ok(spellStageHTML.includes('spell-diff-tile match'));
+  assert.ok(spellStageHTML.includes('spell-diff-tile missing'));
+  assert.ok(spellStageHTML.includes('Clear Word'));
+
+  const spellSummaryHTML = renderPracticeSummary({
+    stageState: {
+      label: 'Mixed Spelling Test',
+      items: [spellQ],
+      outcomes: [{ correct: false, usedHint: false, firstTry: false }],
+      timerEnabled: false
+    },
+    registry
+  });
+  assert.ok(spellSummaryHTML.includes('Words to Practise Again'));
+  assert.ok(spellSummaryHTML.includes('retry-missed-spelling-btn'));
 });

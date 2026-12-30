@@ -44,7 +44,7 @@ const Y3_FAMILY_SUFFIX_ITEMS = [
   ['signature', ['signiture', 'sinature'], 'Please write your ', ' at the bottom of the slip.', 'Word family: sign', 'Shares the root "sign" (keep the silent "g"!).', '"sign" + "ature" = "signature".'],
   ['bicycle', ['bycicle', 'bicicle'], 'Maya chained her red ', ' outside the library.', 'Word family: cycle', '"bi-" means two, followed by the root "cycle".', '"bi" + "cycle" = "bicycle".'],
   ['strength', ['strenght', 'strenth'], 'Lifting the heavy crate took real ', '.', 'Word family: strong', 'Notice "-gth" at the end — "g" before "t" then "h".', '"stren" + "gth" = "strength".'],
-  ['knowledge', ['nowlege', 'knoledge'], 'Reading widely grows your ', ' of the world.', 'Word family: know', 'Starts with silent "k" from "know" and ends "-dge".', '"know" − o? Wait: "know" + "ledge" = "knowledge".'],
+  ['knowledge', ['nowlege', 'knoledge', 'knowlege'], 'Reading widely grows your ', ' of the world.', 'Word family: know', 'Starts with silent "k" from "know" and ends "-dge".', '"know" + "ledge" = "knowledge".'],
   ['medicine', ['medisine', 'medicin'], 'The vet measured the ', ' carefully with a dropper.', 'Word family: med', 'The /s/ sound near the end is spelt with soft "c".', '"medi" + "cine" = "medicine".']
 ];
 
@@ -81,7 +81,7 @@ const Y34_STATUTORY_ITEMS = [
   ['experiment', ['experement', 'expeariment'], 'We recorded our results from the science ', '.', 'DfE Y3/4 List', 'Watch the "i" in the middle: "ex-per-i-ment".', '"ex-per-i-ment" = "experiment".'],
   ['extreme', ['extreem', 'exstream'], 'Polar bears survive ', ' Arctic cold.', 'DfE Y3/4 List', 'Split digraph "e–e" at the end.', '"ex-treme" = "extreme".'],
   ['favourite', ['favorite', 'favrite'], 'Strawberry crumble is her ', ' pudding.', 'DfE Y3/4 List', 'UK spelling includes "u" in "-ourite".', '"fa-vour-ite" = "favourite".'],
-  ['february', ['febuary', 'febrary'], 'The shortest month of the year is ', ' (capitalised in sentences).', 'DfE Y3/4 List', 'Keep the first "r" after "Feb-": Feb-ru-ary.', '"feb-ru-a-ry" = "february".'],
+  ['february', ['febuary', 'febrary', 'februery'], 'The shortest month of the year is ', '.', 'DfE Y3/4 List', 'Keep the first "r" after "Feb-": Feb-ru-ary.', '"Feb-ru-a-ry" = "february".'],
   ['forward', ['forword', 'foward'], 'Step ', ' when your name is called.', 'DfE Y3/4 List', 'Remember both "r"s: "for-ward".', '"for-ward" = "forward".'],
   ['fruit', ['frute', 'friut'], 'Fresh ', ' provides vital vitamins.', 'DfE Y3/4 List', 'Silent "i" after "u": "fr-ui-t".', '"fr-ui-t" = "fruit".'],
   ['grammar', ['grammer', 'gramar'], 'Check punctuation and ', ' before handing in.', 'DfE Y3/4 List', 'Double "m" and ends "-ar" (not "-er").', '"gram-mar" = "grammar".'],
@@ -119,7 +119,55 @@ const Y34_STATUTORY_ITEMS = [
   ['though', ['tho', 'thow'], 'Even ', ' it drizzled, we finished the match.', 'DfE Y3/4 List', 'Ends with silent "-ough".', '"th-ough" = "though".'],
   ['thought', ['thort', 'thaught'], 'She ', ' carefully before answering.', 'DfE Y3/4 List', 'Uses "-ought" (past of think).', '"th-ough-t" = "thought".'],
   ['through', ['thru', 'throught'], 'Sunlight streamed ', ' the stained-glass window.', 'DfE Y3/4 List', 'Starts "thr-" + "-ough".', '"thr-ough" = "through".'],
-  ['weight', ['wieght', 'wate'], 'Check the ', ' of the parcel on the scales.', 'DfE Y3/4 List', '"w" + "eight".', '"w-eight" = "weight".']
+  ['weight', ['wieght', 'wate'], 'Check the ', ' of the parcel on the scales.', 'DfE Y3/4 List', '"w" + "eight".', '"w-eight" = "weight".'],
+  ['actual', ['actaul', 'actul', 'actuall'], 'The ', ' distance was shorter than we estimated.', 'DfE Y3/4 List', 'Root word inside "actually" — single "l".', '"ac-tu-al" = "actual".'],
+  ['address', ['adress', 'addres', 'adres'], 'Write the postcode and house ', ' on the envelope.', 'DfE Y3/4 List', 'Double "d" AND double "s"!', '"ad-dress" = "address".'],
+  ['eighth', ['eigth', 'eigtht', 'aithe'], 'Our runner finished in ', ' place.', 'DfE Y3/4 List', 'Keep "eight" and add just "h" (one "t"!).', '"eigh-th" = "eighth".'],
+  ['forwards', ['fowards', 'forwords', 'forwad'], 'March two paces ', ' to the chalk line.', 'DfE Y3/4 List', 'Keep both "r"s and end "-wards".', '"for-wards" = "forwards".'],
+  ['group', ['groop', 'grup', 'groupp'], 'A small ', ' of geologists examined the limestone.', 'DfE Y3/4 List', 'Uses "ou" for the /oo/ sound.', '"gr-ou-p" = "group".'],
+  ['learn', ['lern', 'lurn', 'laern'], 'We will ', ' about Roman aqueducts this term.', 'DfE Y3/4 List', 'Uses "ear" (just like "early" and "earth").', '"l-ear-n" = "learn".'],
+  ['length', ['lenth', 'lenght', 'lengh'], 'Measure the ', ' of the hall in metres.', 'DfE Y3/4 List', 'Watch the "g" before "th" (just like "strength").', '"len-gth" = "length".'],
+  ['mention', ['menshun', 'mentshon', 'mentin'], 'Did the guide ', ' when the castle was built?', 'DfE Y3/4 List', 'Ends in "-tion" making a /shun/ sound.', '"men-tion" = "mention".'],
+  ['natural', ['natrual', 'nachural', 'naturel'], 'Beeswax is a ', ' substance made by honeybees.', 'DfE Y3/4 List', 'Keep the "u" after "nat-": "nat-u-ral".', '"nat-u-ral" = "natural".'],
+  ['notice', ['notise', 'notiss', 'notic'], 'Read the safety ', ' beside the harbour gate.', 'DfE Y3/4 List', 'Soft "c" before the silent "e".', '"no-tice" = "notice".'],
+  ['often', ['offen', 'oftun', 'offten'], 'We ', ' practise times tables before lunch.', 'DfE Y3/4 List', 'Single "f" and a silent "t" in the middle.', '"of-ten" = "often".'],
+  ['ordinary', ['ordinery', 'ordnary', 'ordinairy'], 'It looked like an ', ' wooden box from outside.', 'DfE Y3/4 List', 'Ends in "-ary" (keep the "i" before "n").', '"or-di-na-ry" = "ordinary".'],
+  ['perhaps', ['prehaps', 'parhaps', 'peraps'], 'Bring a coat; ', ' it will rain later.', 'DfE Y3/4 List', 'Starts "per-" (not "pre-"), then "haps".', '"per-haps" = "perhaps".'],
+  ['popular', ['populer', 'popilar', 'popullar'], 'Rounders is a ', ' summer playground game.', 'DfE Y3/4 List', 'Ends in "-ar" (not "-er").', '"pop-u-lar" = "popular".'],
+  ['position', ['posishun', 'posision', 'pozition'], 'Plot the exact ', ' of the lighthouse on the grid.', 'DfE Y3/4 List', 'Single "s" and ends "-tion".', '"po-si-tion" = "position".'],
+  ['possession', ['posession', 'possesion', 'posseshun'], 'Keep an eye on every ', ' during the trip.', 'DfE Y3/4 List', 'Four s’s in total: "pos-ses-sion"!', '"pos-ses-sion" = "possession".'],
+  ['possible', ['possable', 'posible', 'possibel'], 'Is it ', ' to solve this two ways?', 'DfE Y3/4 List', 'Double "s" and ends in "-ible" (not "-able").', '"pos-si-ble" = "possible".'],
+  ['promise', ['promiss', 'promice', 'promes'], 'He kept his ', ' to return the compass.', 'DfE Y3/4 List', 'Single "m" and ends in "-ise".', '"prom-ise" = "promise".'],
+  ['question', ['queschun', 'questin', 'queshon'], 'Underline the key words in each ', '.', 'DfE Y3/4 List', 'Ends "-tion" after "s".', '"ques-tion" = "question".'],
+  ['recent', ['resent', 'recant', 'reecent'], 'Our ', ' survey showed sparrows are returning.', 'DfE Y3/4 List', 'Soft "c" in the middle, ends "-ent".', '"re-cent" = "recent".'],
+  ['regular', ['reguler', 'regilar', 'regullar'], 'A square is a ', ' quadrilateral.', 'DfE Y3/4 List', 'Ends in "-ar" (not "-er").', '"reg-u-lar" = "regular".'],
+  ['sentence', ['sentense', 'sentance', 'sentenc'], 'Begin every ', ' with a capital letter.', 'DfE Y3/4 List', 'Ends in "-ence" (soft "c", zero "a"s!).', '"sen-tence" = "sentence".'],
+  ['strange', ['strang', 'strainge', 'stranje'], 'A ', ' scratching echoed from the chimney.', 'DfE Y3/4 List', 'Ends in "-ge" for the soft /j/ sound.', '"stran-ge" = "strange".'],
+  ['suppose', ['supose', 'suppoze', 'suppos'], 'I ', ' we could take the footpath instead.', 'DfE Y3/4 List', 'Double "p" and ends "-ose".', '"sup-pose" = "suppose".'],
+  ['although', ['altho', 'allthough', 'althought'], 'We walked home, ', ' it started to snow.', 'DfE Y3/4 List', 'One "l" in "al-" plus "-though".', '"al-though" = "although".'],
+  ['woman', ['womon', 'wuman', 'womman'], 'A kind ', ' returned our dropped scarf.', 'DfE Y3/4 List', 'Singular ends "-man" (changes vowel in plural "women").', '"wo-man" = "woman".'],
+  ['women', ['wimin', 'wimmen', 'woman'], 'Three ', ' led the local history tour.', 'DfE Y3/4 List', 'Plural changes "a" → "e" ("wo-men"), even though "o" sounds like /i/.', '"wo-men" = "women".']
+];
+
+const KS1_BRIDGE_ITEMS = [
+  ['said', ['sed', 'siad', 'saed'], '“Watch the tide,” ', ' the harbour master.', 'Common Exception', 'Short /e/ sound is spelt with "ai".', '"s-ai-d" = "said".'],
+  ['because', ['becos', 'becuase', 'becaus'], 'We wore wellies ', ' the lane was flooded.', 'Common Exception', 'Memory hook: Big Elephants Can Always Understand Small Elephants!', '"be-cause" = "because".'],
+  ['friend', ['freind', 'frend', 'friand'], 'My best ', ' lent me a spare pencil.', 'Common Exception', 'Memory hook: "I will be your friEND to the END!"', '"fri-end" = "friend".'],
+  ['people', ['peopel', 'peeple', 'piople'], 'Many ', ' gathered for the lantern parade.', 'Common Exception', 'Watch the silent "o" after "e": "pe-o-ple".', '"peo-ple" = "people".'],
+  ['beautiful', ['beautifull', 'beutiful', 'buetiful'], 'The stained glass looked ', ' in the morning light.', 'Common Exception', 'Starts "b-e-a-u-" (single "l" at the end!).', '"beau-ti-ful" = "beautiful".'],
+  ['again', ['agen', 'agian', 'agayn'], 'Please read the clue ', ' slowly.', 'Common Exception', 'Ends "-ain" even though it rhymes with "ten" for many speakers.', '"a-gain" = "again".'],
+  ['could', ['cud', 'coud', 'colud'], 'Who ', ' lift the heavy oak chest?', 'Common Exception', 'Silent "l" in "-ould": "O U Lucky Duck!".', '"c-oul-d" = "could".'],
+  ['should', ['shud', 'shoud', 'sholud'], 'We ', ' wear helmets when cycling.', 'Common Exception', 'Same "-ould" pattern as "could" and "would".', '"sh-oul-d" = "should".'],
+  ['would', ['wud', 'woud', 'wolud'], 'I ', ' love to visit Edinburgh Castle.', 'Common Exception', 'Silent "l" in "-ould" (not "wood" for trees!).', '"w-oul-d" = "would".'],
+  ['every', ['evry', 'everey', 'evary'], 'Check ', ' column before moving on.', 'Common Exception', 'Three syllables in your spelling voice: "ev-er-y".', '"ev-er-y" = "every".'],
+  ['whole', ['hole', 'whol', 'wole'], 'She solved the ', ' puzzle by herself.', 'Common Exception', 'Silent "w" at the start means "complete" ("hole" is a gap!).', '"wh-ole" = "whole".'],
+  ['water', ['worter', 'watar', 'wauter'], 'Pour cool ', ' into the measuring cylinder.', 'Common Exception', 'Starts "wa-" (not "wo-") and ends "-er".', '"wa-ter" = "water".'],
+  ['money', ['munny', 'mony', 'monie'], 'Count the ', ' in pounds and pence.', 'Common Exception', 'Short /u/ sound is spelt "o", ending "-ey".', '"mon-ey" = "money".'],
+  ['pretty', ['pritty', 'prety', 'pretie'], 'A ', ' robin perched on the spade.', 'Common Exception', 'Short /i/ sound is spelt with "e" + double "t".', '"pret-ty" = "pretty".'],
+  ['clothes', ['cloathes', 'cloz', 'cloths'], 'Hang your wet ', ' near the radiator.', 'Common Exception', 'Keep "cloth" + "-es" (no "a"!).', '"cloth-es" = "clothes".'],
+  ['climb', ['clime', 'clibm', 'climm'], 'Squirrels ', ' oak trunks quickly.', 'Common Exception', 'Silent "b" at the end after "m".', '"clim-b" = "climb".'],
+  ['sugar', ['shuger', 'suga', 'shugar'], 'Weigh fifty grams of ', ' on the scales.', 'Common Exception', 'Starts with "s" making a /sh/ sound and ends "-ar".', '"su-gar" = "sugar".'],
+  ['half', ['harf', 'haf', 'halfe'], 'One ', ' of 24 equals 12.', 'Common Exception', 'Contains a silent "l" before "f".', '"ha-lf" = "half".']
 ];
 
 const Y6_SUFFIX_SILENT_ITEMS = [
@@ -215,7 +263,7 @@ const Y56_STATUTORY_ITEMS = [
   ['physical', ['phisical', 'physicle'], 'Running boosts ', ' fitness.', 'DfE Y5/6 List', 'Starts "ph-" + "y" and ends "-ical".', '"phys-i-cal" = "physical".'],
   ['privilege', ['priviledge', 'privelege'], 'Zero "d": visiting the observatory was a ', '.', 'DfE Y5/6 List', 'No "d" before "g" — ends "-lege".', '"priv-i-lege" = "privilege".'],
   ['profession', ['proffession', 'profesion'], 'One "f", two "s"’s: teaching is a rewarding ', '.', 'DfE Y5/6 List', 'Single "f", double "s".', '"pro-fes-sion" = "profession".'],
-  ['programme', ['program', 'programe'], 'UK spelling for a show or booklet: read the concert ', '.', 'DfE Y5/6 List', 'Double "m" + "e" in UK English (outside coding).', '"pro-gramme" = "programme".'],
+  ['programme', ['program', 'programe', 'programm'], 'Please pick up a printed concert ', ' at the door.', 'DfE Y5/6 List', 'UK spelling for a show or booklet has double "m" + "e".', '"pro-gramme" = "programme".'],
   ['pronunciation', ['pronounciation', 'pronunsation'], 'Notice "nun" (no "o" after "n"): check the ', ' guide.', 'DfE Y5/6 List', '"pro-nun-ci-a-tion" drops the "o" from "pronounce".', '"pro-nun-ci-a-tion" = "pronunciation".'],
   ['queue', ['que', 'queu'], 'Join the ', ' neatly outside the museum.', 'DfE Y5/6 List', 'Just "q" followed by "ue-ue"!', '"q-ue-ue" = "queue".'],
   ['recognise', ['recognize', 'recognyse'], 'Can you ', ' every constellation on the chart?', 'DfE Y5/6 List', 'UK spelling ends "-ise".', '"rec-og-nise" = "recognise".'],
@@ -233,7 +281,27 @@ const Y56_STATUTORY_ITEMS = [
   ['variety', ['varity', 'vareity'], 'The orchard grows a ', ' of apples.', 'DfE Y5/6 List', 'Keep the "ie" in "va-ri-e-ty".', '"va-ri-e-ty" = "variety".'],
   ['vegetable', ['vegtable', 'vegitable'], 'Carrots are a crunchy root ', '.', 'DfE Y5/6 List', 'Say all parts: "veg-e-ta-ble".', '"veg-e-ta-ble" = "vegetable".'],
   ['vehicle', ['vehical', 'veicle'], 'No motorised ', ' is allowed on the footpath.', 'DfE Y5/6 List', 'Silent "h" and ends "-cle".', '"ve-hi-cle" = "vehicle".'],
-  ['yacht', ['yot', 'yatch'], 'A white ', ' glided across the harbour.', 'DfE Y5/6 List', 'Silent "ch" before "t": "y-a-c-h-t".', '"ya-cht" = "yacht".']
+  ['yacht', ['yot', 'yatch'], 'A white ', ' glided across the harbour.', 'DfE Y5/6 List', 'Silent "ch" before "t": "y-a-c-h-t".', '"ya-cht" = "yacht".'],
+  ['according', ['acording', 'accordin', 'accordeing'], 'Sort the triangles ', ' to their side lengths.', 'DfE Y5/6 List', 'Double "c" + "-ord-ing".', '"ac-cord-ing" = "according".'],
+  ['attached', ['atached', 'attachd', 'attatched'], 'The label was ', ' to the parcel with twine.', 'DfE Y5/6 List', 'Double "t" and NO extra "t" before "-ch"!', '"at-tached" = "attached".'],
+  ['average', ['averege', 'avrage', 'averige'], 'Calculate the mean ', ' of the four scores.', 'DfE Y5/6 List', 'Say all three syllables: "av-er-age".', '"av-er-age" = "average".'],
+  ['equip', ['equipp', 'eqip', 'equipe'], 'The rangers will ', ' each boat with life jackets.', 'DfE Y5/6 List', 'Single "p" on the base verb (doubles in "equipped").', '"e-quip" = "equip".'],
+  ['equipment', ['equiptment', 'equippment', 'eqiupment'], 'Pack all camping ', ' inside dry bags.', 'DfE Y5/6 List', 'Zero "t" after "p" — just "equip" + "ment"!', '"e-quip-ment" = "equipment".'],
+  ['frequently', ['freqently', 'frequentley', 'freakwently'], 'Osprey ', ' return to the same Scottish loch.', 'DfE Y5/6 List', 'Keep the "u" after "q" and end "-ly".', '"fre-quent-ly" = "frequently".'],
+  ['identity', ['identaty', 'identitey', 'idnetity'], 'Every fingerprint reveals a unique ', '.', 'DfE Y5/6 List', 'Starts "i-den-" + "-ti-ty".', '"i-den-ti-ty" = "identity".'],
+  ['immediately', ['imediately', 'immediatly', 'immedeately'], 'Evacuate the building ', ' when the alarm sounds.', 'DfE Y5/6 List', 'Double "m" AND keep the "e" before "-ly"!', '"im-me-di-ate-ly" = "immediately".'],
+  ['individual', ['indivdual', 'individuel', 'indevidual'], 'Each ', ' seat has a reading lamp.', 'DfE Y5/6 List', 'Say all five parts: "in-di-vid-u-al".', '"in-di-vid-u-al" = "individual".'],
+  ['language', ['langauge', 'languige', 'lanuage'], 'Welsh is a Celtic ', ' spoken across Wales.', 'DfE Y5/6 List', 'Watch the "ua" in "-guage": "lan-gu-age".', '"lan-gu-age" = "language".'],
+  ['occupy', ['ocupy', 'occipy', 'occuppie'], 'Puzzles help ', ' passengers on long train journeys.', 'DfE Y5/6 List', 'Double "c" + "-u-py".', '"oc-cu-py" = "occupy".'],
+  ['prejudice', ['prejudise', 'predjudice', 'prejudiss'], 'Fair play means judging without ', '.', 'DfE Y5/6 List', 'Zero "d" after "e" — ends in soft "-ice".', '"pre-ju-dice" = "prejudice".'],
+  ['rhyme', ['ryme', 'rhym', 'rihme'], 'The final two lines of the poem ', '.', 'DfE Y5/6 List', 'Starts "rh-" + "y" + "-me".', '"rh-yme" = "rhyme".'],
+  ['sacrifice', ['sacrifise', 'sacrefice', 'sacrafice'], 'The captain made a brave ', ' for the team.', 'DfE Y5/6 List', 'Middle "i" and soft "-ice" ending.', '"sac-ri-fice" = "sacrifice".'],
+  ['shoulder', ['sholder', 'showlder', 'shoudler'], 'He slung the rucksack over one ', '.', 'DfE Y5/6 List', 'Uses "ou" like "boulder" and "moulder".', '"shoul-der" = "shoulder".'],
+  ['sincerely', ['sincerly', 'sinserely', 'sinceerly'], 'Formal letters end with “Yours ', ',”.', 'DfE Y5/6 List', 'Keep the "e" in "sincere" before adding "-ly"!', '"sin-cere-ly" = "sincerely".'],
+  ['soldier', ['solder', 'solger', 'soldiar'], 'A Roman ', ' carried a wooden shield.', 'DfE Y5/6 List', 'Keep the "i" in "-dier": "sol-dier".', '"sol-dier" = "soldier".'],
+  ['suggest', ['sugest', 'sudgest', 'sugjest'], 'Which route would you ', ' for the hike?', 'DfE Y5/6 List', 'Double "g" in the middle — zero "d"!', '"sug-gest" = "suggest".'],
+  ['symbol', ['simbol', 'symble', 'symbal'], 'Every map key explains each ', '.', 'DfE Y5/6 List', 'Uses "y" in the first syllable and ends "-bol".', '"sym-bol" = "symbol".'],
+  ['system', ['sistem', 'systum', 'sistym'], 'Earth belongs to the solar ', '.', 'DfE Y5/6 List', 'First vowel is "y", second is "e".', '"sys-tem" = "system".']
 ];
 
 const KS2_HOMOPHONES = [
@@ -256,89 +324,449 @@ const KS2_HOMOPHONES = [
   ["who's", ['whose'], 'Can you tell me ', ' bringing the compass?', 'Homophone: contraction', 'Test substituting "who is": "who is bringing the compass?" works!', 'Short for "who is", so use "who’s".'],
   ['dessert', ['desert'], 'Warm apple crumble was served for ', '.', 'Homophone: sweet vs dry', 'Two s’s in "dessert" because you want double servings of pudding!', 'Sweet pudding at the end of a meal is "dessert".'],
   ['compliment', ['complement'], 'She gave him a kind ', ' on his neat handwriting.', 'Homophone: praise', '"compliment" (with "i") is praise ("I like it!").', 'Praise is a "compliment".'],
-  ['precede', ['proceed'], 'The preface will ', ' chapter one of the novel.', 'Homophone: come before', '"pre-" means before ("precede"); "proceed" means move forward.', 'Coming before chapter one is "precede".']
+  ['precede', ['proceed'], 'The preface will ', ' chapter one of the novel.', 'Homophone: come before', '"pre-" means before ("precede"); "proceed" means move forward.', 'Coming before chapter one is "precede".'],
+  ['their', ['there', "they're"], 'The owls hid ', ' feathers inside the hollow oak.', 'Homophone: belonging', 'Use "their" when something belongs to them (contains "heir").', 'Possession uses "their".'],
+  ['there', ['their', "they're"], 'Place the compass over ', ' by the wooden bench.', 'Homophone: place', '"there" contains "here" — it points to a place!', 'Location uses "there".'],
+  ["they're", ['their', 'there'], 'Pack raincoats because ', ' heading into the hills.', 'Homophone: contraction', 'Short for "they are" — test saying "they are heading into the hills".', 'Contraction of "they are" is "they’re".'],
+  ['hear', ['here', 'heir'], 'Can you ', ' the curlew calling over the moor?', 'Homophone: listening', '"hear" has "ear" inside it!', 'Listening uses "hear".'],
+  ['here', ['hear', 'heir'], 'Leave the signed permission slip right ', '.', 'Homophone: location', '"here" points to this exact spot.', 'This location uses "here".'],
+  ['peace', ['piece', 'peice'], 'A calm sense of ', ' settled over the valley.', 'Homophone: calm vs part', '"piece" holds "pie" (a slice); "peace" means calm and quiet.', 'Calmness is "peace".'],
+  ['piece', ['peace', 'peice'], 'She shared a ', ' of flapjack with her brother.', 'Homophone: part vs calm', 'Remember: a "pie-ce" of pie!', 'A slice or part is a "piece".'],
+  ['flour', ['flower', 'floure'], 'Sieve two hundred grams of plain ', ' into the bowl.', 'Homophone: baking', 'Baking "flour" uses "our" (not "-er" like a garden plant).', 'Baking uses "flour".'],
+  ['flower', ['flour', 'flowre'], 'A bumblebee landed on the lavender ', '.', 'Homophone: plant', 'A garden "flower" grows outside and ends "-er".', 'Plant blossom is "flower".'],
+  ['cereal', ['serial', 'sereal'], 'Oats and barley are healthy ', ' grains.', 'Homophone: breakfast vs series', '"cereal" is grain/breakfast; "serial" means in a sequence.', 'Grain/breakfast is "cereal".']
 ];
+
+const TRICKY_CLUSTERS = [
+  'cc', 'mm', 'ss', 'll', 'rr', 'pp', 'gg', 'tt', 'dd', 'ff',
+  'ei', 'ie', 'ough', 'augh', 'aight', 'eigh', 'cial', 'tial',
+  'cious', 'tious', 'able', 'ible', 'ance', 'ence', 'sion', 'tion',
+  'kn', 'wr', 'gn', 'bt', 'mn', 'sc', 'wh', 'ui', 'ua', 'ou', 'au', 'ea', 'ph', 'rh', 'ch'
+];
+
+export function buildMaskedPattern(word, ruleCue = '') {
+  const clean = String(word || '');
+  const lower = clean.toLowerCase();
+  const len = clean.length;
+  const blankSet = new Set();
+
+  // Only blank alphabetic characters (never apostrophes or hyphens)
+  const alphaIndices = [];
+  for (let i = 0; i < len; i++) {
+    if (/[a-z]/i.test(clean[i])) alphaIndices.push(i);
+  }
+
+  // 1. Prioritize tricky clusters (skip index 0 when word >= 5 so kids keep an anchor letter)
+  for (const cluster of TRICKY_CLUSTERS) {
+    const idx = lower.indexOf(cluster);
+    if (idx !== -1) {
+      for (let k = idx; k < idx + cluster.length; k++) {
+        if (/[a-z]/i.test(clean[k]) && (k > 0 || len <= 4)) {
+          blankSet.add(k);
+        }
+      }
+      if (blankSet.size >= Math.max(2, Math.floor(alphaIndices.length * 0.42))) break;
+    }
+  }
+
+  // 2. Ensure at least 2 blanks (or 1 for very short words) targeting inner vowels if needed
+  const targetBlanks = Math.max(len <= 3 ? 1 : 2, Math.min(4, Math.ceil(alphaIndices.length * 0.38)));
+  const vowels = alphaIndices.filter(i => i > 0 && 'aeiouy'.includes(lower[i]) && !blankSet.has(i));
+  for (const vi of vowels) {
+    if (blankSet.size >= targetBlanks) break;
+    blankSet.add(vi);
+  }
+  const rest = alphaIndices.filter(i => i > 0 && i < len - 1 && !blankSet.has(i));
+  for (const ri of rest) {
+    if (blankSet.size >= targetBlanks) break;
+    blankSet.add(ri);
+  }
+  // Keep count reasonable (max 4 blanks so Medium remains scaffolded, never a full blank word)
+  const blankIndices = [...blankSet].sort((a, b) => a - b).slice(0, Math.min(4, Math.max(1, alphaIndices.length - 1)));
+  const finalSet = new Set(blankIndices);
+
+  const patternChars = [...clean].map((ch, idx) => ({
+    char: ch,
+    hidden: finalSet.has(idx)
+  }));
+
+  return {
+    display: patternChars.map(c => (c.hidden ? '_' : c.char)).join(' '),
+    blankIndices,
+    missingCount: blankIndices.length,
+    patternChars,
+    ruleCue
+  };
+}
+
+export function buildDictationSegments(word, beforeBlank = '', afterBlank = '') {
+  const b = String(beforeBlank || '').trimEnd();
+  const a = String(afterBlank || '').trimStart();
+  const joinPart = (left, mid, right) => {
+    const pre = left ? `${left} ` : '';
+    const post = !right ? '' : (/^[.,;:!?]/.test(right) ? right : ` ${right}`);
+    return `${pre}${mid}${post}`.trim();
+  };
+  return [
+    joinPart(b, 'blank', a),
+    String(word || ''),
+    joinPart(b, String(word || ''), a)
+  ];
+}
+
+/**
+ * Computes edit-distance letter alignment between a child's attempt and the target word
+ * so wrong answers show exact colour-coded matches, swaps, extra letters, and missing slots.
+ */
+export function computeLetterDiff(attemptRaw, targetRaw) {
+  const a = String(attemptRaw || '').trim().toLowerCase();
+  const b = String(targetRaw || '').trim().toLowerCase();
+  const m = a.length;
+  const n = b.length;
+
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j - 1] + cost,
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1
+      );
+    }
+  }
+
+  const ops = [];
+  let i = m;
+  let j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) {
+      ops.push({ ch: b[j - 1], status: 'match' });
+      i -= 1;
+      j -= 1;
+    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      ops.push({ ch: a[i - 1], expected: b[j - 1], status: 'wrong' });
+      i -= 1;
+      j -= 1;
+    } else if (j > 0 && (i === 0 || dp[i][j] === dp[i][j - 1] + 1)) {
+      ops.push({ ch: b[j - 1], status: 'missing' });
+      j -= 1;
+    } else {
+      ops.push({ ch: a[i - 1], status: 'extra' });
+      i -= 1;
+    }
+  }
+  return ops.reverse();
+}
+
+function synthesizeDistractors(word) {
+  const lower = String(word || '').toLowerCase();
+  const out = new Set();
+  const add = cand => {
+    const clean = String(cand || '').toLowerCase();
+    if (clean && clean !== lower && clean.length >= 2) out.add(clean);
+  };
+
+  // Realistic phonetic / double-letter / vowel swaps
+  const dbl = lower.match(/([a-z])\1/);
+  if (dbl) add(lower.replace(dbl[0], dbl[1]));
+  if (lower.includes('ie')) add(lower.replace('ie', 'ei'));
+  if (lower.includes('ei')) add(lower.replace('ei', 'ie'));
+  if (lower.includes('ence')) add(lower.replace('ence', 'ance'));
+  if (lower.includes('ance')) add(lower.replace('ance', 'ence'));
+  if (lower.includes('ible')) add(lower.replace('ible', 'able'));
+  if (lower.includes('able')) add(lower.replace('able', 'ible'));
+  if (lower.includes('tion')) add(lower.replace('tion', 'sion'));
+  if (lower.includes('cial')) add(lower.replace('cial', 'tial'));
+  if (lower.includes('tial')) add(lower.replace('tial', 'cial'));
+  if (lower.endsWith('ise')) add(lower.slice(0, -3) + 'ize');
+  if (lower.endsWith('re')) add(lower.slice(0, -2) + 'er');
+  if (lower.includes('ea')) add(lower.replace('ea', 'ee'));
+  if (lower.includes('ou')) add(lower.replace('ou', 'ow'));
+  if (lower.length >= 4) {
+    // Adjacent transposition in middle
+    const mid = Math.floor(lower.length / 2);
+    if (lower[mid - 1] !== lower[mid]) {
+      add(lower.slice(0, mid - 1) + lower[mid] + lower[mid - 1] + lower.slice(mid + 1));
+    }
+  }
+  if (lower.length >= 5) {
+    const vowelIdx = [...lower].findIndex((c, idx) => idx > 0 && idx < lower.length - 1 && 'aeiou'.includes(c));
+    if (vowelIdx > 0) {
+      add(lower.slice(0, vowelIdx) + lower.slice(vowelIdx + 1));
+      const swap = { a: 'e', e: 'i', i: 'e', o: 'u', u: 'a' }[lower[vowelIdx]] || 'e';
+      add(lower.slice(0, vowelIdx) + swap + lower.slice(vowelIdx + 1));
+    }
+  }
+  if (lower.endsWith('e') && lower.length > 3) add(lower.slice(0, -1));
+  add(lower + 'e');
+  add(lower.slice(0, -1) + (lower.endsWith('s') ? 'ss' : 's'));
+
+  return [...out].slice(0, 3);
+}
+
+function buildProofreadTokens(beforeBlank, wrongWord, afterBlank) {
+  const cleanBefore = String(beforeBlank || '').trim();
+  const cleanAfter = String(afterBlank || '').trim();
+  const beforeTokens = cleanBefore ? cleanBefore.split(/\s+/) : [];
+  let afterTokens = [];
+  let targetToken = wrongWord;
+
+  if (cleanAfter) {
+    if (/^[.,;:!?]/.test(cleanAfter)) {
+      const punct = cleanAfter[0];
+      targetToken = `${wrongWord}${punct}`;
+      const rest = cleanAfter.slice(1).trim();
+      afterTokens = rest ? rest.split(/\s+/) : [];
+    } else {
+      afterTokens = cleanAfter.split(/\s+/);
+    }
+  }
+
+  return {
+    tokens: [...beforeTokens, targetToken, ...afterTokens],
+    answerIndices: [beforeTokens.length]
+  };
+}
+
+function padDistractors(word, distractors, isHomophone) {
+  const cleanWord = word.toLowerCase();
+  const unique = [];
+  const seen = new Set([cleanWord]);
+  for (const d of distractors) {
+    const dl = String(d || '').toLowerCase();
+    if (dl && !seen.has(dl)) {
+      seen.add(dl);
+      unique.push(d);
+    }
+  }
+  if (!isHomophone && unique.length < 3) {
+    for (const extra of synthesizeDistractors(word)) {
+      if (unique.length >= 3) break;
+      if (!seen.has(extra.toLowerCase())) {
+        seen.add(extra.toLowerCase());
+        unique.push(extra);
+      }
+    }
+  }
+  return unique;
+}
 
 function buildSpellingItems(rows, objectiveId, tierOptions) {
   const items = [];
-  for (const [word, distractors, beforeBlank, afterBlank, ruleCue, hint1, hint2] of rows) {
+  const isHomophone = objectiveId.includes('.homophones');
+
+  for (const [word, rawDistractors, beforeBlank, afterBlank, ruleCue, hint1, hint2] of rows) {
     const cleanWord = word.toLowerCase();
+    const distractors = padDistractors(word, rawDistractors, isHomophone);
+    const dictationSegments = buildDictationSegments(word, beforeBlank, afterBlank);
+    const maskedPattern = buildMaskedPattern(word, ruleCue);
     const hints = [
       hint1,
       hint2,
       `Accurate spelling: "${word}" (${word.length} letters).`
     ];
+    const mnemonic = hint2;
 
-    // 1. Recognition Cloze item (Tier 1 or 2)
+    // 1. Correct Spelling Options (Cloze)
     items.push({
       contentKey: `spag:cloze:${objectiveId}:${cleanWord}`,
+      word: cleanWord,
       objectiveId,
       tier: tierOptions.clozeTier,
       interactionMode: 'cloze',
-      promptText: `Choose the accurate spelling (${ruleCue}).`,
+      spellingMode: 'options',
+      promptText: `Choose the accurate spelling to fill the blank (${ruleCue}).`,
       sentenceParts: [beforeBlank, afterBlank],
       options: [word, ...distractors],
       answer: word,
+      mnemonic,
       hints
     });
 
-    // 2. Audio Dictation / Typing item (Tier 2 or 3)
+    // 2. Missing-Letters Scaffold (Fill-in-the-blank pattern builder)
+    items.push({
+      contentKey: `spag:gap:${objectiveId}:${cleanWord}`,
+      objectiveId,
+      tier: tierOptions.gapTier || 2,
+      interactionMode: 'spell-input',
+      spellingMode: 'gap',
+      variant: 'gap',
+      promptText: 'Fill in the missing letters to complete the word.',
+      speechText: `Spell the word ${word}. ${dictationSegments[2]}`,
+      dictationSegments,
+      word,
+      sentenceParts: [beforeBlank, afterBlank],
+      maskedPattern,
+      ruleCue,
+      mnemonic,
+      hints
+    });
+
+    // 3. Read-Out Dictation (DfE KS2 SATs Paper 2 3-step cadence)
     items.push({
       contentKey: `spag:spell:${objectiveId}:${cleanWord}`,
       objectiveId,
       tier: tierOptions.spellTier,
       interactionMode: 'spell-input',
-      promptText: 'Listen and type the missing word accurately.',
-      speechText: `Spell the word ${word}. ${beforeBlank} ${word} ${afterBlank}`,
+      spellingMode: 'dictation',
+      variant: 'dictation',
+      promptText: 'Listen to the dictation and type the missing word.',
+      speechText: `Spell the word ${word}. ${dictationSegments[2]}`,
+      dictationSegments,
       word,
       sentenceParts: [beforeBlank, afterBlank],
       ruleCue,
+      mnemonic,
       hints
     });
+
+    // 4. Spot the Misspelling (Proofreading token-select)
+    if (distractors[0] && !isHomophone) {
+      const pr = buildProofreadTokens(beforeBlank, distractors[0], afterBlank);
+      items.push({
+        contentKey: `spag:proof:${objectiveId}:${cleanWord}`,
+        word: cleanWord,
+        objectiveId,
+        tier: tierOptions.proofTier || 2,
+        interactionMode: 'token-select',
+        spellingMode: 'proofread',
+        promptText: 'Spot the misspelt word in the sentence and tap it.',
+        tokens: pr.tokens,
+        answerIndices: pr.answerIndices,
+        correction: word,
+        mnemonic,
+        hints: [
+          `One word breaks the pattern (${ruleCue}). Read each word carefully.`,
+          hint1,
+          `The misspelt word should be spelt "${word}" (${hint2}).`
+        ]
+      });
+    }
   }
   return items;
 }
 
-export function getSpellingPool() {
-  const pool = [
-    ...buildSpellingItems(Y3_PREFIX_ITEMS, 'spag.year3.spelling.prefixes', { clozeTier: 1, spellTier: 2 }),
-    ...buildSpellingItems(Y3_FAMILY_SUFFIX_ITEMS, 'spag.year3.spelling.word_families', { clozeTier: 2, spellTier: 3 }),
-    ...buildSpellingItems(Y34_STATUTORY_ITEMS, 'spag.year3.spelling.statutory_y34', { clozeTier: 1, spellTier: 3 }),
-    ...buildSpellingItems(Y6_SUFFIX_SILENT_ITEMS, 'spag.year6.spelling.suffix_rules', { clozeTier: 1, spellTier: 2 }),
-    ...buildSpellingItems(Y56_STATUTORY_ITEMS, 'spag.year6.spelling.statutory_y56', { clozeTier: 1, spellTier: 3 }),
-    ...buildSpellingItems(KS2_HOMOPHONES, 'spag.year6.spelling.homophones', { clozeTier: 2, spellTier: 3 })
+export function buildCustomSpellingQuestion(rawEntry, {
+  mode = 'dictation',
+  yearGroup = 'year3',
+  listTitle = 'My School Spelling List',
+  rng = Math.random,
+  index = 0
+} = {}) {
+  const word = String(typeof rawEntry === 'string' ? rawEntry : rawEntry?.word || '').trim();
+  const cleanWord = word.toLowerCase();
+  const chosenMode = mode === 'mixed'
+    ? (['options', 'gap', 'dictation'][index % 3])
+    : mode;
+  const beforeBlank = `Listen carefully and write the word: `;
+  const afterBlank = `.`;
+  const objId = yearGroup === 'year6' ? 'spag.year6.spelling.statutory_y56' : 'spag.year3.spelling.statutory_y34';
+  const topicId = yearGroup === 'year6' ? 'spag_y6_spelling' : 'spag_y3_spelling';
+  const dictationSegments = [
+    `Number ${index + 1}. The word is blank.`,
+    word,
+    `Please spell the word ${word}.`
+  ];
+  const hints = [
+    `Listen to each syllable in the word (${word.length} letters).`,
+    `Starts with "${cleanWord[0] || ''}" and ends with "${cleanWord.slice(-1) || ''}".`,
+    `Accurate spelling: "${word}".`
   ];
 
-  // Also add Tier 2 statutory MCQ/typing coverage so Tier 2 requests on statutory lists have huge variety
-  for (const [word, distractors, beforeBlank, afterBlank, ruleCue, hint1, hint2] of Y34_STATUTORY_ITEMS) {
-    pool.push({
-      contentKey: `spag:spell2:spag.year3.spelling.statutory_y34:${word}`,
-      objectiveId: 'spag.year3.spelling.statutory_y34',
-      tier: 2,
-      interactionMode: 'spell-input',
-      promptText: 'Type the Year 3/4 statutory spelling word.',
-      speechText: `Spell the word ${word}. ${beforeBlank} ${word} ${afterBlank}`,
-      word,
-      sentenceParts: [beforeBlank, afterBlank],
-      ruleCue,
-      hints: [hint1, hint2, `Accurate spelling: "${word}" (${word.length} letters).`]
-    });
+  if (chosenMode === 'options') {
+    const opts = [word, ...synthesizeDistractors(word)];
+    const shuffled = [...opts].sort(() => rng() - 0.5);
+    return {
+      id: `custom_spell_${index}_${Math.floor(rng() * 1e6).toString(36)}`,
+      contentKey: `spag:custom:options:${cleanWord}`,
+      moduleId: 'english-spag',
+      objectiveId: objId,
+      yearGroup,
+      domain: 'Spelling',
+      topicId,
+      tier: 1,
+      patternTag: 'custom_spelling_list',
+      examTags: [],
+      kind: 'cloze',
+      interactionMode: 'cloze',
+      spellingMode: 'options',
+      isCustomSpelling: true,
+      usesNumpad: false,
+      marks: 1,
+      expectedSeconds: 30,
+      promptText: `${listTitle} — Choose the accurate spelling.`,
+      speechText: `Choose the accurate spelling of ${word}.`,
+      hints,
+      payload: {
+        sentenceParts: ['Which spelling matches “', '”?'],
+        options: shuffled,
+        answer: word,
+        word,
+        isCustomWord: true
+      }
+    };
   }
 
-  for (const [word, distractors, beforeBlank, afterBlank, ruleCue, hint1, hint2] of Y56_STATUTORY_ITEMS) {
-    pool.push({
-      contentKey: `spag:spell2:spag.year6.spelling.statutory_y56:${word}`,
-      objectiveId: 'spag.year6.spelling.statutory_y56',
-      tier: 2,
-      interactionMode: 'spell-input',
-      promptText: 'Type the Year 5/6 statutory spelling word.',
-      speechText: `Spell the word ${word}. ${beforeBlank} ${word} ${afterBlank}`,
+  const isGap = chosenMode === 'gap';
+  return {
+    id: `custom_spell_${index}_${Math.floor(rng() * 1e6).toString(36)}`,
+    contentKey: `spag:custom:${chosenMode}:${cleanWord}`,
+    moduleId: 'english-spag',
+    objectiveId: objId,
+    yearGroup,
+    domain: 'Spelling',
+    topicId,
+    tier: isGap ? 2 : 3,
+    patternTag: 'custom_spelling_list',
+    examTags: [],
+    kind: 'spell-input',
+    interactionMode: 'spell-input',
+    spellingMode: chosenMode,
+    isCustomSpelling: true,
+    usesNumpad: false,
+    marks: 1,
+    expectedSeconds: 35,
+    promptText: isGap
+      ? `${listTitle} — Fill in the missing letters.`
+      : `${listTitle} — Listen and spell the word.`,
+    speechText: `Spell the word ${word}.`,
+    hints,
+    payload: {
       word,
       sentenceParts: [beforeBlank, afterBlank],
-      ruleCue,
-      hints: [hint1, hint2, `Accurate spelling: "${word}" (${word.length} letters).`]
-    });
-  }
+      variant: isGap ? 'gap' : 'dictation',
+      maskedPattern: isGap ? buildMaskedPattern(word, listTitle) : null,
+      dictationSegments,
+      ruleCue: listTitle,
+      mnemonic: `Break "${word}" into chunks (${word.length} letters).`
+    }
+  };
+}
 
-  return pool;
+export function getSpellingPool() {
+  return [
+    ...buildSpellingItems(KS1_BRIDGE_ITEMS, 'spag.year3.spelling.ks1_bridge', { clozeTier: 1, gapTier: 2, spellTier: 3, proofTier: 2 }),
+    ...buildSpellingItems(Y3_PREFIX_ITEMS, 'spag.year3.spelling.prefixes', { clozeTier: 1, gapTier: 2, spellTier: 2, proofTier: 2 }),
+    ...buildSpellingItems(Y3_FAMILY_SUFFIX_ITEMS, 'spag.year3.spelling.word_families', { clozeTier: 2, gapTier: 2, spellTier: 3, proofTier: 3 }),
+    ...buildSpellingItems(Y34_STATUTORY_ITEMS, 'spag.year3.spelling.statutory_y34', { clozeTier: 1, gapTier: 2, spellTier: 3, proofTier: 2 }),
+    ...buildSpellingItems(Y6_SUFFIX_SILENT_ITEMS, 'spag.year6.spelling.suffix_rules', { clozeTier: 1, gapTier: 2, spellTier: 2, proofTier: 2 }),
+    ...buildSpellingItems(Y56_STATUTORY_ITEMS, 'spag.year6.spelling.statutory_y56', { clozeTier: 1, gapTier: 2, spellTier: 3, proofTier: 2 }),
+    ...buildSpellingItems(KS2_HOMOPHONES, 'spag.year6.spelling.homophones', { clozeTier: 2, gapTier: 2, spellTier: 3, proofTier: 3 })
+  ];
+}
+
+export function getSpellingWordCounts() {
+  return {
+    ks1Bridge: KS1_BRIDGE_ITEMS.length,
+    y3Prefixes: Y3_PREFIX_ITEMS.length,
+    y3Families: Y3_FAMILY_SUFFIX_ITEMS.length,
+    y34Statutory: Y34_STATUTORY_ITEMS.length,
+    y6SuffixSilent: Y6_SUFFIX_SILENT_ITEMS.length,
+    y56Statutory: Y56_STATUTORY_ITEMS.length,
+    homophones: KS2_HOMOPHONES.length
+  };
 }

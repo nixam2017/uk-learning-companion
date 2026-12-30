@@ -5,6 +5,7 @@
 export function renderDockHTML({
   dockMode = 'numpad',
   usesNumpad = false,
+  isSpellInput = false,
   solvedCurrent = false,
   wrongAttemptOnCurrent = false,
   hasNext = false,
@@ -21,7 +22,7 @@ export function renderDockHTML({
           <button class="tab-btn ${dockMode === 'numpad' ? 'active' : ''}" data-dock="numpad">${usesNumpad ? 'Numpad' : 'Answer'}</button>
           <button class="tab-btn ${dockMode === 'scratch' ? 'active' : ''}" data-dock="scratch">Scratchpad</button>
         </div>
-        <span class="brand-sub">${usesNumpad ? 'Touch or keyboard' : 'Select answer, then Check'}</span>
+        <span class="brand-sub">${usesNumpad ? 'Touch or keyboard' : (isSpellInput ? 'Type word, then Check' : 'Select answer, then Check')}</span>
       </div>
 
       <div id="dock-numpad-panel" class="${dockMode === 'numpad' ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:10px;">
@@ -34,9 +35,9 @@ export function renderDockHTML({
           </div>
         ` : `
           <div class="stat-box" style="text-align:center;">
-            <div style="font-weight:700;margin-bottom:4px;">Interactive Selection</div>
-            <div class="brand-sub">Choose your answer on the left, then tap Check Answer.</div>
-            <button class="btn btn-sm" id="pad-clear-btn" style="margin-top:10px;">Reset Selection</button>
+            <div style="font-weight:700;margin-bottom:4px;">${isSpellInput ? 'Spelling Entry' : 'Interactive Selection'}</div>
+            <div class="brand-sub">${isSpellInput ? 'Listen to the dictation and type your spelling on the left, then tap Check Answer.' : 'Choose your answer on the left, then tap Check Answer.'}</div>
+            <button class="btn btn-sm" id="pad-clear-btn" style="margin-top:10px;">${isSpellInput ? 'Clear Word' : 'Reset Selection'}</button>
           </div>
         `}
         ${!solvedCurrent ? `<button class="btn btn-primary" id="check-answer-btn" style="min-height:52px;font-size:1rem;">Check Answer</button>` : ''}

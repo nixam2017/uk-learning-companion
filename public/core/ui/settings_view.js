@@ -325,6 +325,39 @@ export function renderSettingsView({ workspace, profile, registry, settingsActio
         </div>
       </div>
 
+      ${(() => {
+        const list = workspace.customSpellingLists?.[yg] || { title: 'My School Spelling List', words: [] };
+        const words = Array.isArray(list.words) ? list.words : [];
+        const notice = settingsActionState.spellingListNotice || '';
+        const err = settingsActionState.spellingListError || '';
+        return `
+          <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;border-top:4px solid #7c3aed;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="margin:0 0 4px;">Weekly School Spelling List (${yg === 'year6' ? 'Year 6' : 'Year 3'})</h3>
+                <div class="brand-sub">Paste this week’s school spelling words (comma or line separated) so ${escapeHTML(profile.name)} can practise them in <strong>Options</strong>, <strong>Missing Letters</strong>, and <strong>Listen &amp; Spell</strong> inside Explore → English SPaG.</div>
+              </div>
+              <span class="pill ${words.length ? 'pill-ok' : ''}">${words.length} word${words.length === 1 ? '' : 's'} saved</span>
+            </div>
+
+            ${notice ? `<div class="banner banner-ok">${escapeHTML(notice)}</div>` : ''}
+            ${err ? `<div class="banner banner-warn">⚠️ ${escapeHTML(err)}</div>` : ''}
+
+            <form id="custom-spelling-form" data-year="${escapeHTML(yg)}" style="display:flex;flex-direction:column;gap:10px;">
+              <input type="text" id="custom-spelling-title" class="input-ctl" value="${escapeHTML(list.title || 'My School Spelling List')}" placeholder="List title (e.g. Friday Spelling Test)" maxlength="48" />
+              <textarea id="custom-spelling-words" class="input-ctl" rows="3" style="width:100%;font-family:inherit;line-height:1.45;resize:vertical;" placeholder="Example: separate, necessary, accommodate, rhythm, yacht">${escapeHTML(words.join(', '))}</textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="submit" class="btn btn-primary btn-sm">💾 Save School Spelling List</button>
+                ${words.length ? `
+                  <button type="button" class="btn btn-sm" id="launch-custom-spelling-btn">▶ Test These Words Now →</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="clear-custom-spelling-btn">Clear List</button>
+                ` : ''}
+              </div>
+            </form>
+          </div>
+        `;
+      })()}
+
       ${renderFamilySyncCard({ syncConfig, syncStatus, settingsActionState })}
 
       <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">

@@ -190,6 +190,56 @@ export function renderExploreSubjectScreen({ subjectId, workspace, profile, regi
         ` : ''}
       </div>
 
+      ${mod.id === 'english-spag' ? (() => {
+        const customList = workspace.customSpellingLists?.[yg];
+        const customWords = Array.isArray(customList?.words) ? customList.words : [];
+        const mockLabel = yg === 'year6' ? '🏆 SATs Paper 2 Mock (20 Words)' : '🏆 Y3/4 Spelling Check (12 Words)';
+        return `
+          <div class="card spelling-studio-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+                  <span class="pill pill-accent">🔊 Spelling Test Studio</span>
+                  <span class="pill">${yg === 'year6' ? 'Full DfE Y5/6 List' : 'KS1 Bridge + Full DfE Y3/4 List'}</span>
+                </div>
+                <h3 style="margin:2px 0 4px;font-size:1.2rem;">Pick How You Want to Practise Spelling</h3>
+                <div class="brand-sub">Choose options, fill in missing letters, listen &amp; spell out loud, or spot the misspelling — every word includes memory clues after you check!</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" data-start-spelling="sats-mock">${mockLabel}</button>
+            </div>
+
+            <div class="spelling-studio-grid">
+              <button type="button" class="btn spelling-mode-btn" data-start-spelling="options">
+                <strong>✅ Choose the Spelling</strong>
+                <span class="brand-sub">Fill the blank from 4 tricky options</span>
+              </button>
+              <button type="button" class="btn spelling-mode-btn" data-start-spelling="gap">
+                <strong>🧩 Missing Letters</strong>
+                <span class="brand-sub">Fill the blank letter slots (e.g. s e p _ r a t e)</span>
+              </button>
+              <button type="button" class="btn spelling-mode-btn" data-start-spelling="dictation">
+                <strong>🎧 Listen &amp; Spell</strong>
+                <span class="brand-sub">3-step read-out sentence &amp; word typing</span>
+              </button>
+              <button type="button" class="btn spelling-mode-btn" data-start-spelling="proofread">
+                <strong>🔎 Spot the Misspelling</strong>
+                <span class="brand-sub">Tap the misspelt word in the sentence</span>
+              </button>
+              <button type="button" class="btn spelling-mode-btn spelling-mode-featured" data-start-spelling="mixed">
+                <strong>🎲 Mixed Spelling Test</strong>
+                <span class="brand-sub">10 unique words across all 4 modes</span>
+              </button>
+              ${customWords.length ? `
+                <button type="button" class="btn spelling-mode-btn spelling-mode-custom" data-start-spelling="custom">
+                  <strong>📝 ${escapeHTML(customList.title || 'My School List')}</strong>
+                  <span class="brand-sub">${customWords.length} word${customWords.length === 1 ? '' : 's'} ready to test</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      })() : ''}
+
       <div class="topic-grid">
         ${(() => {
           const renderCard = t => {

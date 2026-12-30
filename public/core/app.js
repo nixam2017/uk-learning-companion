@@ -25,7 +25,8 @@ import {
   createProfileRecord,
   updateProfileRecord,
   deleteProfileRecord,
-  switchActiveProfile
+  switchActiveProfile,
+  parseCustomSpellingWords
 } from './storage.js';
 import {
   DEFAULT_SYNC_ENDPOINT,
@@ -217,6 +218,8 @@ function emptySettingsActionState({ preserveSyncUi = false } = {}) {
     editError: '',
     profileNotice: '',
     profileError: '',
+    spellingListNotice: '',
+    spellingListError: '',
     addDraft: null,
     editDraft: null,
     syncNotice: preserveSyncUi ? (uiState.settingsActionState?.syncNotice || '') : ''
@@ -582,7 +585,7 @@ function prepareCurrentQuestion(q) {
   uiState.stage.questionStartedAt = Date.now();
 }
 
-function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledgedIds = [] }) {
+function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledgedIds = [], isMockSpelling = false }) {
   if (!items.length) return;
   const ackMap = {};
   for (const id of preAcknowledgedIds) {
@@ -602,6 +605,7 @@ function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledg
     dockMode: 'numpad',
     acknowledgedPassages: ackMap,
     hidePassage: false,
+    isMockSpelling: Boolean(isMockSpelling),
     timerEnabled: Boolean(timerEnabled)
   };
   prepareCurrentQuestion(items[0]);
@@ -726,6 +730,43 @@ function resolveStageSubmission() {
   return uiState.stage.submission || uiState.stage.inputState;
 }
 
+function startSpellingTest(mode = 'mixed') {
+  const mod = registry.getModule('english-spag');
+  if (!mod || typeof mod.generateSpellingTest !== 'function') return;
+  const yg = activeProfile().yearGroup || 'year3';
+  const customList = workspace.customSpellingLists?.[yg] || { title: 'My School Spelling List', words: [] };
+  const customWords = Array.isArray(customList.words) ? customList.words : [];
+
+  if (mode === 'custom' && !customWords.length) return;
+
+  const items = mod.generateSpellingTest({
+    mode,
+    yearGroup: yg,
+    count: mode === 'mixed' ? 10 : 8,
+    customWords,
+    customListTitle: customList.title || 'My School Spelling List',
+    excludeKeys: activeRecentlySeen()
+  });
+  if (!items.length) return;
+
+  const labels = {
+    options: 'Spelling: Choose the Spelling',
+    gap: 'Spelling: Missing Letters',
+    dictation: 'Spelling: Listen & Spell',
+    proofread: 'Spelling: Spot the Misspelling',
+    mixed: 'Mixed Spelling Test',
+    'sats-mock': yg === 'year6' ? 'KS2 SATs Paper 2: Spelling Mock' : 'Year 3/4 Spelling Check',
+    custom: customList.title || 'My School Spelling List'
+  };
+
+  startPracticeSprint({
+    label: labels[mode] || 'Spelling Test',
+    items,
+    timerEnabled: mode === 'sats-mock' && yg === 'year6',
+    isMockSpelling: mode === 'sats-mock'
+  });
+}
+
 function handleCheckAnswer() {
   const q = uiState.stage.currentQuestion;
   const mod = q ? registry.getModule(q.moduleId) : null;
@@ -734,7 +775,7 @@ function handleCheckAnswer() {
   const submission = resolveStageSubmission();
   const result = mod.checkSubmission(q, submission);
   const isEval = uiState.stage.mode === 'evaluation';
-  const isMock = isEval && uiState.stage.evalSession?.mode === 'mock';
+  const isMock = Boolean(uiState.stage.isMockSpelling) || (isEval && uiState.stage.evalSession?.mode === 'mock');
   const idx = isEval ? uiState.stage.evalSession.currentIndex : uiState.stage.currentIdx;
 
   if (result.correct) {
@@ -769,7 +810,7 @@ function handleCheckAnswer() {
     uiState.stage.wrongAttemptOnCurrent = true;
     if (isMock) {
       // Exam mock grades once per item and lets learner continue
-      uiState.stage.outcomes[idx] = {
+      const outcome = {
         correct: false,
         marksAwarded: result.marksAwarded ?? 0,
         maxMarks: result.maxMarks ?? (q.marks || 1),
@@ -778,9 +819,24 @@ function handleCheckAnswer() {
         durationMs: Date.now() - (uiState.stage.questionStartedAt || Date.now()),
         misconceptionTag: result.misconceptionTag || null
       };
+      uiState.stage.outcomes[idx] = outcome;
+      if (uiState.stage.isMockSpelling) {
+        const pid = activeProfile().id;
+        workspace.masteryByProfile[pid] = recordAttempt(activeMastery(), {
+          objectiveId: q.objectiveId,
+          tier: q.tier,
+          ...outcome,
+          timestamp: Date.now()
+        });
+        persistWorkspace();
+      }
       uiState.stage.solvedCurrent = true;
     }
-    uiState.stage.feedback = { kind: 'warn', text: result.message };
+    uiState.stage.feedback = {
+      kind: 'warn',
+      text: result.message,
+      diff: result.diff || null
+    };
   }
   checkpointActiveProfileSession();
   render();
@@ -1445,6 +1501,10 @@ function bindEvents() {
     );
   });
 
+  document.querySelectorAll('[data-start-spelling]').forEach(btn => {
+    btn.onclick = () => startSpellingTest(btn.dataset.startSpelling || 'mixed');
+  });
+
   document.querySelectorAll('[data-start-eval]').forEach(btn => {
     btn.onclick = () => {
       const scopeVal = btn.dataset.evalScope;
@@ -1615,6 +1675,26 @@ function bindEvents() {
       }
       uiState.print.items = [];
       navigate('print');
+    };
+  }
+
+  const retrySpellingBtn = document.getElementById('retry-missed-spelling-btn');
+  if (retrySpellingBtn) {
+    retrySpellingBtn.onclick = () => {
+      const missedItems = (uiState.stage.items || []).filter((item, i) => {
+        const out = uiState.stage.outcomes[i];
+        const isSpell = item.interactionMode === 'spell-input' || item.spellingMode === 'options' || item.spellingMode === 'proofread';
+        return isSpell && (!out || !out.correct || out.usedHint || out.firstTry === false);
+      }).map(it => ({
+        ...structuredClone(it),
+        id: `${it.id}_retry_${Date.now()}`
+      }));
+      if (!missedItems.length) return;
+      startPracticeSprint({
+        label: `Retry Tricky Words (${missedItems.length})`,
+        items: missedItems,
+        isMockSpelling: false
+      });
     };
   }
 
@@ -2235,6 +2315,62 @@ function bindEvents() {
       updateProfileRecord(workspace, pid, {});
       resetDerivedProfileUiState({ preserveSyncUi: true });
       patchSettingsActionState({ savedNotice: `Reset ${activeProfile().name}’s progress.` });
+      persistWorkspace();
+      render();
+    };
+  }
+
+  // Weekly School Spelling List (Custom Dictation Test in Grown-Ups Settings)
+  const customSpellingForm = document.getElementById('custom-spelling-form');
+  if (customSpellingForm) {
+    customSpellingForm.onsubmit = e => {
+      e.preventDefault();
+      const targetYg = customSpellingForm.dataset.year === 'year6' ? 'year6' : 'year3';
+      const titleRaw = document.getElementById('custom-spelling-title')?.value?.trim() || 'My School Spelling List';
+      const wordsRaw = document.getElementById('custom-spelling-words')?.value || '';
+      const words = parseCustomSpellingWords(wordsRaw);
+      if (!words.length) {
+        patchSettingsActionState({
+          spellingListNotice: '',
+          spellingListError: 'Enter at least 1 valid spelling word (letters only, separated by commas or new lines).'
+        });
+        render();
+        return;
+      }
+      if (!workspace.customSpellingLists) workspace.customSpellingLists = {};
+      workspace.customSpellingLists[targetYg] = {
+        title: titleRaw.slice(0, 48),
+        words,
+        updatedAt: Date.now()
+      };
+      patchSettingsActionState({
+        spellingListError: '',
+        spellingListNotice: `Saved ${words.length} word${words.length === 1 ? '' : 's'} for “${titleRaw.slice(0, 48)}” (${targetYg === 'year6' ? 'Year 6' : 'Year 3'}). Ready in Explore → English SPaG!`
+      });
+      persistWorkspace();
+      render();
+    };
+  }
+
+  const launchCustomSpellBtn = document.getElementById('launch-custom-spelling-btn');
+  if (launchCustomSpellBtn) {
+    launchCustomSpellBtn.onclick = () => startSpellingTest('custom');
+  }
+
+  const clearCustomSpellBtn = document.getElementById('clear-custom-spelling-btn');
+  if (clearCustomSpellBtn) {
+    clearCustomSpellBtn.onclick = () => {
+      const targetYg = activeProfile().yearGroup === 'year6' ? 'year6' : 'year3';
+      if (!workspace.customSpellingLists) workspace.customSpellingLists = {};
+      workspace.customSpellingLists[targetYg] = {
+        title: 'My School Spelling List',
+        words: [],
+        updatedAt: Date.now()
+      };
+      patchSettingsActionState({
+        spellingListError: '',
+        spellingListNotice: `Cleared custom spelling list for ${targetYg === 'year6' ? 'Year 6' : 'Year 3'}.`
+      });
       persistWorkspace();
       render();
     };

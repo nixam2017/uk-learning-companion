@@ -357,37 +357,94 @@ export function renderStandardQuestion(container, question, ctx) {
   if (mode === 'spell-input') {
     const parts = payload.sentenceParts || ['', ''];
     const typedVal = input.typed || '';
-    const wordLen = (payload.word || '').length;
-    const cue = payload.ruleCue ? `<span class="pill">${escapeHTML(payload.ruleCue)}</span>` : '';
+    const targetWord = String(payload.word || '');
+    const wordLen = targetWord.length;
+    const isGap = payload.variant === 'gap' && payload.maskedPattern?.patternChars?.length;
+    const isMock = Boolean(ctx.isMock);
+    const cue = !isMock && payload.ruleCue ? `<span class="pill">${escapeHTML(payload.ruleCue)}</span>` : '';
+    const segs = Array.isArray(payload.dictationSegments) && payload.dictationSegments.length === 3
+      ? payload.dictationSegments
+      : [parts.join(' blank '), targetWord, parts.join(` ${targetWord} `)];
+
+    const renderGapTiles = currentTyped => {
+      if (!isGap) return '';
+      const chars = payload.maskedPattern.patternChars;
+      const cleanTyped = String(currentTyped || '').trim();
+      return chars.map((c, idx) => {
+        const typedCh = cleanTyped[idx] || '';
+        if (!c.hidden) {
+          return `<span class="spell-slot spell-slot-fixed">${escapeHTML(c.char)}</span>`;
+        }
+        return `<span class="spell-slot spell-slot-gap ${typedCh ? 'filled' : ''}">${typedCh ? escapeHTML(typedCh) : '&nbsp;'}</span>`;
+      }).join('');
+    };
+
+    const blankPreview = isGap
+      ? (typedVal.trim() || payload.maskedPattern.patternChars.map(c => (c.hidden ? '_' : c.char)).join(''))
+      : (typedVal.trim() || (isMock ? '______' : `${wordLen} letters`));
+
     container.innerHTML = `
       <div class="problem-title-row">
         <strong>${formatInlineHTML(question.promptText)}</strong>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           ${cue}
-          <button type="button" class="btn btn-sm" id="spell-dictate-btn">🔊 Hear Word</button>
+          <span class="pill ${isGap ? 'pill-accent' : 'pill-ok'}">${isGap ? 'Missing Letters' : (isMock ? 'SATs Dictation' : 'Listen &amp; Spell')}</span>
         </div>
       </div>
-      <div class="cloze-sentence">
-        ${formatInlineHTML(parts[0])}<span class="cloze-blank">${escapeHTML(typedVal || `${wordLen} letters`)}</span>${formatInlineHTML(parts.slice(1).join(''))}
+
+      <div class="spell-audio-bar">
+        <button type="button" class="btn btn-sm btn-primary" id="spell-dictate-script-btn" title="Reads sentence with blank, word, then full sentence">
+          🔊 Hear Script
+        </button>
+        <button type="button" class="btn btn-sm" id="spell-dictate-btn">
+          🗣️ Word Only
+        </button>
+        <button type="button" class="btn btn-sm" id="spell-dictate-slow-btn">
+          🐢 Slow
+        </button>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+
+      <div class="cloze-sentence">
+        ${formatInlineHTML(parts[0])}<span class="cloze-blank">${escapeHTML(blankPreview)}</span>${formatInlineHTML(parts.slice(1).join(''))}
+      </div>
+
+      ${isGap ? `
+        <div class="spell-slot-row" id="spell-gap-slots" aria-label="Letter clues for target word">
+          ${renderGapTiles(typedVal)}
+        </div>
+        <div class="brand-sub" style="text-align:center;">Type the complete word below — the blank boxes fill as you type!</div>
+      ` : ''}
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px;">
         <input
           type="text"
           id="spell-text-input"
           class="spell-input-box"
           value="${escapeHTML(typedVal)}"
-          placeholder="Type the spelling here…"
+          placeholder="${isGap ? 'Type the full word…' : 'Type the spelling here…'}"
           autocomplete="off"
           autocorrect="off"
           autocapitalize="none"
           spellcheck="false"
         />
-        <span class="brand-sub">Press Enter or tap Check Answer when ready</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          ${!isMock ? `<span class="pill tabular-nums" id="spell-length-pill">Typed ${typedVal.trim().length} / ${wordLen} letters</span>` : ''}
+          <span class="brand-sub">Press Enter or tap Check Answer when ready</span>
+        </div>
       </div>
     `;
+
+    const scriptBtn = container.querySelector('#spell-dictate-script-btn');
+    if (scriptBtn) {
+      scriptBtn.onclick = () => platform.speakSequence(segs, { rate: 0.92, pauseMs: 850 });
+    }
     const dictateBtn = container.querySelector('#spell-dictate-btn');
     if (dictateBtn) {
-      dictateBtn.onclick = () => platform.speakText(question.speechText);
+      dictateBtn.onclick = () => platform.speakText(targetWord, { rate: 0.88 });
+    }
+    const slowBtn = container.querySelector('#spell-dictate-slow-btn');
+    if (slowBtn) {
+      slowBtn.onclick = () => platform.speakText(targetWord, { rate: 0.72 });
     }
     const textInp = container.querySelector('#spell-text-input');
     if (textInp) {
@@ -396,7 +453,19 @@ export function renderStandardQuestion(container, question, ctx) {
         ctx.setInputState(next);
         ctx.setSubmission({ text: textInp.value });
         const blankEl = container.querySelector('.cloze-blank');
-        if (blankEl) blankEl.textContent = textInp.value || `${wordLen} letters`;
+        if (blankEl) {
+          blankEl.textContent = textInp.value.trim() || (isGap
+            ? payload.maskedPattern.patternChars.map(c => (c.hidden ? '_' : c.char)).join('')
+            : (isMock ? '______' : `${wordLen} letters`));
+        }
+        const slotsEl = container.querySelector('#spell-gap-slots');
+        if (slotsEl && isGap) {
+          slotsEl.innerHTML = renderGapTiles(textInp.value);
+        }
+        const lenPill = container.querySelector('#spell-length-pill');
+        if (lenPill) {
+          lenPill.textContent = `Typed ${textInp.value.trim().length} / ${wordLen} letters`;
+        }
       };
     }
     return;

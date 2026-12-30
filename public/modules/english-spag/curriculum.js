@@ -47,17 +47,31 @@ export const SPAG_TOPICS = [
     ]
   },
   {
+    id: 'spag_y3_spelling_bridge',
+    yearGroup: 'year3',
+    domain: 'Spelling',
+    title: 'KS1 Bridge & Tricky Exception Words',
+    subtitle: 'because, friend, beautiful, could/should/would & key digraphs',
+    sample: 'because · friend · could',
+    examTags: ['uk-nc-year3'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Choose the right spelling' },
+      { id: 'core', label: 'Core', desc: 'Fill in missing letters & spot typos' },
+      { id: 'stretch', label: 'Stretch', desc: 'Read-out dictation typing' }
+    ]
+  },
+  {
     id: 'spag_y3_spelling',
     yearGroup: 'year3',
     domain: 'Spelling',
     title: 'Prefixes, Families & Y3/4 List',
-    subtitle: 'un-/dis-/mis-/il-/im-/ir-, -ous/-ly & DfE Y3/4 statutory words',
+    subtitle: 'un-/dis-/mis-/il-/im-/ir-, -ous/-ly & complete DfE Y3/4 list',
     sample: 'disappear · separate',
     examTags: ['uk-nc-year3'],
     rungs: [
-      { id: 'warmup', label: 'Warm-up', desc: 'Prefixes & Y3/4 cloze recognition' },
-      { id: 'core', label: 'Core', desc: 'Word families & audio dictation typing' },
-      { id: 'stretch', label: 'Stretch', desc: 'DfE Y3/4 statutory spelling dictation' }
+      { id: 'warmup', label: 'Warm-up', desc: 'Prefixes & Y3/4 cloze options' },
+      { id: 'core', label: 'Core', desc: 'Missing letters, proofreading & word families' },
+      { id: 'stretch', label: 'Stretch', desc: 'DfE Y3/4 dictation test' }
     ]
   },
 
@@ -112,14 +126,29 @@ export const SPAG_TOPICS = [
     yearGroup: 'year6',
     paper: 'Paper 2: Spelling',
     domain: 'Spelling',
-    title: 'KS2 Suffixes, Y5/6 List & Homophones',
-    subtitle: '-cial/-tial, -ible/-able, DfE Y5/6 statutory words & homophones',
-    sample: 'accommodate · practise',
+    title: 'KS2 Suffixes & Full Y5/6 List',
+    subtitle: '-cial/-tial, -ible/-able, silent letters & complete DfE Y5/6 list',
+    sample: 'accommodate · necessary',
     examTags: ['ks2-sats-gps-p2'],
     rungs: [
-      { id: 'warmup', label: 'Warm-up', desc: 'Suffix rules & Y5/6 recognition' },
-      { id: 'core', label: 'Core', desc: 'Silent letters, homophones & dictation' },
+      { id: 'warmup', label: 'Warm-up', desc: '4-option cloze recognition' },
+      { id: 'core', label: 'Core', desc: 'Missing letters & spot the misspelling' },
       { id: 'stretch', label: 'Stretch', desc: 'DfE Y5/6 SATs Paper 2 dictation' }
+    ]
+  },
+  {
+    id: 'spag_y6_spelling_homophones',
+    yearGroup: 'year6',
+    paper: 'Paper 2: Spelling',
+    domain: 'Spelling',
+    title: 'Homophones & Near-Homophones',
+    subtitle: 'practise/practice, their/there/they’re, affect/effect & more',
+    sample: 'practise · stationery',
+    examTags: ['ks2-sats-gps-p2'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Choose the right homophone' },
+      { id: 'core', label: 'Core', desc: 'Homophone missing-letter clues' },
+      { id: 'stretch', label: 'Stretch', desc: 'Context dictation typing' }
     ]
   }
 ];
@@ -189,6 +218,15 @@ export const SPAG_OBJECTIVES = [
     topicId: 'spag_y3_punctuation',
     title: 'Use apostrophes for contraction and singular possession',
     tiers: [1, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year3.spelling.ks1_bridge',
+    yearGroup: 'year3',
+    domain: 'Spelling',
+    topicId: 'spag_y3_spelling_bridge',
+    title: 'Spell key KS1 common exception & phonics bridge words accurately',
+    tiers: [1, 2, 3],
     examTags: ['uk-nc-year3']
   },
   {
@@ -295,9 +333,9 @@ export const SPAG_OBJECTIVES = [
     id: 'spag.year6.spelling.homophones',
     yearGroup: 'year6',
     domain: 'Spelling',
-    topicId: 'spag_y6_spelling',
+    topicId: 'spag_y6_spelling_homophones',
     title: 'Select the accurate KS2 homophone in sentence context',
-    tiers: [2, 3],
+    tiers: [1, 2, 3],
     examTags: ['ks2-sats-gps-p2']
   },
   {

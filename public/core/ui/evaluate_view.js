@@ -120,6 +120,8 @@ export function renderEvaluateView({
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" data-start-eval="pulse" data-eval-scope="all">Pulse Check · All Subjects (8 Qs)</button>
             <button class="btn" data-start-eval="deep" data-eval-scope="all">Deep Diagnostic (14 Qs)</button>
+            <button class="btn" data-start-spelling="dictation">🔊 Spelling Dictation (8 Words)</button>
+            <button class="btn" data-start-spelling="sats-mock">${yg === 'year6' ? '🏆 SATs Paper 2 Mock (20 Words)' : '🏆 Y3/4 Spelling Check (12 Words)'}</button>
             ${modules.map(m => `
               <button class="btn btn-sm" data-start-eval="pulse" data-eval-scope="${escapeHTML(m.id)}">Eval: ${escapeHTML(m.title)}</button>
             `).join('')}

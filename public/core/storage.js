@@ -235,6 +235,24 @@ export function deleteProfileRecord(workspace, profileId) {
   return { deleted: true, removed };
 }
 
+export function parseCustomSpellingWords(rawText) {
+  const parts = String(rawText || '')
+    .split(/[\n,;]+/)
+    .map(w => w.trim().replace(/^["'`]+|["'`]+$/g, ''))
+    .filter(w => /^[a-zA-Z'’-]{2,32}$/.test(w));
+  const seen = new Set();
+  const out = [];
+  for (const w of parts) {
+    const key = w.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(w);
+    }
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
 export function createDefaultWorkspace(referenceDate = new Date()) {
   const now = Date.now();
   return {
@@ -282,6 +300,10 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
     },
     deletedProfiles: {},
     deletedTests: {},
+    customSpellingLists: {
+      year3: { title: 'My School Spelling List', words: [], updatedAt: 0 },
+      year6: { title: 'My School Spelling List', words: [], updatedAt: 0 }
+    },
     upcomingTests: getDefaultStatutoryTests(referenceDate),
     customModules: []
   };
@@ -491,6 +513,18 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     pausedSessionUpdatedAt: raw.pausedSessionUpdatedAt || base.pausedSessionUpdatedAt,
     deletedProfiles: raw.deletedProfiles && typeof raw.deletedProfiles === 'object' ? raw.deletedProfiles : {},
     deletedTests: raw.deletedTests && typeof raw.deletedTests === 'object' ? raw.deletedTests : {},
+    customSpellingLists: {
+      year3: {
+        title: String(raw.customSpellingLists?.year3?.title || 'My School Spelling List').slice(0, 48),
+        words: Array.isArray(raw.customSpellingLists?.year3?.words) ? raw.customSpellingLists.year3.words.slice(0, 25) : [],
+        updatedAt: Number(raw.customSpellingLists?.year3?.updatedAt) || 0
+      },
+      year6: {
+        title: String(raw.customSpellingLists?.year6?.title || 'My School Spelling List').slice(0, 48),
+        words: Array.isArray(raw.customSpellingLists?.year6?.words) ? raw.customSpellingLists.year6.words.slice(0, 25) : [],
+        updatedAt: Number(raw.customSpellingLists?.year6?.updatedAt) || 0
+      }
+    },
     settingsUpdatedAt: Number(raw.settingsUpdatedAt) || 0,
     upcomingTests: Array.isArray(raw.upcomingTests) && raw.upcomingTests.length ? raw.upcomingTests : base.upcomingTests,
     customModules: Array.isArray(raw.customModules) ? raw.customModules : []

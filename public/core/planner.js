@@ -69,6 +69,16 @@ export function getDefaultStatutoryTests(referenceDate = new Date()) {
       isStatutoryPreset: true
     },
     {
+      id: 'preset_ks2_sats_spelling',
+      title: `KS2 SATs: English Paper 2 (Spelling)`,
+      targetDate: toISODate(satsMon),
+      yearGroup: 'year6',
+      scope: { yearGroup: 'year6', examTags: ['ks2-sats-gps-p2'] },
+      targetMasteryPct: 85,
+      dailyTargetQuestions: 10,
+      isStatutoryPreset: true
+    },
+    {
       id: 'preset_ks2_sats_reading',
       title: `KS2 SATs: English Reading`,
       targetDate: toISODate(satsTue),

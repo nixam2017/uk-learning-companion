@@ -1672,6 +1672,134 @@
   }
 }
 
+.spelling-studio-card {
+  padding: 20px;
+  border-top: 5px solid #7c3aed;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spelling-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.spelling-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 14px;
+  min-height: 62px;
+  text-align: left;
+  border-radius: 12px;
+}
+
+.spelling-mode-featured {
+  border-color: #7c3aed;
+  background: var(--accent-bg);
+}
+
+.spelling-mode-custom {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.spell-audio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.spell-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.spell-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.spell-slot-fixed {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.spell-slot-gap {
+  background: var(--surface);
+  border: 2px dashed var(--primary);
+  color: var(--primary);
+}
+
+.spell-slot-gap.filled {
+  border-style: solid;
+  background: var(--accent-bg);
+}
+
+.spell-diff-wrap {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(120, 120, 120, 0.25);
+}
+
+.spell-diff-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.spell-diff-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.spell-diff-tile.match {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #16a34a;
+}
+
+.spell-diff-tile.wrong,
+.spell-diff-tile.extra {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #dc2626;
+  text-decoration: line-through;
+}
+
+.spell-diff-tile.missing {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px dashed #d97706;
+}
+
 .inline-code {
   display: inline-block;
   padding: 1px 6px;

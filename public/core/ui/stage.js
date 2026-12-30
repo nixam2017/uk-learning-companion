@@ -57,7 +57,7 @@ export function renderStageScreen(ctx) {
 
   const mod = registry.getModule(q.moduleId);
   const isEval = stageState.mode === 'evaluation';
-  const isMock = isEval && stageState.evalSession?.mode === 'mock';
+  const isMock = Boolean(stageState.isMockSpelling) || (isEval && stageState.evalSession?.mode === 'mock');
   const totalCount = isEval ? stageState.evalSession.targetCount : stageState.items.length;
   const currentIdx = isEval ? stageState.evalSession.currentIndex : stageState.currentIdx;
   const refBlock = getReferenceBlock(q);
@@ -82,8 +82,29 @@ export function renderStageScreen(ctx) {
   const kidLevelLabel = q.tier === 1 ? 'Easy' : q.tier === 3 ? 'Challenge' : 'Medium';
   const hintsDisabled = isMock || (isEval && settings.evalHintPolicy === 'locked_until_miss' && !stageState.wrongAttemptOnCurrent);
 
+  const diffChipsHTML = Array.isArray(stageState.feedback?.diff) && stageState.feedback.diff.length
+    ? `
+      <div class="spell-diff-wrap" aria-label="Letter-by-letter spelling check">
+        <div class="spell-diff-row">
+          ${stageState.feedback.diff.map(d => {
+            if (d.status === 'match') return `<span class="spell-diff-tile match" title="Correct letter">${escapeHTML(d.ch)}</span>`;
+            if (d.status === 'missing') return `<span class="spell-diff-tile missing" title="Missing letter">_</span>`;
+            if (d.status === 'extra') return `<span class="spell-diff-tile extra" title="Extra letter">${escapeHTML(d.ch)}</span>`;
+            return `<span class="spell-diff-tile wrong" title="Check this letter">${escapeHTML(d.ch)}</span>`;
+          }).join('')}
+        </div>
+        <div class="brand-sub" style="font-size:0.78rem;margin-top:4px;">
+          Green = right letter · Red = swap/extra · Dashed = missing letter
+        </div>
+      </div>
+    `
+    : '';
+
   const feedbackHTML = stageState.feedback
-    ? `<div class="banner ${stageState.feedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">${formatInlineHTML(stageState.feedback.text)}</div>`
+    ? `<div class="banner ${stageState.feedback.kind === 'ok' ? 'banner-ok' : 'banner-warn'}">
+        <div>${formatInlineHTML(stageState.feedback.text)}</div>
+        ${diffChipsHTML}
+      </div>`
     : '';
 
   const hintIdx = stageState.hintStep;
@@ -198,6 +219,7 @@ export function renderStageScreen(ctx) {
     ? renderDockHTML({
         dockMode: stageState.dockMode,
         usesNumpad: Boolean(q.usesNumpad),
+        isSpellInput: q.interactionMode === 'spell-input',
         solvedCurrent: stageState.solvedCurrent,
         wrongAttemptOnCurrent: stageState.wrongAttemptOnCurrent,
         hasNext,
@@ -255,8 +277,10 @@ export function mountStageQuestion(ctx) {
   const mount = document.getElementById('module-question-mount');
   if (mount) {
     const mod = registry.getModule(q.moduleId);
+    const isMock = Boolean(stageState.isMockSpelling) || (stageState.mode === 'evaluation' && stageState.evalSession?.mode === 'mock');
     const rendererCtx = {
       settings,
+      isMock,
       getInputState: () => stageState.inputState,
       setInputState: next => { stageState.inputState = next; },
       setSubmission: sub => { stageState.submission = sub; },
@@ -327,6 +351,30 @@ export function renderPracticeSummary(ctx) {
     }
   });
 
+  const missedSpellings = [];
+  const seenSpellWords = new Set();
+  (stageState.items || []).forEach((item, i) => {
+    const out = stageState.outcomes[i];
+    const word = item.interactionMode === 'spell-input'
+      ? item.payload?.word
+      : item.spellingMode === 'options'
+        ? item.payload?.answer
+        : item.spellingMode === 'proofread'
+          ? item.payload?.correction
+          : null;
+    if (word && (!out || !out.correct || out.usedHint || out.firstTry === false)) {
+      const key = String(word).toLowerCase();
+      if (!seenSpellWords.has(key)) {
+        seenSpellWords.add(key);
+        missedSpellings.push({
+          word: String(word),
+          mnemonic: item.payload?.mnemonic || '',
+          index: i
+        });
+      }
+    }
+  });
+
   return `
     <section style="display:flex;flex-direction:column;gap:16px;">
       <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
@@ -370,6 +418,26 @@ export function renderPracticeSummary(ctx) {
           </div>
         </div>
 
+        ${missedSpellings.length ? `
+          <div class="stat-box" style="border-left:4px solid var(--warning);display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>Words to Practise Again (${missedSpellings.length})</strong>
+                <div class="brand-sub">Spot the tricky letters below, then retry these exact words to lock them in memory.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="retry-missed-spelling-btn">🔁 Retry Missed Words →</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${missedSpellings.map(ms => `
+                <div class="pill" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px;">
+                  <strong>${escapeHTML(ms.word)}</strong>
+                  ${ms.mnemonic ? `<span class="brand-sub" style="font-size:0.78rem;">· ${escapeHTML(ms.mnemonic)}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
         ${reviewLessons.length ? `
           <div class="stat-box" style="border-left:4px solid var(--primary);display:flex;flex-direction:column;gap:8px;">
             <strong>Concepts Worth Reviewing</strong>
@@ -387,5 +455,10 @@ export function renderPracticeSummary(ctx) {
 }
 
 export function speakCurrentQuestion(question) {
-  if (question?.speechText) platform.speakText(stripInlineMarkdown(question.speechText));
+  if (!question) return;
+  if (question.interactionMode === 'spell-input' && Array.isArray(question.payload?.dictationSegments) && question.payload.dictationSegments.length === 3) {
+    platform.speakSequence(question.payload.dictationSegments.map(s => stripInlineMarkdown(s)), { rate: 0.92, pauseMs: 850 });
+    return;
+  }
+  if (question.speechText) platform.speakText(stripInlineMarkdown(question.speechText));
 }

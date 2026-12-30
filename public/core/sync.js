@@ -354,6 +354,18 @@ export function mergeWorkspaces(localWs, remoteWs) {
   }
   if (localTheme) merged.settings.theme = localTheme;
 
+  // 6. Merge parent-entered custom weekly spelling lists by updatedAt
+  const locSpell = localWs.customSpellingLists || {};
+  const remSpell = remoteWs.customSpellingLists || {};
+  merged.customSpellingLists = { ...(merged.customSpellingLists || {}) };
+  for (const yg of ['year3', 'year6']) {
+    const lEntry = locSpell[yg] || { title: 'My School Spelling List', words: [], updatedAt: 0 };
+    const rEntry = remSpell[yg] || { title: 'My School Spelling List', words: [], updatedAt: 0 };
+    merged.customSpellingLists[yg] = (Number(rEntry.updatedAt) || 0) > (Number(lEntry.updatedAt) || 0)
+      ? structuredClone(rEntry)
+      : structuredClone(lEntry);
+  }
+
   return merged;
 }
 
