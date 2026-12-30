@@ -7,11 +7,13 @@
 import { normalizeHint, normalizeTier, stripInlineMarkdown } from '../../core/contracts.js';
 import { READING_OBJECTIVES, READING_TOPICS } from './curriculum.js';
 import { Y3_PASSAGES } from './passages_y3.js';
+import { Y3_EXTRA_PASSAGES } from './passages_y3_extra.js';
 import { Y6_PASSAGES } from './passages_y6.js';
+import { Y6_EXTRA_PASSAGES } from './passages_y6_extra.js';
 import { Y3_READING_SKILL_ITEMS } from './skills_y3.js';
 import { Y6_READING_SKILL_ITEMS } from './skills_y6.js';
 
-const ALL_PASSAGES = [...Y3_PASSAGES, ...Y6_PASSAGES];
+const ALL_PASSAGES = [...Y3_PASSAGES, ...Y3_EXTRA_PASSAGES, ...Y6_PASSAGES, ...Y6_EXTRA_PASSAGES];
 const ALL_SKILLS = [...Y3_READING_SKILL_ITEMS, ...Y6_READING_SKILL_ITEMS];
 const OBJ_MAP = new Map(READING_OBJECTIVES.map(o => [o.id, o]));
 const TOPIC_MAP = new Map(READING_TOPICS.map(t => [t.id, t]));

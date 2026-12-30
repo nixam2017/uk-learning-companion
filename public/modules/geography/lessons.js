@@ -406,5 +406,23 @@ export const GEOGRAPHY_LESSONS = [
       okMessage: 'Exact! The **canopy** catches abundant sunlight, fruit, and leaves — home to most rainforest creatures.',
       hintMessage: 'Think of the thick umbrella layer high above the dark forest floor!'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_geo_y6_europe_region',
+    moduleId: 'geography',
+    yearGroup: 'year6',
+    topicId: 'geo_y6_europe_region',
+    objectiveId: 'geography.year6.europe_region',
+    shortLabel: 'European Region (Naples & Alps)',
+    title: 'Comparing Britain with Mediterranean Italy & the Alps',
+    patternName: 'Side-by-Side Regional Matrix',
+    keyReference: 'UK NC KS2 Geography · European Study',
+    summary: 'Contrast UK temperate weather with southern Italy’s hot dry summers, Alps/Pyrenees landforms, and Vesuvius farming/tourism.',
+    steps: [
+      { shortLabel: 'Capitals & Ranges', label: '1. Key European Capitals & Mountains', tiles: [{ text: 'Rome · Paris · Madrid', tone: 'accent' }, { text: 'Berlin · Athens', tone: 'violet' }, { text: 'Alps (8 nations)', tone: 'ok' }, { text: 'Pyrenees (FR–ES)', tone: 'warn' }], explanation: 'Major rivers like the **Rhine** and **Danube** move goods between inland cities and the sea.' },
+      { shortLabel: 'Climate Contrast', label: '2. UK Temperate vs Mediterranean Summers', compare: [{ kicker: 'United Kingdom', title: 'Mild & Rain All Year', body: 'Moist Atlantic winds bring rain across all four seasons.', example: 'Green pastures', colour: '#0284c7' }, { kicker: 'Bay of Naples', title: 'Hot Dry Summers', body: 'Closer to the Equator → stronger sunshine & citrus/olives.', example: 'Tourism thrives', colour: '#d97706' }], explanation: 'Rome sits roughly `1,400 km` **south-east** of London.' },
+      { shortLabel: 'Living by Vesuvius', label: '3. Volcanic Risk vs Fertile Opportunity', callout: { label: 'Human Geography Link', headline: 'Rich volcanic soils + Pompeii heritage tourism', detail: 'Seismographs monitor tremors constantly to protect nearby towns safely.', colour: '#059669' }, explanation: 'Physical landforms directly shape farming, jobs and safety planning!' }
+    ],
+    quiz: { prompt: 'Which mountain range stretches across France, Switzerland, Italy and Austria?', options: [{ id: 'alps', label: 'The Alps' }, { id: 'pennines', label: 'The Pennines' }], answer: 'alps', okMessage: 'Spot on! **The Alps** curve through eight European countries.', hintMessage: 'Remember the Pennines are inside northern England.' }
   })
 ];

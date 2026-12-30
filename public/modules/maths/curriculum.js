@@ -547,6 +547,42 @@ export const MATHS_OBJECTIVES = [
     title: 'Identifying 3D shapes from their flat nets',
     tiers: [3],
     examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year3.bridge.mtc_tables',
+    yearGroup: 'year3',
+    domain: 'Calculations',
+    topicId: 'y3_bridge_y45',
+    title: 'Y4/Y5 Bridge: 6×, 7×, 9×, 11× & 12× tables fluency',
+    tiers: [1, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.bridge.decimal_hundredths',
+    yearGroup: 'year3',
+    domain: 'Number',
+    topicId: 'y3_bridge_y45',
+    title: 'Y4/Y5 Bridge: Hundredths & rounding decimals',
+    tiers: [2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year6.bridge.mtc_tables',
+    yearGroup: 'year6',
+    domain: 'Calculations',
+    topicId: 'y6_bridge_y45',
+    title: 'Y4/Y5 Gap-Fill: 6×, 7×, 9×, 11× & 12× tables fluency',
+    tiers: [1, 3],
+    examTags: ['ks2-sats-maths-p1']
+  },
+  {
+    id: 'maths.year6.bridge.decimal_hundredths',
+    yearGroup: 'year6',
+    domain: 'Number',
+    topicId: 'y6_bridge_y45',
+    title: 'Y4/Y5 Gap-Fill: Hundredths & rounding decimals',
+    tiers: [2],
+    examTags: ['ks2-sats-maths-p1']
   }
 ];
 
@@ -620,7 +656,11 @@ const PATTERN_TO_OBJECTIVE = {
   y6_parallelogram: 'maths.year6.measure.parallelogram',
   y6_circles: 'maths.year6.geometry.circles',
   y6_angles_extra: 'maths.year6.geometry.angles_extra',
-  y6_nets_3d: 'maths.year6.geometry.nets_3d'
+  y6_nets_3d: 'maths.year6.geometry.nets_3d',
+  y3_bridge_mtc: 'maths.year3.bridge.mtc_tables',
+  y3_bridge_decimals: 'maths.year3.bridge.decimal_hundredths',
+  y6_bridge_mtc: 'maths.year6.bridge.mtc_tables',
+  y6_bridge_decimals: 'maths.year6.bridge.decimal_hundredths'
 };
 
 const OBJECTIVE_PATTERN_OVERRIDES = {
@@ -644,7 +684,11 @@ const OBJECTIVE_PATTERN_OVERRIDES = {
   'maths.year6.measure.parallelogram': 'y6_parallelogram',
   'maths.year6.geometry.circles': 'y6_circles',
   'maths.year6.geometry.angles_extra': 'y6_angles_extra',
-  'maths.year6.geometry.nets_3d': 'y6_nets_3d'
+  'maths.year6.geometry.nets_3d': 'y6_nets_3d',
+  'maths.year3.bridge.mtc_tables': 'y3_bridge_mtc',
+  'maths.year3.bridge.decimal_hundredths': 'y3_bridge_decimals',
+  'maths.year6.bridge.mtc_tables': 'y6_bridge_mtc',
+  'maths.year6.bridge.decimal_hundredths': 'y6_bridge_decimals'
 };
 
 export function resolveObjectiveIdFromProblem(p) {

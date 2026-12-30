@@ -88,6 +88,20 @@ export const SPAG_TOPICS = [
       { id: 'stretch', label: 'Stretch', desc: 'Irregular past-tense verbs' }
     ]
   },
+  {
+    id: 'spag_y3_bridge_y45',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    title: 'Y4/Y5 Stretch Bridge (Fronted Adverbials)',
+    subtitle: 'Fronted adverbial commas, plural possession & Standard English',
+    sample: 'Suddenly, · girls’ boots',
+    examTags: ['uk-nc-year3'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Fronted adverbial commas' },
+      { id: 'core', label: 'Core', desc: 'Plural possession (-s’ vs ’s)' },
+      { id: 'stretch', label: 'Stretch', desc: 'Standard English verb forms' }
+    ]
+  },
 
   // Year 6 SATs GPS
   {
@@ -193,6 +207,21 @@ export const SPAG_TOPICS = [
       { id: 'warmup', label: 'Warm-up', desc: 'Subject vs object roles' },
       { id: 'core', label: 'Core', desc: 'Formal register, tags & bullets' },
       { id: 'stretch', label: 'Stretch', desc: 'Cohesive adverbials & ellipsis' }
+    ]
+  },
+  {
+    id: 'spag_y6_bridge_y45',
+    yearGroup: 'year6',
+    paper: 'Paper 1: Grammar & Punctuation',
+    domain: 'Grammar',
+    title: 'Y4/Y5 Gap-Fill Bridge (Adverbials & Plurals)',
+    subtitle: 'Fronted adverbial commas, plural possession & was/were checks',
+    sample: 'Moments later, · children’s',
+    examTags: ['ks2-sats-gps-p1'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Fronted adverbial commas' },
+      { id: 'core', label: 'Core', desc: 'Plural possession (-s’ vs ’s)' },
+      { id: 'stretch', label: 'Stretch', desc: 'Standard English verb forms' }
     ]
   }
 ];
@@ -461,6 +490,42 @@ export const SPAG_OBJECTIVES = [
     domain: 'Grammar',
     topicId: 'spag_y6_sats_style',
     title: 'Use cohesive adverbials to link clauses and paragraphs smoothly',
+    tiers: [2, 3],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year3.bridge.fronted_adverbials',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    topicId: 'spag_y3_bridge_y45',
+    title: 'Y4/Y5 Bridge: Punctuate fronted adverbials with commas',
+    tiers: [1, 2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year3.bridge.plural_se',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    topicId: 'spag_y3_bridge_y45',
+    title: 'Y4/Y5 Bridge: Plural possessive apostrophes & Standard English',
+    tiers: [2, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year6.bridge.fronted_adverbials',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_bridge_y45',
+    title: 'Y4/Y5 Gap-Fill: Punctuate fronted adverbials with commas',
+    tiers: [1, 2],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.bridge.plural_se',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_bridge_y45',
+    title: 'Y4/Y5 Gap-Fill: Plural possessive apostrophes & Standard English',
     tiers: [2, 3],
     examTags: ['ks2-sats-gps-p1']
   }

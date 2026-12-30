@@ -6,6 +6,7 @@ import { createStudyModule } from '../shared/study_engine.js';
 import { SCIENCE_OBJECTIVES, SCIENCE_TOPICS } from './curriculum.js';
 import { Y3_SCIENCE_UNITS } from './units_y3.js';
 import { Y6_SCIENCE_UNITS } from './units_y6.js';
+import { Y45_SCIENCE_BRIDGE_UNITS } from './units_y45_bridge.js';
 import { renderScienceDiagramSVG } from './widgets.js';
 import { listScienceConceptLessons } from './lessons.js';
 
@@ -22,7 +23,7 @@ export default createStudyModule({
   supportedYears: ['year3', 'year6'],
   topics: SCIENCE_TOPICS,
   objectives: SCIENCE_OBJECTIVES,
-  units: [...Y3_SCIENCE_UNITS, ...Y6_SCIENCE_UNITS],
+  units: [...Y3_SCIENCE_UNITS, ...Y6_SCIENCE_UNITS, ...Y45_SCIENCE_BRIDGE_UNITS],
   lessons: listScienceConceptLessons(),
   renderDiagram: kind => renderScienceDiagramSVG(kind)
 });

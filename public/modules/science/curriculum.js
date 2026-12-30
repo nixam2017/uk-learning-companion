@@ -60,6 +60,36 @@ export const SCIENCE_TOPICS = [
     examTags: [],
     rungs: STUDY_RUNGS
   },
+  {
+    id: 'sci_y4_states',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    title: 'States of Matter & Water Cycle (Y4 Bridge)',
+    subtitle: 'Solids, liquids, gases, 0°C/100°C, evaporation & condensation',
+    sample: 'Why puddles vanish without disappearing forever',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
+  {
+    id: 'sci_y4_sound',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    title: 'Sound, Pitch & Vibrations (Y4 Bridge)',
+    subtitle: 'Vibrations, volume vs pitch, distance fading & soundproofing',
+    sample: 'Why tighter strings vibrate faster for higher pitch',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
+  {
+    id: 'sci_y4_digestion',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    title: 'Digestion, Teeth & Food Chains (Y4 Bridge)',
+    subtitle: 'Mouth to large intestine, incisors/canines/molars & energy arrows',
+    sample: 'Grass → Rabbit → Fox shows flow of energy',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
 
   // Year 6 (All 5 DfE Statutory Topics + Working Scientifically)
   {
@@ -109,6 +139,36 @@ export const SCIENCE_TOPICS = [
     title: 'Electricity & Circuits',
     subtitle: 'Standard circuit symbols, cell voltage, switches & series brightness',
     sample: 'Predicting brightness with extra cells vs extra bulbs',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
+  {
+    id: 'sci_y5_materials',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    title: 'Materials & Changes (Y5 Bridge)',
+    subtitle: 'Solubility, separating mixtures & reversible vs irreversible change',
+    sample: 'Filter sand, then evaporate water to recover salt',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
+  {
+    id: 'sci_y5_space',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    title: 'Earth, Space & Orbits (Y5 Bridge)',
+    subtitle: 'Day/night 24h spin, 365¼d orbit, leap years & Moon phases',
+    sample: 'Why shadows shorten near midday',
+    examTags: [],
+    rungs: STUDY_RUNGS
+  },
+  {
+    id: 'sci_y5_forces_machines',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    title: 'Forces, Drag & Simple Machines (Y5 Bridge)',
+    subtitle: 'Gravity (N), balanced forces, streamlining, levers, pulleys & gears',
+    sample: 'How a fulcrum lets smaller effort lift heavy loads',
     examTags: [],
     rungs: STUDY_RUNGS
   }
@@ -209,6 +269,60 @@ export const SCIENCE_OBJECTIVES = [
     domain: 'Physics',
     topicId: 'sci_y6_circuits',
     title: 'Y6 Electricity — Circuit diagrams, voltage & series brightness',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year3.bridge_states',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y4_states',
+    title: 'Y4 Bridge — States of matter, melting/boiling & water cycle',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year3.bridge_sound',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y4_sound',
+    title: 'Y4 Bridge — Sound vibrations, pitch, volume & insulation',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year3.bridge_digestion',
+    yearGroup: 'year3',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y4_digestion',
+    title: 'Y4 Bridge — Digestive system, human teeth & food chains',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year6.bridge_materials',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y5_materials',
+    title: 'Y5 Bridge — Properties, separating & reversible/irreversible changes',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year6.bridge_space',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y5_space',
+    title: 'Y5 Bridge — Earth spin, solar orbits & Moon phases',
+    tiers: [1, 2, 3],
+    examTags: []
+  },
+  {
+    id: 'science.year6.bridge_forces_machines',
+    yearGroup: 'year6',
+    domain: 'Y4/Y5 Bridge',
+    topicId: 'sci_y5_forces_machines',
+    title: 'Y5 Bridge — Gravity, drag, friction & levers/pulleys/gears',
     tiers: [1, 2, 3],
     examTags: []
   }

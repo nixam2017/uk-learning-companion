@@ -6,6 +6,7 @@
  */
 
 import { CONTRACT_VERSION, escapeHTML, formatInlineHTML, stripInlineMarkdown, normalizeHint, normalizeTier } from '../../core/contracts.js';
+import { enrichStudyUnit } from './study_enrichment.js';
 
 function normalizeCopiedText(val) {
   return String(val || '')
@@ -204,14 +205,15 @@ export function createStudyModule({
   lessons = [],
   renderDiagram = () => ''
 }) {
-  const allItems = units.flatMap(unit =>
+  const enrichedUnits = units.map(u => enrichStudyUnit(u));
+  const allItems = enrichedUnits.flatMap(unit =>
     unit.questions.map(q => ({
       unit,
       question: q,
       contentKey: `${id}:${unit.id}:${q.id}`
     }))
   );
-  const unitByTopicId = new Map(units.map(u => [u.topicId, u]));
+  const unitByTopicId = new Map(enrichedUnits.map(u => [u.topicId, u]));
 
   function buildStudyUnitView(topicId) {
     const unit = unitByTopicId.get(topicId);
@@ -252,7 +254,7 @@ export function createStudyModule({
     },
 
     getStudyUnits(yearGroup = null) {
-      const filtered = yearGroup ? units.filter(u => u.yearGroup === yearGroup) : units;
+      const filtered = yearGroup ? enrichedUnits.filter(u => u.yearGroup === yearGroup) : enrichedUnits;
       return filtered.map(u => buildStudyUnitView(u.topicId));
     },
 

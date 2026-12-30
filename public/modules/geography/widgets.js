@@ -94,6 +94,22 @@ export function renderGeographyDiagramSVG(kind, opts = {}) {
         </svg>
       `;
 
+    case 'europe_region':
+      return `
+        <svg viewBox="0 0 380 124" width="100%" style="max-width:400px;" aria-label="Climate contrast: UK vs Mediterranean Bay of Naples">
+          <rect x="14" y="16" width="166" height="92" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+          <text x="97" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">United Kingdom</text>
+          <text x="97" y="60" text-anchor="middle" font-size="9.5" fill="var(--text)">Temperate Maritime</text>
+          <text x="97" y="78" text-anchor="middle" font-size="9" fill="var(--muted)">Mild winters · Rain all year</text>
+          <text x="97" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="#0284c7">Rolling green hills</text>
+          <rect x="200" y="16" width="166" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+          <text x="283" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Bay of Naples (Italy)</text>
+          <text x="283" y="60" text-anchor="middle" font-size="9.5" fill="var(--text)">Mediterranean Climate</text>
+          <text x="283" y="78" text-anchor="middle" font-size="9" fill="var(--muted)">Hot dry summers · Mild winters</text>
+          <text x="283" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="#d97706">Volcanic soil &amp; olives</text>
+        </svg>
+      `;
+
     case 'ordnance_grid':
     default: {
       const targetE = opts.targetE ?? 43;

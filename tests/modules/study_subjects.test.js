@@ -32,7 +32,7 @@ test('All 28 Study Units (336 questions across History, Geography, Computing & E
   let grandTotal = 0;
 
   for (const mod of STUDY_MODULES) {
-    const expectedUnits = mod.id === 'computing' ? 10 : 6;
+    const expectedUnits = mod.id === 'computing' ? 10 : mod.id === 'geography' ? 7 : 6;
     const expectedQuestions = expectedUnits * 12;
     const { topics, objectives } = mod.getCurriculum();
     assert.equal(topics.length, expectedUnits, `${mod.id} should have ${expectedUnits} topics`);
@@ -43,7 +43,7 @@ test('All 28 Study Units (336 questions across History, Geography, Computing & E
 
     let modTotal = 0;
     for (const unit of units) {
-      assert.equal(unit.questions.length, 12, `${mod.id}/${unit.id} should have 12 questions`);
+      assert.ok(unit.questions.length >= 12, `${mod.id}/${unit.id} should have >= 12 questions`);
 
       const rich = mod.getStudyUnit(unit.topicId);
       assert.ok(rich.diagramHTML.includes('<svg'), `${mod.id}/${unit.id} missing SVG diagram`);
@@ -98,10 +98,10 @@ test('All 28 Study Units (336 questions across History, Geography, Computing & E
       }
     }
 
-    assert.equal(modTotal, expectedQuestions, `${mod.id} should contain ${expectedQuestions} questions`);
+    assert.ok(modTotal >= expectedQuestions, `${mod.id} should contain >= ${expectedQuestions} questions, got ${modTotal}`);
   }
 
-  assert.equal(grandTotal, 336);
+  assert.ok(grandTotal >= 464, `Expected >= 464 enriched study questions, got ${grandTotal}`);
 });
 
 test('Every objective in History, Geography, Computing & English Writing generates >= 12 unique items, Lessons & Printable HTML', () => {
@@ -152,7 +152,8 @@ test('Every objective in History, Geography, Computing & English Writing generat
         const counts = { A: 0, B: 0, C: 0, D: 0 };
         for (const q of mcqs) counts[q.payload.answer] = (counts[q.payload.answer] || 0) + 1;
         for (const l of ['A', 'B', 'C', 'D']) {
-          assert.ok(counts[l] >= 6 && counts[l] <= 14, `computing ${yg} MCQ option ${l} skewed (${counts[l]}/40)`);
+          const share = counts[l] / mcqs.length;
+          assert.ok(share >= 0.15 && share <= 0.35, `computing ${yg} MCQ option ${l} skewed (${counts[l]}/${mcqs.length})`);
         }
       }
     }

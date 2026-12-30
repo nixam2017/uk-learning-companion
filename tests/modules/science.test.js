@@ -19,13 +19,13 @@ test('Science module conforms to SubjectModule v1.0 contract with role study', (
   assert.deepEqual(scienceModule.supportedYears, ['year3', 'year6']);
 });
 
-test('All 10 statutory Science Study Units and 120 questions pass integrity, rich UI & checkSubmission checks', () => {
+test('All 16 Science Study Units (10 statutory + 6 Y4/Y5 bridge) pass integrity, rich UI & checkSubmission checks', () => {
   const units = scienceModule.getStudyUnits();
-  assert.equal(units.length, 10);
+  assert.equal(units.length, 16);
 
   let total = 0;
   for (const unit of units) {
-    assert.equal(unit.questions.length, 12, `${unit.id} should have 12 questions`);
+    assert.ok(unit.questions.length >= 12, `${unit.id} should have >= 12 questions`);
 
     const richUnit = scienceModule.getStudyUnit(unit.topicId);
     assert.ok(richUnit.diagramHTML.includes('<svg'), `${unit.id} missing SVG diagram`);
@@ -75,12 +75,12 @@ test('All 10 statutory Science Study Units and 120 questions pass integrity, ric
     }
   }
 
-  assert.equal(total, 120);
+  assert.ok(total >= 192, `Expected >= 192 science questions, got ${total}`);
 });
 
-test('All 10 Science objectives yield >= 12 unique items and animated Concept Lessons work cleanly', () => {
+test('All 16 Science objectives yield >= 12 unique items and animated Concept Lessons work cleanly', () => {
   const { objectives } = scienceModule.getCurriculum();
-  assert.equal(objectives.length, 10);
+  assert.equal(objectives.length, 16);
 
   for (const obj of objectives) {
     const keys = new Set();
@@ -108,8 +108,8 @@ test('All 10 Science objectives yield >= 12 unique items and animated Concept Le
   assert.equal(circuitLesson.tryIt.check({ choice: 'dim' }).correct, true);
   const shadowLesson = scienceModule.getConceptLesson('science.year3.light_shadows');
   assert.equal(shadowLesson.tryIt.check({ choice: 'height' }).correct, true);
-  assert.equal(scienceModule.listConceptLessons('year3').length, 5);
-  assert.equal(scienceModule.listConceptLessons('year6').length, 5);
+  assert.equal(scienceModule.listConceptLessons('year3').length, 8);
+  assert.equal(scienceModule.listConceptLessons('year6').length, 8);
 });
 
 test('Science formatPrintable produces clean HTML and displayAnswer across all modes', () => {

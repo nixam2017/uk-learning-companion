@@ -186,6 +186,91 @@ export function renderScienceDiagramSVG(kind, opts = {}) {
         </svg>
       `;
 
+    case 'states_matter':
+      return `
+        <svg viewBox="0 0 380 120" width="100%" style="max-width:400px;" aria-label="Solid, liquid and gas particle models">
+          <rect x="14" y="18" width="96" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+          <circle cx="42" cy="40" r="6" fill="#2563eb"/><circle cx="62" cy="40" r="6" fill="#2563eb"/><circle cx="82" cy="40" r="6" fill="#2563eb"/>
+          <circle cx="42" cy="62" r="6" fill="#2563eb"/><circle cx="62" cy="62" r="6" fill="#2563eb"/><circle cx="82" cy="62" r="6" fill="#2563eb"/>
+          <text x="62" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text)">Solid (fixed)</text>
+          <rect x="142" y="18" width="96" height="72" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+          <circle cx="164" cy="70" r="6" fill="#16a34a"/><circle cx="186" cy="74" r="6" fill="#16a34a"/><circle cx="208" cy="68" r="6" fill="#16a34a"/>
+          <circle cx="176" cy="54" r="6" fill="#16a34a"/><circle cx="198" cy="56" r="6" fill="#16a34a"/><circle cx="218" cy="52" r="6" fill="#16a34a"/>
+          <text x="190" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text)">Liquid (flows)</text>
+          <rect x="270" y="18" width="96" height="72" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+          <circle cx="290" cy="34" r="5.5" fill="#d97706"/><circle cx="342" cy="32" r="5.5" fill="#d97706"/>
+          <circle cx="316" cy="54" r="5.5" fill="#d97706"/><circle cx="292" cy="76" r="5.5" fill="#d97706"/><circle cx="348" cy="74" r="5.5" fill="#d97706"/>
+          <text x="318" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text)">Gas (spreads)</text>
+        </svg>
+      `;
+
+    case 'sound_wave':
+      return `
+        <svg viewBox="0 0 380 115" width="100%" style="max-width:400px;" aria-label="Sound wave pitch and volume">
+          <path d="M20,56 Q40,14 60,56 T100,56 T140,56 T180,56" fill="none" stroke="#2563eb" stroke-width="3" />
+          <text x="100" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Low pitch (slow wave)</text>
+          <path d="M210,56 Q220,14 230,56 T250,56 T270,56 T290,56 T310,56 T330,56 T350,56" fill="none" stroke="#7c3aed" stroke-width="3" />
+          <text x="280" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">High pitch (fast wave)</text>
+        </svg>
+      `;
+
+    case 'digestion_path':
+      return `
+        <svg viewBox="0 0 380 110" width="100%" style="max-width:400px;" aria-label="Human digestive pathway">
+          <rect x="8" y="34" width="60" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="38" y="56" text-anchor="middle" font-size="9.5" font-weight="800">Mouth</text>
+          <text x="77" y="56" text-anchor="middle" font-size="12" font-weight="800">→</text>
+          <rect x="86" y="34" width="68" height="36" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/><text x="120" y="56" text-anchor="middle" font-size="9" font-weight="800">Oesophagus</text>
+          <text x="163" y="56" text-anchor="middle" font-size="12" font-weight="800">→</text>
+          <rect x="172" y="34" width="62" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><text x="203" y="56" text-anchor="middle" font-size="9.5" font-weight="800">Stomach</text>
+          <text x="243" y="56" text-anchor="middle" font-size="12" font-weight="800">→</text>
+          <rect x="252" y="34" width="58" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="281" y="52" text-anchor="middle" font-size="8.5" font-weight="800">Small</text><text x="281" y="63" text-anchor="middle" font-size="8.5" font-weight="800">Intestine</text>
+          <text x="319" y="56" text-anchor="middle" font-size="12" font-weight="800">→</text>
+          <rect x="328" y="34" width="46" height="36" rx="8" fill="#fae8ff" stroke="#9333ea" stroke-width="1.8"/><text x="351" y="52" text-anchor="middle" font-size="8" font-weight="800">Large</text><text x="351" y="63" text-anchor="middle" font-size="8" font-weight="800">Int.</text>
+          <text x="190" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--muted)">Nutrients absorb in small intestine · Water absorbs in large intestine</text>
+        </svg>
+      `;
+
+    case 'materials_change':
+      return `
+        <svg viewBox="0 0 380 115" width="100%" style="max-width:400px;" aria-label="Reversible vs irreversible changes">
+          <rect x="14" y="18" width="166" height="78" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+          <text x="97" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">Reversible (Physical)</text>
+          <text x="97" y="62" text-anchor="middle" font-size="9.5" fill="var(--text)">Ice ⇄ Water · Salt solution</text>
+          <text x="97" y="80" text-anchor="middle" font-size="9" fill="var(--muted)">No new substance formed</text>
+          <rect x="200" y="18" width="166" height="78" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+          <text x="283" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">Irreversible (Chemical)</text>
+          <text x="283" y="62" text-anchor="middle" font-size="9.5" fill="var(--text)">Baking · Burning · Rusting</text>
+          <text x="283" y="80" text-anchor="middle" font-size="9" fill="var(--muted)">Brand-new material made</text>
+        </svg>
+      `;
+
+    case 'solar_orbit':
+      return `
+        <svg viewBox="0 0 380 130" width="100%" style="max-width:400px;" aria-label="Sun, Earth orbit and Moon orbit">
+          <circle cx="88" cy="65" r="26" fill="#facc15" stroke="#ca8a04" stroke-width="2.5" />
+          <text x="88" y="69" text-anchor="middle" font-size="10.5" font-weight="800" fill="#713f12">Sun</text>
+          <ellipse cx="195" cy="65" rx="150" ry="44" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="5 4" />
+          <circle cx="272" cy="65" r="16" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+          <text x="272" y="69" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">Earth</text>
+          <circle cx="272" cy="65" r="34" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="306" cy="65" r="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+          <text x="322" y="69" font-size="9" font-weight="700" fill="var(--text)">Moon (28d)</text>
+          <text x="195" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--muted)">Spin = 24h (day/night) · Orbit Sun = 365¼d (1 year)</text>
+        </svg>
+      `;
+
+    case 'lever_pulley':
+      return `
+        <svg viewBox="0 0 380 120" width="100%" style="max-width:400px;" aria-label="Simple lever with fulcrum, load and effort">
+          <polygon points="190,62 170,96 210,96" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
+          <line x1="56" y1="62" x2="324" y2="62" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+          <rect x="64" y="34" width="38" height="26" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+          <text x="83" y="51" text-anchor="middle" font-size="9.5" font-weight="800" fill="#111">Load</text>
+          <text x="296" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#16a34a">↓ Effort</text>
+          <text x="190" y="112" text-anchor="middle" font-size="10" font-weight="800" fill="var(--text)">Fulcrum (pivot) — smaller effort lifts heavier load</text>
+        </svg>
+      `;
+
     case 'periscope_enquiry':
     default:
       return `

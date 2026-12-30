@@ -11,6 +11,7 @@ import {
   makeY3PictogramTallyProblem,
   makeY3Shapes3DHVProblem
 } from './year3_extra.js';
+import { makeBridgeMtcProblem, makeBridgeDecimalProblem } from './bridge_y45.js';
 
 export const YEAR3_CATALOG = [
   {
@@ -141,6 +142,19 @@ export const YEAR3_CATALOG = [
       { id: 'warmup', label: 'Warm-up', desc: 'Horizontal/vertical & 3D names' },
       { id: 'core', label: 'Core', desc: 'Scaled pictograms & tally charts' },
       { id: 'stretch', label: 'Stretch', desc: 'Faces, edges & vertices counts' }
+    ]
+  },
+  {
+    id: 'y3_bridge_y45',
+    year: 'year3',
+    domain: 'Calculations',
+    title: 'Y4/Y5 Stretch Bridge (MTC & Decimals)',
+    subtitle: 'Optional challenge: 6×, 7×, 9×, 11×, 12× tables & hundredths',
+    sample: '7 × 8 · 0.07 = 7/100',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Y4 MTC 6×–12× facts & ÷' },
+      { id: 'core', label: 'Core', desc: 'Hundredths & rounding decimals' },
+      { id: 'stretch', label: 'Stretch', desc: 'Missing factors in 6×–12×' }
     ]
   }
 ];
@@ -920,6 +934,11 @@ export function generateYear3Problem(topicId, rung = 'core', rng = Math.random, 
       if (patternTag === 'y3_pictogram' || patternTag === 'y3_tally') return makeY3PictogramTallyProblem(rung, rng);
       if (patternTag === 'y3_3d_shapes' || patternTag === 'y3_hv_lines') return makeY3Shapes3DHVProblem(rung, rng);
       return rung === 'core' ? makeY3PictogramTallyProblem(rung, rng) : makeY3Shapes3DHVProblem(rung, rng);
+    }
+    case 'y3_bridge_y45': {
+      if (patternTag === 'y3_bridge_decimals') return makeBridgeDecimalProblem('year3', rung, rng);
+      if (patternTag === 'y3_bridge_mtc') return makeBridgeMtcProblem('year3', rung, rng);
+      return rung === 'core' ? makeBridgeDecimalProblem('year3', rung, rng) : makeBridgeMtcProblem('year3', rung, rng);
     }
     default: return makeAddSubProblem(rung, rng, patternTag);
   }

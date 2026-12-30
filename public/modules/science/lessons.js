@@ -518,6 +518,114 @@ const EXTRA_SCIENCE_LESSONS = [
       okMessage: 'Exact! **Natural eye colour and webbed feet** are inherited traits shaped by adaptation.',
       hintMessage: 'Could a parent duck pass a scratch from yesterday to its ducklings?'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y4_states',
+    moduleId: 'science',
+    yearGroup: 'year3',
+    topicId: 'sci_y4_states',
+    objectiveId: 'science.year3.bridge_states',
+    shortLabel: 'States of Matter (Y4)',
+    title: 'Solids, Liquids, Gases & the Water Cycle',
+    patternName: 'Particle Pack + Temperature Ladder',
+    keyReference: 'UK NC Year 4 Science Bridge',
+    summary: 'See how particle spacing separates solids, liquids and gases and how heat flips water across `0°C` and `100°C`.',
+    steps: [
+      { shortLabel: '3 States', label: '1. Particle Spacing Explains Shape', tiles: [{ text: 'Solid: packed tight', tone: 'accent' }, { text: 'Liquid: slide & flow', tone: 'ok' }, { text: 'Gas: wide gaps', tone: 'warn' }], explanation: 'Solids keep a fixed shape; gases spread out to fill any container.' },
+      { shortLabel: 'Heat vs Cool', label: '2. Melting, Boiling, Freezing & Condensing', compare: [{ kicker: 'Heating (+)', title: 'Melt & Evaporate', body: 'Ice melts at `0°C`; water boils at `100°C`.', example: 'Puddle → vapour', colour: '#d97706' }, { kicker: 'Cooling (−)', title: 'Freeze & Condense', body: 'Vapour cools into liquid droplets on glass.', example: 'Clouds → rain', colour: '#0284c7' }], explanation: 'Water vapour itself is invisible!' },
+      { shortLabel: 'Water Cycle', label: '3. Evaporation → Condensation → Precipitation', chain: [{ tag: 'Warm seas', label: 'Evaporate', colour: '#d97706' }, { tag: 'Cool sky', label: 'Condense', colour: '#0284c7' }, { tag: 'Clouds', label: 'Rain / Snow', colour: '#16a34a' }], explanation: 'Earth recycles the exact same water continuously.' }
+    ],
+    quiz: { prompt: 'At sea level, what temperature does pure water **boil** at?', options: [{ id: '100', label: '100°C' }, { id: '0', label: '0°C' }, { id: '50', label: '50°C' }], answer: '100', okMessage: 'Exact! Pure water freezes at `0°C` and boils at **`100°C`**.', hintMessage: 'Remember freezing is `0°C`.' }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y4_sound',
+    moduleId: 'science',
+    yearGroup: 'year3',
+    topicId: 'sci_y4_sound',
+    objectiveId: 'science.year3.bridge_sound',
+    shortLabel: 'Sound & Pitch (Y4)',
+    title: 'How Vibrations Control Volume & Pitch',
+    patternName: 'Wave Comparison',
+    keyReference: 'UK NC Year 4 Science Bridge',
+    summary: 'Separate **volume** (stronger hit) from **pitch** (faster vibration) and see why space is silent.',
+    steps: [
+      { shortLabel: 'Vibrations', label: '1. Every Sound Starts With a Vibration', tiles: [{ text: 'Solids ✓ (fastest)', tone: 'ok' }, { text: 'Liquids ✓', tone: 'accent' }, { text: 'Gases ✓', tone: 'violet' }, { text: 'Vacuum ✗ (silent)', tone: 'rose' }], explanation: 'Particles bump vibrations forward until they wiggle your eardrum.' },
+      { shortLabel: 'Volume vs Pitch', label: '2. Never Mix Up Loudness and Pitch', compare: [{ kicker: 'Volume', title: 'Bigger Vibration = Louder', body: 'Plucking harder pushes air further.', example: 'Measured in dB', colour: '#d97706' }, { kicker: 'Pitch', title: 'Faster Vibration = Higher', body: 'Shorter/tighter strings vibrate quicker.', example: 'Piccolo vs tuba', colour: '#7c3aed' }], explanation: 'Walking further away makes volume fainter.' },
+      { shortLabel: 'Insulation', label: '3. Soft Bumpy Foam Absorbs Noise', callout: { label: 'Fair Test Tip', headline: 'Keep alarm loudness & distance identical', detail: 'Only change the wrapping material around the buzzer.', colour: '#0f766e' }, explanation: 'Ear defenders protect hearing around loud tools.' }
+    ],
+    quiz: { prompt: 'What changes when you **tighten** a guitar string?', options: [{ id: 'pitch', label: 'Higher pitch (faster vibrations)' }, { id: 'vac', label: 'Creates a vacuum' }], answer: 'pitch', okMessage: 'Spot on! Tighter strings vibrate **faster**, producing a higher pitch.', hintMessage: 'Think about tension vs vibration speed.' }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y4_digestion',
+    moduleId: 'science',
+    yearGroup: 'year3',
+    topicId: 'sci_y4_digestion',
+    objectiveId: 'science.year3.bridge_digestion',
+    shortLabel: 'Digestion & Food Chains (Y4)',
+    title: 'From Mouth to Energy Arrows in Food Chains',
+    patternName: 'Step Chain Pathway',
+    keyReference: 'UK NC Year 4 Science Bridge',
+    summary: 'Follow lunch through five organs and read predator/prey energy arrows accurately.',
+    steps: [
+      { shortLabel: 'Teeth Jobs', label: '1. Three Tooth Shapes in Your Mouth', tiles: [{ text: 'Incisors: cut', tone: 'accent' }, { text: 'Canines: tear', tone: 'warn' }, { text: 'Molars: grind', tone: 'ok' }], explanation: 'Saliva starts softening food right away.' },
+      { shortLabel: 'Organ Path', label: '2. Inside the Digestive Tube', chain: [{ tag: 'Tube', label: 'Oesophagus', colour: '#2563eb' }, { tag: 'Acid Churn', label: 'Stomach', colour: '#d97706' }, { tag: 'Nutrients', label: 'Small Intestine', colour: '#16a34a' }], explanation: 'Next, the **large intestine** absorbs leftover water.' },
+      { shortLabel: 'Food Chains', label: '3. Arrows Show Energy Flow', callout: { label: 'Common Myth Fix', headline: 'Grass → Rabbit → Fox', detail: 'Arrows point from **eaten → eater**, starting with a green plant **producer**.', colour: '#0284c7' }, explanation: 'If prey vanish, predator numbers drop too!' }
+    ],
+    quiz: { prompt: 'Which organ absorbs most **dissolved nutrients** into your blood?', options: [{ id: 'small', label: 'Small intestine' }, { id: 'teeth', label: 'Incisor teeth' }], answer: 'small', okMessage: 'Exact! The coiled **small intestine** transfers nutrients into the bloodstream.', hintMessage: 'It comes immediately after the stomach.' }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y5_materials',
+    moduleId: 'science',
+    yearGroup: 'year6',
+    topicId: 'sci_y5_materials',
+    objectiveId: 'science.year6.bridge_materials',
+    shortLabel: 'Materials & Changes (Y5)',
+    title: 'Separating Mixtures & Reversible vs Irreversible',
+    patternName: 'Toolkit Match + Two-Column Test',
+    keyReference: 'UK NC Year 5 Science Bridge',
+    summary: 'Choose the right separation tool (magnet, sieve, filter, evaporate) and spot permanent chemical reactions.',
+    steps: [
+      { shortLabel: 'Separate Tools', label: '1. Match Mixture to Separation Method', tiles: [{ text: 'Iron + rice → Magnet', tone: 'accent' }, { text: 'Sand + water → Filter', tone: 'warn' }, { text: 'Salt + water → Evaporate', tone: 'ok' }], explanation: 'Dissolved salt slips straight through filter paper!' },
+      { shortLabel: 'Reversible vs Not', label: '2. Can You Get the Original Back?', compare: [{ kicker: 'Physical', title: 'Reversible', body: 'Melting ice, freezing water, dissolving salt.', example: 'No new material', colour: '#16a34a' }, { kicker: 'Chemical', title: 'Irreversible', body: 'Burning, rusting, baking cake, acid fizz.', example: 'New material made', colour: '#dc2626' }], explanation: 'Bubbles of gas or colour/heat change often signal a chemical reaction.' },
+      { shortLabel: 'Multi-Step', label: '3. Recover BOTH Sand & Salt', chain: [{ tag: 'Step 1', label: 'Filter sand', colour: '#d97706' }, { tag: 'Step 2', label: 'Evaporate water', colour: '#0284c7' }, { tag: 'Result', label: 'Salt crystals', colour: '#16a34a' }], explanation: 'Warm water also dissolves sugar/salt faster.' }
+    ],
+    quiz: { prompt: 'Which change is **irreversible**?', options: [{ id: 'bake', label: 'Baking a loaf of bread' }, { id: 'melt', label: 'Melting an ice cube' }], answer: 'bake', okMessage: 'Correct! Baking creates permanent **brand-new materials**.', hintMessage: 'Can you turn toast or bread back into raw wet dough?' }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y5_space',
+    moduleId: 'science',
+    yearGroup: 'year6',
+    topicId: 'sci_y5_space',
+    objectiveId: 'science.year6.bridge_space',
+    shortLabel: 'Earth, Space & Orbits (Y5)',
+    title: 'Spin vs Orbit, Leap Years & Phases of the Moon',
+    patternName: 'Three Timescales',
+    keyReference: 'UK NC Year 5 Science Bridge',
+    summary: 'Never mix up `24 hours`, `28 days` and `365¼ days` — and see why the Moon shines without being a light source.',
+    steps: [
+      { shortLabel: '3 Timescales', label: '1. Three Key Space Cycles', tiles: [{ text: '24 h: Earth spin (day/night)', tone: 'accent' }, { text: '28 d: Moon orbits Earth', tone: 'violet' }, { text: '365¼ d: Earth orbits Sun', tone: 'ok' }], explanation: 'Four `¼` days add up to **Feb 29th** every leap year!' },
+      { shortLabel: 'Sun-Centred', label: '2. Eight Spherical Planets Orbit the Sun', callout: { label: 'Memory Hook', headline: 'Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune', detail: '**Gravity** keeps every planet curving cleanly around the Sun.', colour: '#0284c7' }, explanation: 'Sun, Earth and Moon are all roughly spherical.' },
+      { shortLabel: 'Moon Phases', label: '3. Reflected Sunlight Creates Phases', compare: [{ kicker: 'Not a Light Source', title: 'Moon Reflects Sun', body: 'Half the Moon is always lit; we just view different angles.', example: 'New → Full → New', colour: '#7c3aed' }, { kicker: 'Shadows', title: 'Shortest at Noon', body: 'Midday Sun sits highest, casting the shortest shadows.', example: 'Long at 9 a.m. / 3 p.m.', colour: '#d97706' }], explanation: 'Only the side of Earth facing the Sun enjoys daytime.' }
+    ],
+    quiz: { prompt: 'What causes **day and night** on Earth?', options: [{ id: 'spin', label: 'Earth spinning once on its axis every 24 hours' }, { id: 'moon', label: 'The Moon blocking the Sun every night' }], answer: 'spin', okMessage: 'Exact! **Earth’s 24-hour rotation** turns each side into and out of sunlight.', hintMessage: 'Think of spinning a globe beside a bright lamp.' }
+  }),
+  buildVisualLesson({
+    id: 'lesson_sci_y5_forces_machines',
+    moduleId: 'science',
+    yearGroup: 'year6',
+    topicId: 'sci_y5_forces_machines',
+    objectiveId: 'science.year6.bridge_forces_machines',
+    shortLabel: 'Forces & Simple Machines (Y5)',
+    title: 'Gravity, Drag, Friction & Levers/Pulleys/Gears',
+    patternName: 'Force Balance + Mechanism',
+    keyReference: 'UK NC Year 5 Science Bridge',
+    summary: 'Measure force in **newtons (N)**, compare balanced vs unbalanced forces, and see how machines multiply effort.',
+    steps: [
+      { shortLabel: 'Gravity & Drag', label: '1. Forces Pulling & Opposing Motion', tiles: [{ text: 'Gravity (N): pulls down', tone: 'accent' }, { text: 'Upthrust: floats boats', tone: 'ok' }, { text: 'Air/water drag: slows', tone: 'warn' }, { text: 'Friction: stops bikes', tone: 'violet' }], explanation: 'Streamlined teardrop shapes slice smoothly through air and water.' },
+      { shortLabel: 'Balanced Forces', label: '2. Balanced = Steady Speed', callout: { label: 'Key Physics Rule', headline: 'Equal opposite forces keep speed unchanged!', detail: 'Only **unbalanced** forces speed an object up, slow it down, or steer it.', colour: '#0f766e' }, explanation: 'Without air drag, a hammer and feather fall together on the Moon.' },
+      { shortLabel: 'Machines', label: '3. Levers, Pulleys & Gears', chain: [{ tag: 'Pivot', label: 'Fulcrum', colour: '#2563eb' }, { tag: 'Small Force', label: 'Effort', colour: '#16a34a' }, { tag: 'Big Output', label: 'Lifts Heavy Load', colour: '#d97706' }], explanation: 'Two meshing gears always spin in **opposite directions**!' }
+    ],
+    quiz: { prompt: 'Which force slows down a wide open **parachute**?', options: [{ id: 'air', label: 'Air resistance (drag)' }, { id: 'mag', label: 'Magnetism' }], answer: 'air', okMessage: 'Right! Wide canopies catch rising air particles, creating strong **air resistance**.', hintMessage: 'Think about particles pushing upward under the canopy.' }
   })
 ];
 

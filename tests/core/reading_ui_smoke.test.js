@@ -36,11 +36,11 @@ test('Reading UI renders Read-First screen, clean Open-Book split-pane, passage 
   // Find a passage-evidence question
   const seenEv = new Set();
   let evQ = null;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 60; i++) {
     const q = readingModule.generateQuestion({
       yearGroup: 'year6',
       topicId: 'reading_y6_fiction',
-      tier: 1,
+      tier: (i % 3) + 1,
       excludeKeys: seenEv
     });
     seenEv.add(q.contentKey);

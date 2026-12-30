@@ -859,6 +859,119 @@ const EXTRA_SPAG_LESSONS = [
       okMessage: 'Exact match! Positive **`were`** flips to negative **`weren’t they?`**',
       hintMessage: 'Keep the verb **`were`** and flip it from positive to negative.'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y3_bridge_y45',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_bridge_y45',
+    objectiveId: 'spag.year3.bridge.fronted_adverbials',
+    coversObjectives: ['spag.year3.bridge.fronted_adverbials', 'spag.year3.bridge.plural_se'],
+    practiceTier: 1,
+    shortLabel: 'Y4/Y5 Bridge: Adverbials & Plurals',
+    title: 'Fronted Adverbial Commas, Plural Possession & Standard English',
+    patternName: 'Comma Pause + Owner Test',
+    summary: 'Stretch into Year 4/5 grammar early: place commas after fronted openers, nail `girls’` vs `children’s`, and check `was/were`.',
+    steps: [
+      {
+        shortLabel: 'Fronted Adverbial',
+        label: '1. Put a Comma Right After the Opener',
+        chain: [
+          { tag: 'WHEN / WHERE / HOW', label: 'Before sunrise', colour: '#2563eb' },
+          { tag: 'Comma!', label: ',', colour: '#dc2626' },
+          { tag: 'Main Clause', label: 'the boats left.', colour: '#16a34a' }
+        ],
+        explanation: 'Even a **one-word** fronted adverbial (*Suddenly,* / *Carefully,*) takes a comma right after it.'
+      },
+      {
+        shortLabel: 'Plural Possession',
+        label: '2. Regular `-s’` vs Irregular `’s`',
+        compare: [
+          { kicker: 'Plural Ends in -s', title: 'Add ’ AFTER the s', body: '`the girls’ boots` (several girls share boots).', example: 'teachers’ room', colour: '#2563eb' },
+          { kicker: 'Irregular Plural', title: 'Add ’s Normally', body: '`children`, `men`, `women`, `sheep` do not end in `-s`.', example: 'children’s coats', colour: '#7c3aed' }
+        ],
+        explanation: 'Ask: **“Who owns it?”** Put the apostrophe immediately after the exact owner word!'
+      },
+      {
+        shortLabel: 'Standard English',
+        label: '3. Fix Everyday Verb Slips',
+        tiles: [
+          { text: 'We were (not was)', tone: 'ok' },
+          { text: 'They did (not done)', tone: 'accent' },
+          { text: 'I saw (not seen)', tone: 'violet' },
+          { text: 'Those books (not them)', tone: 'warn' }
+        ],
+        explanation: '`done` and `seen` always need a helper verb (`has / have / had`) in front of them!'
+      }
+    ],
+    quiz: {
+      prompt: 'Which sentence punctuates a **fronted adverbial** accurately?',
+      options: [
+        { id: 'A', label: 'Under the oak bridge, trout drifted calmly.' },
+        { id: 'B', label: 'Under the oak bridge trout drifted calmly.' },
+        { id: 'C', label: 'Under, the oak bridge trout drifted calmly.' }
+      ],
+      answer: 'A',
+      okMessage: 'Spot on! Place one comma right after the full fronted phrase **`Under the oak bridge,`**. ',
+      hintMessage: 'Find where the **place opener** finishes before the main action (*trout drifted*).'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_bridge_y45',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_bridge_y45',
+    objectiveId: 'spag.year6.bridge.fronted_adverbials',
+    coversObjectives: ['spag.year6.bridge.fronted_adverbials', 'spag.year6.bridge.plural_se'],
+    practiceTier: 1,
+    shortLabel: 'Y4/Y5 Gap-Fill: Adverbials & Plurals',
+    title: 'SATs Warm-Up: Fronted Adverbials, Plurals & Standard Verbs',
+    patternName: 'Boundary Check + Subject-Verb Match',
+    summary: 'Quick KS2 GPS mark-savers: secure easy marks on fronted commas, plural possessive apostrophes and `was/were`.',
+    steps: [
+      {
+        shortLabel: 'Fronted Comma',
+        label: '1. Never Split a Fronted Phrase in Half',
+        callout: {
+          label: 'SATs GPS Check',
+          headline: 'After checking his compass, Ben turned east.',
+          detail: 'Read the sentence up to the subject (`Ben`) — put the comma right there!',
+          colour: '#2563eb'
+        },
+        explanation: 'This avoids losing an easy Paper 1 mark to missing or misplaced commas.'
+      },
+      {
+        shortLabel: 'Apostrophe Rule',
+        label: '2. Singular vs Plural Possessive Test',
+        compare: [
+          { kicker: 'One owner', title: 'the girl’s bag', body: 'Owner word = `girl` → apostrophe goes **before s**.', example: '1 owner', colour: '#16a34a' },
+          { kicker: 'Many owners', title: 'the girls’ bags', body: 'Owner word = `girls` → apostrophe goes **after s**.', example: '2+ owners', colour: '#7c3aed' }
+        ],
+        explanation: 'Watch out for `children’s`, `men’s`, `women’s` and `sheep’s` — they keep **`’s`**!'
+      },
+      {
+        shortLabel: 'Standard Verbs',
+        label: '3. Classic SATs Verb Check',
+        tiles: [
+          { text: 'I saw / have seen', tone: 'accent' },
+          { text: 'We did / have done', tone: 'ok' },
+          { text: 'We were / You were', tone: 'violet' },
+          { text: 'He came / has come', tone: 'warn' }
+        ],
+        explanation: 'Read aloud checking whether **`has / have / had`** is present.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which shows backpacks belonging to **more than one child**?',
+      options: [
+        { id: 'A', label: 'The children’s backpacks' },
+        { id: 'B', label: 'The childrens’ backpacks' },
+        { id: 'C', label: 'The childrens’s backpacks' }
+      ],
+      answer: 'A',
+      okMessage: 'Nailed it! **`children`** is already plural without `-s`, so add **`’s`**!',
+      hintMessage: 'Cover everything after the owner word: the plural noun is **`children`** (no `s`!).'
+    }
   })
 ];
 

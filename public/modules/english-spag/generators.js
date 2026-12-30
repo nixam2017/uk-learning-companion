@@ -8,6 +8,7 @@ import { getSpellingPool, buildCustomSpellingQuestion } from './spelling_data.js
 import { generateGrammarPunctuationPool } from './grammar_templates.js';
 import { getExtraGrammarPunctuationPool } from './grammar_extra.js';
 import { getSatsExtraSkillsPool } from './grammar_sats_skills.js';
+import { getBridgeY45SpagPool } from './grammar_bridge_y45.js';
 
 const OBJECTIVE_BY_ID = new Map(SPAG_OBJECTIVES.map(o => [o.id, o]));
 const SPELLING_POOL = getSpellingPool();
@@ -37,7 +38,7 @@ function toExcludeSet(excludeKeys) {
 }
 
 export function getSpagCandidateCount() {
-  return SPELLING_POOL.length + generateGrammarPunctuationPool(Math.random).length + getExtraGrammarPunctuationPool().length + getSatsExtraSkillsPool().length;
+  return SPELLING_POOL.length + generateGrammarPunctuationPool(Math.random).length + getExtraGrammarPunctuationPool().length + getSatsExtraSkillsPool().length + getBridgeY45SpagPool().length;
 }
 
 export function generateSpagQuestion(req = {}) {
@@ -49,7 +50,7 @@ export function generateSpagQuestion(req = {}) {
 
   const combinedPool = spellingMode
     ? SPELLING_POOL
-    : [...SPELLING_POOL, ...generateGrammarPunctuationPool(rng), ...getExtraGrammarPunctuationPool(), ...getSatsExtraSkillsPool()];
+    : [...SPELLING_POOL, ...generateGrammarPunctuationPool(rng), ...getExtraGrammarPunctuationPool(), ...getSatsExtraSkillsPool(), ...getBridgeY45SpagPool()];
 
   let scopeCandidates = combinedPool.filter(item => {
     const obj = OBJECTIVE_BY_ID.get(item.objectiveId);

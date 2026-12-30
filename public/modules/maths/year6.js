@@ -14,6 +14,7 @@ import {
   makeY6AnglesExtraProblem,
   makeY6NetsProblem
 } from './year6_extra.js';
+import { makeBridgeMtcProblem, makeBridgeDecimalProblem } from './bridge_y45.js';
 
 export const YEAR6_CATALOG = [
   {
@@ -154,6 +155,20 @@ export const YEAR6_CATALOG = [
       { id: 'warmup', label: 'Warm-up', desc: 'Radius, diameter & circumference' },
       { id: 'core', label: 'Core', desc: 'Vertically opposite & 360° angles' },
       { id: 'stretch', label: 'Stretch', desc: 'Recognise nets of 3D shapes' }
+    ]
+  },
+  {
+    id: 'y6_bridge_y45',
+    year: 'year6',
+    paper: 'Paper 1: Arithmetic',
+    domain: 'Calculations',
+    title: 'Y4/Y5 Gap-Fill Bridge (MTC & Decimals)',
+    subtitle: 'Rapid booster: 6×–12× tables, hundredths & rounding decimals',
+    sample: '9 × 12 · round 4.37',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'MTC 6×–12× facts & division' },
+      { id: 'core', label: 'Core', desc: 'Hundredths & rounding decimals' },
+      { id: 'stretch', label: 'Stretch', desc: 'Missing-factor fluency' }
     ]
   }
 ];
@@ -526,6 +541,11 @@ export function generateYear6Problem(topicId, rung = 'core', rng = Math.random, 
       return rung === 'warmup' ? makeY6CirclesProblem(rung, rng)
         : rung === 'stretch' ? makeY6NetsProblem(rung, rng)
         : makeY6AnglesExtraProblem(rung, rng);
+    }
+    case 'y6_bridge_y45': {
+      if (patternTag === 'y6_bridge_decimals') return makeBridgeDecimalProblem('year6', rung, rng);
+      if (patternTag === 'y6_bridge_mtc') return makeBridgeMtcProblem('year6', rung, rng);
+      return rung === 'core' ? makeBridgeDecimalProblem('year6', rung, rng) : makeBridgeMtcProblem('year6', rung, rng);
     }
     default: return makeY6WrittenProblem(rung, rng);
   }

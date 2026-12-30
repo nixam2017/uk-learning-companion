@@ -71,6 +71,16 @@ export const GEOGRAPHY_TOPICS = [
     sample: 'Find grid square 42 18 along corridor & up stairs',
     examTags: [],
     rungs: GEO_RUNGS
+  },
+  {
+    id: 'geo_y6_europe_region',
+    yearGroup: 'year6',
+    domain: 'European Study',
+    title: 'European Region: Naples & Alps vs UK',
+    subtitle: 'Statutory KS2 comparison: capitals, Alps, Mediterranean vs UK climate',
+    sample: 'Why olives thrive near Mount Vesuvius',
+    examTags: [],
+    rungs: GEO_RUNGS
   }
 ];
 
@@ -129,6 +139,15 @@ export const GEOGRAPHY_OBJECTIVES = [
     title: 'KS2 Fieldwork — 4-/6-figure OS grid references, contours & compass',
     tiers: [1, 2, 3],
     prerequisites: ['geography.year3.uk_locations'],
+    examTags: []
+  },
+  {
+    id: 'geography.year6.europe_region',
+    yearGroup: 'year6',
+    domain: 'European Study',
+    topicId: 'geo_y6_europe_region',
+    title: 'KS2 Europe — Comparing Mediterranean/Alpine Europe & UK climate',
+    tiers: [1, 2, 3],
     examTags: []
   }
 ];

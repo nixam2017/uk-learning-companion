@@ -876,5 +876,119 @@ export const EXTRA_MATHS_LESSONS = [
       okMessage: 'Spot on! Radius is half the diameter: `18 ÷ 2 = 9 cm`.',
       hintMessage: 'Remember **`d = 2 × r`**, so to find the radius, **halve** the diameter.'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_bridge_y45',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'y3_bridge_y45',
+    objectiveId: 'maths.year3.bridge.mtc_tables',
+    coversObjectives: ['maths.year3.bridge.mtc_tables', 'maths.year3.bridge.decimal_hundredths'],
+    practiceTier: 1,
+    shortLabel: 'Y4/Y5 Bridge: MTC & Decimals',
+    title: '6×–12× MTC Tricks, Hundredths & Rounding Decimals',
+    patternName: 'Smart Chunking + Place-Value Anchor',
+    summary: 'Optional stretch bridge for Y3 learners heading towards Y4 MTC (`6×, 7×, 9×, 11×, 12×`) and hundredths (`0.01–0.99`).',
+    steps: [
+      {
+        shortLabel: 'MTC Tricks',
+        label: '1. Fast Mental Tricks for 6×, 7×, 9×, 11× & 12×',
+        tiles: [
+          { text: '×9 = ×10 minus 1 group', tone: 'accent' },
+          { text: '×11 = ×10 plus 1 group', tone: 'ok' },
+          { text: '×12 = ×10 plus ×2', tone: 'violet' },
+          { text: '×6 = double ×3', tone: 'warn' }
+        ],
+        explanation: 'Flip any division fact (`56 ÷ 7 = ?`) straight back to multiplication (`7 × ? = 56`).'
+      },
+      {
+        shortLabel: 'Hundredths',
+        label: '2. Keep Zero Placeholders in Hundredths!',
+        compare: [
+          { kicker: 'Tenths (1st place)', title: '7/10 = 0.7', body: '7 out of 10 equal parts (`0.70`).', example: '70p = £0.70', colour: '#2563eb' },
+          { kicker: 'Hundredths (2nd place)', title: '7/100 = 0.07', body: 'Keep the **0** in the tenths slot!', example: '7p = £0.07', colour: '#dc2626' }
+        ],
+        explanation: 'Think of **British pennies**: `100p = £1`, so `1p = £0.01` (one hundredth of a pound!).'
+      },
+      {
+        shortLabel: 'Rounding',
+        label: '3. Rounding Decimals Cleanly',
+        chain: [
+          { tag: 'Target Column', label: 'Circle digit', colour: '#2563eb' },
+          { tag: 'Peek Right', label: '0–4 stay · 5–9 up', colour: '#d97706' },
+          { tag: 'Example', label: '4.6 → 5', colour: '#16a34a' }
+        ],
+        explanation: 'Rounding to the nearest whole checks **tenths**; rounding to `1 d.p.` checks **hundredths**.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which decimal equals **7/100**?',
+      options: [
+        { id: '0.07', label: '0.07 (like 7p = £0.07)' },
+        { id: '0.7', label: '0.7' },
+        { id: '7.0', label: '7.0' }
+      ],
+      answer: '0.07',
+      okMessage: 'Sharp work! `7/100` needs the zero placeholder in tenths: **`0.07`**.',
+      hintMessage: 'Think about **7p** written in pounds (`£0.07`).'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_bridge_y45',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_bridge_y45',
+    objectiveId: 'maths.year6.bridge.mtc_tables',
+    coversObjectives: ['maths.year6.bridge.mtc_tables', 'maths.year6.bridge.decimal_hundredths'],
+    practiceTier: 1,
+    shortLabel: 'Y4/Y5 Gap-Fill: MTC & Decimals',
+    title: 'Rapid Refresher: 6×–12× Facts, Hundredths & Rounding',
+    patternName: 'Fact-Family Triad + Decimal Column Check',
+    summary: 'Plug lower-KS2 fluency gaps fast so long multiplication, long division and FDP feel effortless in SATs.',
+    steps: [
+      {
+        shortLabel: 'Tricky Facts',
+        label: '1. Lock In the Classic SATs Slow-Down Facts',
+        tiles: [
+          { text: '6 × 7 = 42', tone: 'accent' },
+          { text: '7 × 8 = 56', tone: 'ok' },
+          { text: '9 × 7 = 63', tone: 'violet' },
+          { text: '12 × 7 = 84', tone: 'warn' }
+        ],
+        explanation: 'Use inverse division pairs: knowing `7 × 8 = 56` unlocks `56 ÷ 7 = 8` and `56 ÷ 8 = 7` immediately!'
+      },
+      {
+        shortLabel: 'Hundredths',
+        label: '2. Place Value Before Percentages',
+        chain: [
+          { tag: 'Fraction', label: '35/100', colour: '#2563eb' },
+          { tag: 'Decimal', label: '0.35', colour: '#7c3aed' },
+          { tag: 'Percent', label: '35%', colour: '#16a34a' }
+        ],
+        explanation: 'Every **hundredth** equals **`1%`** — so `0.07 = 7/100 = 7%`!'
+      },
+      {
+        shortLabel: 'Rounding Rule',
+        label: '3. Round to Nearest Whole or 1 Decimal Place',
+        callout: {
+          label: 'Zero-Slip Check',
+          headline: 'Round 6.48 to 1 d.p. → check the 8 → rounds UP to 6.5',
+          detail: 'Halfway (`5`) always rounds UP in primary SATs!',
+          colour: '#0f766e'
+        },
+        explanation: 'Always check the digit **one column to the right** of the place you are rounding to.'
+      }
+    ],
+    quiz: {
+      prompt: 'Round **8.36** to **1 decimal place**:',
+      options: [
+        { id: '8.4', label: '8.4 (hundredths is 6, so round up)' },
+        { id: '8.3', label: '8.3' },
+        { id: '8', label: '8' }
+      ],
+      answer: '8.4',
+      okMessage: 'Exact! Because hundredths is `6` (`>= 5`), tenths rounds from `3` up to **`8.4`**.',
+      hintMessage: 'Check the **2nd digit** after the decimal point (`6`).'
+    }
   })
 ];

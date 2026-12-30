@@ -19,9 +19,9 @@ test('English Reading module satisfies SubjectModule v1.0 contract', () => {
   assert.deepEqual(readingModule.supportedYears, ['year3', 'year6']);
 });
 
-test('All 12 Reading passages and 144 questions pass integrity and checkSubmission roundtrips', () => {
+test('All 24 Reading passages and 288 questions pass integrity and checkSubmission roundtrips', () => {
   const passages = getAllReadingPassages();
-  assert.equal(passages.length, 12);
+  assert.equal(passages.length, 24);
 
   let totalQuestions = 0;
   for (const p of passages) {
@@ -85,7 +85,7 @@ test('All 12 Reading passages and 144 questions pass integrity and checkSubmissi
     }
   }
 
-  assert.equal(totalQuestions, 144);
+  assert.equal(totalQuestions, 288);
 });
 
 test('Generator keeps 12-question single-topic sprint on one preferredPassageId without duplicates', () => {
