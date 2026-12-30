@@ -25,7 +25,8 @@ const DIRECT_TAP_KINDS = new Set([
   'compare-symbol',
   'angle-classify',
   'line-pair',
-  'coord-plot'
+  'coord-plot',
+  'choice-mcq'
 ]);
 
 export function mathsUsesNumpad(p) {
@@ -67,7 +68,7 @@ export function createMathsInputState(question) {
   if (p.kind === 'compare-symbol') {
     return { symbol: null };
   }
-  if (p.kind === 'angle-classify' || p.kind === 'line-pair') {
+  if (p.kind === 'angle-classify' || p.kind === 'line-pair' || p.kind === 'choice-mcq') {
     return { choice: null };
   }
   if (p.kind === 'coord-plot') {
@@ -108,7 +109,7 @@ export function handleMathsNumpadKey(question, input, digit, settings = {}) {
     if (cur.length < 6) next[field] = cur + digit;
   } else if (!DIRECT_TAP_KINDS.has(p.kind)) {
     const cur = next.value || '';
-    if (cur.length < 6) next.value = cur + digit;
+    if (cur.length < 7) next.value = cur + digit;
   }
 
   return next;
@@ -228,7 +229,7 @@ export function buildMathsSubmission(question, input) {
   if (p.kind === 'compare-symbol') {
     return { symbol: input.symbol };
   }
-  if (p.kind === 'angle-classify' || p.kind === 'line-pair') {
+  if (p.kind === 'angle-classify' || p.kind === 'line-pair' || p.kind === 'choice-mcq') {
     return { choice: input.choice };
   }
   if (p.kind === 'coord-plot') {
@@ -592,13 +593,33 @@ function renderMathsHTML(p, input, settings) {
 
   if (p.kind === 'analog-clock') {
     return `
-      <div class="problem-title-row"><strong>What time does the clock show?</strong></div>
+      <div class="problem-title-row"><strong>${escapeHTML(p.promptText || 'What time does the clock show?')}</strong></div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;padding:6px 0;">
-        ${renderAnalogClockSVG(p.hour, p.minute, 188)}
+        ${p.customSvgHTML || renderAnalogClockSVG(p.hour, p.minute, 188)}
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="ans-box ${input.activeField === 'hour' ? 'active' : ''}" data-clock-field="hour" style="width:68px;">${input.hour || 'H'}</button>
           <span style="font-size:2rem;font-weight:800;">:</span>
           <button class="ans-box ${input.activeField === 'minute' ? 'active' : ''}" data-clock-field="minute" style="width:68px;">${input.minute || 'MM'}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (p.kind === 'choice-mcq') {
+    const optsHTML = (p.options || []).map(opt => `
+      <button type="button" class="btn ${input.choice === opt.id ? 'btn-primary' : ''}" data-choice="${escapeHTML(opt.id)}" style="justify-content:center;text-align:center;min-height:46px;font-weight:700;">
+        ${escapeHTML(opt.label)}
+      </button>
+    `).join('');
+    return `
+      <div class="problem-title-row">
+        <strong>${escapeHTML(p.promptText)}</strong>
+        <span class="brand-sub">${escapeHTML(p.paper ? p.paper : 'Tap one answer')}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0;">
+        ${p.svgHTML || p.htmlVisual || ''}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;width:100%;max-width:560px;">
+          ${optsHTML}
         </div>
       </div>
     `;
@@ -619,13 +640,15 @@ function renderMathsHTML(p, input, settings) {
   return `
     <div class="problem-title-row">
       <strong>Solve</strong>
-      <span class="brand-sub">${p.paper ? p.paper : 'Use numpad or Hint'}</span>
+      <span class="brand-sub">${escapeHTML(p.paper ? p.paper : 'Use numpad or Hint')}</span>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px 0;text-align:center;">
-      <div class="tabular-nums" style="font-size:1.65rem;font-weight:800;">${p.promptText}</div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <div class="single-ans-box tabular-nums">${input.value || ''}</div>
-        ${p.unitLabel ? `<strong>${p.unitLabel}</strong>` : ''}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0;text-align:center;">
+      ${p.svgHTML || p.htmlVisual || ''}
+      <div class="tabular-nums" style="font-size:1.45rem;font-weight:800;line-height:1.35;max-width:560px;">${escapeHTML(p.promptText)}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <div class="single-ans-box tabular-nums">${escapeHTML(input.value || '')}</div>
+        ${p.allowDecimal ? `<button type="button" class="btn btn-sm" data-append-dot="1" title="Insert decimal point" style="font-size:1.25rem;min-width:44px;height:44px;font-weight:900;">.</button>` : ''}
+        ${p.unitLabel ? `<strong>${escapeHTML(p.unitLabel)}</strong>` : ''}
       </div>
     </div>
   `;
@@ -661,6 +684,12 @@ export function renderMathsQuestion(container, question, ctx) {
   });
   container.querySelectorAll('[data-choice]').forEach(btn => {
     btn.onclick = () => update(s => { s.choice = btn.dataset.choice; });
+  });
+  container.querySelectorAll('[data-append-dot]').forEach(btn => {
+    btn.onclick = () => update(s => {
+      const cur = String(s.value || '');
+      if (!cur.includes('.')) s.value = (cur || '0') + '.';
+    });
   });
   container.querySelectorAll('.coord-target').forEach(dot => {
     dot.onclick = () => update(s => {
@@ -788,8 +817,18 @@ export function formatMathsPrintable(question, idx) {
     html = `
       <div class="print-item" style="text-align:center;">
         <div style="font-size:0.75rem;color:#555;text-align:left;margin-bottom:4px;">${idx + 1}.</div>
-        ${renderAnalogClockSVG(p.hour, p.minute, 110)}
+        ${p.customSvgHTML || renderAnalogClockSVG(p.hour, p.minute, 110)}
         <div style="margin-top:6px;">____ : ____</div>
+      </div>
+    `;
+  } else if (p.kind === 'choice-mcq') {
+    const opts = (p.options || []).map(o => escapeHTML(o.label)).join('  /  ');
+    html = `
+      <div class="print-item" style="grid-column: span 2;font-family:inherit;font-size:0.92rem;">
+        ${numHeader}
+        <div style="font-weight:700;margin-bottom:6px;">${escapeHTML(p.promptText)}</div>
+        ${p.svgHTML || p.htmlVisual ? `<div style="margin:6px 0;">${p.svgHTML || p.htmlVisual}</div>` : ''}
+        <div style="font-size:0.84rem;color:#444;">Circle one: ${opts || '________'}</div>
       </div>
     `;
   } else if (p.kind === 'angle-classify' || p.kind === 'line-pair') {
@@ -919,9 +958,11 @@ export function formatMathsPrintable(question, idx) {
     `;
   } else {
     html = `
-      <div class="print-item">
+      <div class="print-item"${p.svgHTML || p.htmlVisual ? ' style="grid-column: span 2;font-family:inherit;font-size:0.92rem;"' : ''}>
         ${numHeader}
-        <div style="margin:8px 0 28px;font-weight:700;">${escapeHTML(p.promptText)}</div>
+        <div style="margin:8px 0 12px;font-weight:700;">${escapeHTML(p.promptText)}</div>
+        ${p.svgHTML || p.htmlVisual ? `<div style="margin:6px 0;">${p.svgHTML || p.htmlVisual}</div>` : ''}
+        ${p.svgHTML || p.htmlVisual ? `<div>Answer: ____________ ${escapeHTML(p.unitLabel || '')}</div>` : ''}
       </div>
     `;
   }

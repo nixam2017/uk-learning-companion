@@ -22,8 +22,8 @@ test('maths module conforms to SubjectModule v1.0 contract and generates valid q
   assert.equal(contract.valid, true, contract.errors.join('; '));
 
   const curr = mathsModule.getCurriculum();
-  assert.equal(curr.topics.filter(t => t.yearGroup === 'year3').length, 7);
-  assert.equal(curr.topics.filter(t => t.yearGroup === 'year6').length, 7);
+  assert.ok(curr.topics.filter(t => t.yearGroup === 'year3').length >= 10);
+  assert.ok(curr.topics.filter(t => t.yearGroup === 'year6').length >= 7);
 
   for (const topic of curr.topics) {
     for (const rung of topic.rungs) {

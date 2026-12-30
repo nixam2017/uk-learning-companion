@@ -3,6 +3,15 @@
  * Covers all 7 statutory Year 3 strands: Place Value, Add/Sub, Mult/Div, Fractions, Measurement, Geometry, Statistics.
  */
 
+import {
+  makeY3RomanProblem,
+  makeY3TenthsProblem,
+  makeY3Time24hDurationCalendar,
+  makeY3MoneyChangeProblem,
+  makeY3PictogramTallyProblem,
+  makeY3Shapes3DHVProblem
+} from './year3_extra.js';
+
 export const YEAR3_CATALOG = [
   {
     id: 'addsub',
@@ -34,9 +43,9 @@ export const YEAR3_CATALOG = [
     id: 'fractions',
     year: 'year3',
     domain: 'FDP',
-    title: 'Fractions & Quantities',
-    subtitle: 'Number lines, equivalents, same-denominator +/− & sets',
-    sample: '2/7 + 3/7',
+    title: 'Fractions & Tenths',
+    subtitle: 'Number lines, tenths (0.1–0.9), equivalents, +/− & sets',
+    sample: '2/7 + 3/7 · 0.3',
     rungs: [
       { id: 'warmup', label: 'Warm-up', desc: 'Unit fractions & 0–1 line' },
       { id: 'core', label: 'Core', desc: 'Equivalents & same-denominator +/−' },
@@ -47,9 +56,9 @@ export const YEAR3_CATALOG = [
     id: 'placevalue',
     year: 'year3',
     domain: 'Number',
-    title: 'Place Value & Comparing',
-    subtitle: 'Base-Ten blocks, +10/+100 shifts, multiples & < > = to 1,000',
-    sample: '408 < 480',
+    title: 'Place Value & Roman Numerals',
+    subtitle: 'Base-Ten blocks, +10/+100 shifts, < > = & Roman numerals',
+    sample: '408 < 480 · XIV',
     rungs: [
       { id: 'warmup', label: 'Warm-up', desc: 'Build 2- & 3-digit numbers' },
       { id: 'core', label: 'Core', desc: '+10 / −10 / +100 & sequences' },
@@ -73,9 +82,9 @@ export const YEAR3_CATALOG = [
     id: 'timemoney',
     year: 'year3',
     domain: 'Measurement',
-    title: 'Time & Money',
-    subtitle: 'Analog clocks (5-min & 1-min) and counting coins',
-    sample: '3:45 · Coins',
+    title: 'Time, Calendar & Money',
+    subtitle: 'Analog & 24-hour clocks, durations, calendar, coins & change',
+    sample: '15:45 · £5 change',
     rungs: [
       { id: 'warmup', label: 'Warm-up', desc: 'Clocks to 5 minutes' },
       { id: 'core', label: 'Core', desc: 'Clocks to nearest minute' },
@@ -93,6 +102,45 @@ export const YEAR3_CATALOG = [
       { id: 'warmup', label: 'Warm-up', desc: 'Identify right, acute & obtuse angles' },
       { id: 'core', label: 'Core', desc: 'Read bar charts & pictograms' },
       { id: 'stretch', label: 'Stretch', desc: '2-step chart & line-pair questions' }
+    ]
+  },
+  {
+    id: 'y3_roman_tenths',
+    year: 'year3',
+    domain: 'Number',
+    title: 'Roman Numerals & Tenths',
+    subtitle: 'Roman clocks (I–XII), numerals to 100 & tenths (0.1–0.9)',
+    sample: 'XIV · 3/10 = 0.3',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Roman clock faces & I–XX' },
+      { id: 'core', label: 'Core', desc: 'Count & convert tenths (0.1–0.9)' },
+      { id: 'stretch', label: 'Stretch', desc: 'Roman numerals up to C (100)' }
+    ]
+  },
+  {
+    id: 'y3_time24_change',
+    year: 'year3',
+    domain: 'Measurement',
+    title: '24-Hour Time, Calendar & Change',
+    subtitle: 'AM/PM, 24-hr clocks, durations, months & £1–£10 change',
+    sample: '15:45 · £5 change',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Days in months & calendar facts' },
+      { id: 'core', label: 'Core', desc: '24-hr clock, durations & £/p' },
+      { id: 'stretch', label: 'Stretch', desc: 'Shop change from £2, £5 & £10' }
+    ]
+  },
+  {
+    id: 'y3_shapes3d_data',
+    year: 'year3',
+    domain: 'Geometry',
+    title: '3D Shapes, Lines & Pictograms',
+    subtitle: 'Horizontal/vertical lines, 3D solids, pictograms & tally charts',
+    sample: '3D · ★ = 4 items',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Horizontal/vertical & 3D names' },
+      { id: 'core', label: 'Core', desc: 'Scaled pictograms & tally charts' },
+      { id: 'stretch', label: 'Stretch', desc: 'Faces, edges & vertices counts' }
     ]
   }
 ];
@@ -383,6 +431,7 @@ export function makeMultDivProblem(rung = 'core', rng = Math.random, forcePatter
 }
 
 export function makeFractionProblem(rung = 'core', rng = Math.random, forcePattern = null) {
+  if (forcePattern === 'y3_tenths') return makeY3TenthsProblem(rung, rng);
   if (rung === 'stretch' || forcePattern === 'y3_frac_set') {
     const den = pick([2, 3, 4, 5, 8], rng);
     const mult = randInt(2, 6, rng);
@@ -474,7 +523,10 @@ export function makeFractionProblem(rung = 'core', rng = Math.random, forcePatte
   };
 }
 
-export function makePlaceValueProblem(rung = 'core', rng = Math.random) {
+export function makePlaceValueProblem(rung = 'core', rng = Math.random, forcePattern = null) {
+  if (forcePattern === 'y3_roman_num' || forcePattern === 'y3_roman_clock') {
+    return makeY3RomanProblem(rung, rng);
+  }
   if (rung === 'stretch') {
     const baseH = randInt(2, 8, rng);
     const a = baseH * 100 + randInt(1, 9, rng) * 10 + randInt(1, 9, rng);
@@ -639,7 +691,13 @@ export function makeMeasureProblem(rung = 'core', rng = Math.random) {
   };
 }
 
-export function makeTimeMoneyProblem(rung = 'core', rng = Math.random) {
+export function makeTimeMoneyProblem(rung = 'core', rng = Math.random, forcePattern = null) {
+  if (forcePattern === 'y3_time_24h' || forcePattern === 'y3_duration' || forcePattern === 'y3_calendar') {
+    return makeY3Time24hDurationCalendar(rung, rng);
+  }
+  if (forcePattern === 'y3_money_change' || forcePattern === 'y3_money_convert') {
+    return makeY3MoneyChangeProblem(rung, rng);
+  }
   if (rung === 'stretch') {
     const coins = [
       { label: '50p', value: 50 },
@@ -704,7 +762,13 @@ export function makeTimeMoneyProblem(rung = 'core', rng = Math.random) {
   };
 }
 
-export function makeGeomStatsProblem(rung = 'core', rng = Math.random) {
+export function makeGeomStatsProblem(rung = 'core', rng = Math.random, forcePattern = null) {
+  if (forcePattern === 'y3_pictogram' || forcePattern === 'y3_tally') {
+    return makeY3PictogramTallyProblem(rung, rng);
+  }
+  if (forcePattern === 'y3_3d_shapes' || forcePattern === 'y3_hv_lines') {
+    return makeY3Shapes3DHVProblem(rung, rng);
+  }
   if (rung === 'warmup') {
     const angleType = pick(['right', 'acute', 'obtuse'], rng);
     const degrees = angleType === 'right' ? 90 : angleType === 'acute' ? randInt(24, 76, rng) : randInt(104, 158, rng);
@@ -838,10 +902,25 @@ export function generateYear3Problem(topicId, rung = 'core', rng = Math.random, 
     case 'addsub': return makeAddSubProblem(rung, rng, patternTag);
     case 'multdiv': return makeMultDivProblem(rung, rng, patternTag);
     case 'fractions': return makeFractionProblem(rung, rng, patternTag);
-    case 'placevalue': return makePlaceValueProblem(rung, rng);
+    case 'placevalue': return makePlaceValueProblem(rung, rng, patternTag);
     case 'measure': return makeMeasureProblem(rung, rng);
-    case 'timemoney': return makeTimeMoneyProblem(rung, rng);
-    case 'geomstats': return makeGeomStatsProblem(rung, rng);
+    case 'timemoney': return makeTimeMoneyProblem(rung, rng, patternTag);
+    case 'geomstats': return makeGeomStatsProblem(rung, rng, patternTag);
+    case 'y3_roman_tenths': {
+      if (patternTag === 'y3_tenths') return makeY3TenthsProblem(rung, rng);
+      if (patternTag === 'y3_roman_num' || patternTag === 'y3_roman_clock') return makeY3RomanProblem(rung, rng);
+      return rung === 'core' ? makeY3TenthsProblem(rung, rng) : makeY3RomanProblem(rung, rng);
+    }
+    case 'y3_time24_change': {
+      if (patternTag === 'y3_money_change' || patternTag === 'y3_money_convert') return makeY3MoneyChangeProblem(rung, rng);
+      if (patternTag === 'y3_time_24h' || patternTag === 'y3_duration' || patternTag === 'y3_calendar') return makeY3Time24hDurationCalendar(rung, rng);
+      return rung === 'stretch' ? makeY3MoneyChangeProblem(rung, rng) : makeY3Time24hDurationCalendar(rung, rng);
+    }
+    case 'y3_shapes3d_data': {
+      if (patternTag === 'y3_pictogram' || patternTag === 'y3_tally') return makeY3PictogramTallyProblem(rung, rng);
+      if (patternTag === 'y3_3d_shapes' || patternTag === 'y3_hv_lines') return makeY3Shapes3DHVProblem(rung, rng);
+      return rung === 'core' ? makeY3PictogramTallyProblem(rung, rng) : makeY3Shapes3DHVProblem(rung, rng);
+    }
     default: return makeAddSubProblem(rung, rng, patternTag);
   }
 }

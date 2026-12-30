@@ -74,6 +74,20 @@ export const SPAG_TOPICS = [
       { id: 'stretch', label: 'Stretch', desc: 'DfE Y3/4 dictation test' }
     ]
   },
+  {
+    id: 'spag_y3_sentences_morph',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    title: 'Sentence Types & Irregulars',
+    subtitle: 'Statements, questions, commands, exclamations & irregular verbs/plurals',
+    sample: 'What a day! · mice · taught',
+    examTags: ['uk-nc-year3'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Spot statement, question & command' },
+      { id: 'core', label: 'Core', desc: 'Exclamations & irregular plurals' },
+      { id: 'stretch', label: 'Stretch', desc: 'Irregular past-tense verbs' }
+    ]
+  },
 
   // Year 6 SATs GPS
   {
@@ -149,6 +163,36 @@ export const SPAG_TOPICS = [
       { id: 'warmup', label: 'Warm-up', desc: 'Choose the right homophone' },
       { id: 'core', label: 'Core', desc: 'Homophone missing-letter clues' },
       { id: 'stretch', label: 'Stretch', desc: 'Context dictation typing' }
+    ]
+  },
+  {
+    id: 'spag_y6_vocab_roots',
+    yearGroup: 'year6',
+    paper: 'Paper 1: Grammar & Punctuation',
+    domain: 'Grammar',
+    title: 'Synonyms, Antonyms & Roots',
+    subtitle: 'Precise vocabulary shades plus Greek & Latin word roots',
+    sample: 'tranquil · aqua · chron',
+    examTags: ['ks2-sats-gps-p1'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Match synonyms in context' },
+      { id: 'core', label: 'Core', desc: 'Antonyms & Greek/Latin roots' },
+      { id: 'stretch', label: 'Stretch', desc: 'Mixed vocabulary precision' }
+    ]
+  },
+  {
+    id: 'spag_y6_sats_style',
+    yearGroup: 'year6',
+    paper: 'Paper 1: Grammar & Punctuation',
+    domain: 'Grammar',
+    title: 'Subject/Object, Register & Cohesion',
+    subtitle: 'Subject vs object, formal tags, bullets, ellipsis & cohesive links',
+    sample: 'doesn’t she? · However,',
+    examTags: ['ks2-sats-gps-p1'],
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Subject vs object roles' },
+      { id: 'core', label: 'Core', desc: 'Formal register, tags & bullets' },
+      { id: 'stretch', label: 'Stretch', desc: 'Cohesive adverbials & ellipsis' }
     ]
   }
 ];
@@ -347,5 +391,77 @@ export const SPAG_OBJECTIVES = [
     prerequisites: ['spag.year3.spelling.statutory_y34'],
     tiers: [1, 2, 3],
     examTags: ['ks2-sats-gps-p2']
+  },
+  {
+    id: 'spag.year3.sentences.types',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    topicId: 'spag_y3_sentences_morph',
+    title: 'Identify statements, questions, commands and exclamations',
+    tiers: [1, 2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year3.morphology.irregulars',
+    yearGroup: 'year3',
+    domain: 'Grammar',
+    topicId: 'spag_y3_sentences_morph',
+    title: 'Apply irregular plurals and irregular past-tense verb forms',
+    tiers: [2, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'spag.year6.vocab.synonyms_antonyms',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_vocab_roots',
+    title: 'Identify synonyms and antonyms accurately in context',
+    tiers: [1, 2],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.vocab.greek_latin_roots',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_vocab_roots',
+    title: 'Deduce word meanings using Greek and Latin roots',
+    tiers: [2, 3],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.grammar.subject_object',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_sats_style',
+    title: 'Identify subject, verb and object roles in sentences',
+    tiers: [1, 2],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.grammar.formal_register_tags',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_sats_style',
+    title: 'Control formal/informal register, Standard English & question tags',
+    tiers: [2],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.punctuation.bullets_ellipsis',
+    yearGroup: 'year6',
+    domain: 'Punctuation',
+    topicId: 'spag_y6_sats_style',
+    title: 'Punctuate bullet-point lists consistently and use ellipsis accurately',
+    tiers: [2, 3],
+    examTags: ['ks2-sats-gps-p1']
+  },
+  {
+    id: 'spag.year6.cohesion.adverbials',
+    yearGroup: 'year6',
+    domain: 'Grammar',
+    topicId: 'spag_y6_sats_style',
+    title: 'Use cohesive adverbials to link clauses and paragraphs smoothly',
+    tiers: [2, 3],
+    examTags: ['ks2-sats-gps-p1']
   }
 ];

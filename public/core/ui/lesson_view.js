@@ -176,7 +176,7 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             ${sameModuleLessons.map(l => `
               <button type="button" class="btn btn-sm ${l.id === lesson.id ? 'btn-primary' : ''}" data-open-lesson-id="${escapeHTML(l.id)}" data-open-lesson-module="${escapeHTML(l.moduleId)}">
-                📖 ${escapeHTML(l.shortLabel || l.title)}
+                📖 ${formatInlineHTML(l.shortLabel || l.title)}
               </button>
             `).join('')}
           </div>

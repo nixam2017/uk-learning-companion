@@ -690,6 +690,175 @@ const EXTRA_SPAG_LESSONS = [
       okMessage: 'Spot on! In UK English, **`practise` (with `s`)** is the verb and **`practice` (with `c`)** is the noun.',
       hintMessage: 'It follows **`to`**, so it names an action (verb) — remember `s` for action!'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y3_sentences_morph',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_sentences_morph',
+    objectiveId: 'spag.year3.sentences.types',
+    coversObjectives: ['spag.year3.sentences.types', 'spag.year3.morphology.irregulars'],
+    practiceTier: 1,
+    shortLabel: 'Sentence Types & Irregulars',
+    title: 'Statements, Questions, Commands, Exclamations & Irregulars',
+    patternName: 'Four Sentence Signals + Rule-Breaker Bank',
+    summary: 'Spot all 4 sentence types cleanly (including the UK exclamation rule!) and master irregular plurals and past verbs.',
+    steps: [
+      {
+        shortLabel: '4 Sentence Types',
+        label: '1. Four Jobs Every Sentence Can Do',
+        tiles: [
+          { text: 'Statement (fact .)', tone: 'accent' },
+          { text: 'Question (asks ?)', tone: 'violet' },
+          { text: 'Command (verb order .)', tone: 'warn' },
+          { text: 'Exclamation (What/How + verb !)', tone: 'ok' }
+        ],
+        explanation: 'UK KS2 rule: a true **Exclamation** sentence begins with **`What`** or **`How`** and contains a **verb** (e.g. *What a bright star it is!*).'
+      },
+      {
+        shortLabel: 'Irregular Plurals',
+        label: '2. Plurals That Skip Adding -s',
+        compare: [
+          { kicker: 'Vowel Change / New Word', title: 'mice · geese · teeth', body: '`child → children`, `foot → feet`, `sheep → sheep` (stays the same!).', example: 'no “mouses”', colour: '#2563eb' },
+          { kicker: '-f / -fe → -ves', title: 'leaves · knives · wolves', body: 'Swap `-f` or `-fe` for **`-ves`** when making many.', example: '1 leaf → 5 leaves', colour: '#16a34a' }
+        ],
+        explanation: 'Listen carefully aloud — irregular plurals sound completely different from `-s`.'
+      },
+      {
+        shortLabel: 'Irregular Verbs',
+        label: '3. Past-Tense Verbs Without -ed',
+        chain: [
+          { tag: 'teach', label: 'taught', colour: '#2563eb' },
+          { tag: 'catch', label: 'caught', colour: '#7c3aed' },
+          { tag: 'write', label: 'wrote', colour: '#16a34a' }
+        ],
+        explanation: 'Never write *teached*, *catched* or *writed* — learn the vowel/ending shift together as pairs!'
+      }
+    ],
+    quiz: {
+      prompt: 'Which sentence is a true UK **Exclamation sentence**?',
+      options: [
+        { id: 'A', label: 'How bright the lighthouse gleams!' },
+        { id: 'B', label: 'Watch out!' },
+        { id: 'C', label: 'The lighthouse is very bright.' }
+      ],
+      answer: 'A',
+      okMessage: 'Spot on! It starts with **`How`**, includes the verb **`gleams`**, and ends with **`!`**. ',
+      hintMessage: 'Check for a sentence beginning with **`What`** or **`How`** AND containing a **verb**.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_vocab_roots',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_vocab_roots',
+    objectiveId: 'spag.year6.vocab.synonyms_antonyms',
+    coversObjectives: ['spag.year6.vocab.synonyms_antonyms', 'spag.year6.vocab.greek_latin_roots'],
+    practiceTier: 1,
+    shortLabel: 'Synonyms, Antonyms & Roots',
+    title: 'Precision Vocabulary & Greek/Latin Word Roots',
+    patternName: 'Meaning Spectrum + Root Decoder',
+    summary: 'Distinguish synonyms from antonyms in context and decode unfamiliar SATs words using Greek and Latin roots.',
+    steps: [
+      {
+        shortLabel: 'Syn vs Ant',
+        label: '1. Same Family vs Exact Opposite',
+        compare: [
+          { kicker: 'SYNonym = Same', title: 'Matching Meaning', body: '`tranquil` ≈ **peaceful**, `commence` ≈ **begin**.', example: 'Same direction', colour: '#16a34a' },
+          { kicker: 'ANTonym = Against', title: 'Opposite Meaning', body: '`scarce` ↔ **abundant**, `opaque` ↔ **transparent**.', example: 'Opposite pole', colour: '#dc2626' }
+        ],
+        explanation: 'Always check whether the word fits the **exact word class** (noun, verb, adjective) of the original word.'
+      },
+      {
+        shortLabel: 'Greek Roots',
+        label: '2. High-Frequency Greek Roots',
+        tiles: [
+          { text: 'tele = far away', tone: 'accent' },
+          { text: 'chron = time', tone: 'violet' },
+          { text: 'bio = life', tone: 'ok' },
+          { text: 'photo = light', tone: 'warn' }
+        ],
+        explanation: 'Break unfamiliar words into pieces: **`tele` + `scope`** = far-seeing tool!'
+      },
+      {
+        shortLabel: 'Latin Roots',
+        label: '3. High-Frequency Latin Roots',
+        tiles: [
+          { text: 'aqua = water', tone: 'accent' },
+          { text: 'port = carry', tone: 'ok' },
+          { text: 'spect = look', tone: 'violet' },
+          { text: 'scrib/script = write', tone: 'warn' }
+        ],
+        explanation: 'Words like `portable`, `transport` and `import` all share the Latin root **`port` (carry)**.'
+      }
+    ],
+    quiz: {
+      prompt: 'Knowing **`chron`** means *time* and **`ology`** means *study*, what is **chronology**?',
+      options: [
+        { id: 'time', label: 'The order or study of events in time' },
+        { id: 'water', label: 'The study of ocean waves' },
+        { id: 'light', label: 'Drawing with bright light' }
+      ],
+      answer: 'time',
+      okMessage: 'Brilliantly decoded! `chron` = **time**, just like *chronicle* and *synchronise*.',
+      hintMessage: 'Connect `chron` to a word you know — such as a *chronicle* or *chronological* timeline.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_sats_style',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_sats_style',
+    objectiveId: 'spag.year6.grammar.subject_object',
+    coversObjectives: ['spag.year6.grammar.subject_object', 'spag.year6.grammar.formal_register_tags', 'spag.year6.punctuation.bullets_ellipsis', 'spag.year6.cohesion.adverbials'],
+    practiceTier: 1,
+    shortLabel: 'Subject/Object, Register & Cohesion',
+    title: 'Subject vs Object, Formal Tags, Bullets & Cohesion',
+    patternName: 'SVO Map + Tone & Link Checklist',
+    summary: 'Unlock active/passive with SVO roles, match question tags, keep bullet lists consistent, and link ideas smoothly.',
+    steps: [
+      {
+        shortLabel: 'Subject & Object',
+        label: '1. Who Acts (Subject) vs Who Receives (Object)',
+        chain: [
+          { tag: 'Subject (does it)', label: 'The baker', colour: '#2563eb' },
+          { tag: 'Verb (action)', label: 'iced', colour: '#d97706' },
+          { tag: 'Object (receives)', label: 'the cake.', colour: '#16a34a' }
+        ],
+        explanation: 'Spot the **verb** first! Ask *"Who iced?"* → **subject**. Ask *"Iced what?"* → **object**.'
+      },
+      {
+        shortLabel: 'Register & Tags',
+        label: '2. Formal Register & Flip-Sign Question Tags',
+        compare: [
+          { kicker: 'Positive → Negative Tag', title: '“She lives here, doesn’t she?”', body: 'Keep the **same auxiliary verb** and flip positive ↔ negative.', example: 'can → can’t', colour: '#7c3aed' },
+          { kicker: 'Formal Standard English', title: 'No Slang or Double Negatives', body: 'Write `should have` (never *should of*), `those` (never *them folders*).', example: 'discover vs suss out', colour: '#0f766e' }
+        ],
+        explanation: 'In formal letters, avoid contractions (`we are` rather than `we’re`) and swap idioms for precise verbs.'
+      },
+      {
+        shortLabel: 'Bullets & Cohesion',
+        label: '3. Parallel Bullets, Ellipsis (`…`) & Cohesive Links',
+        tiles: [
+          { text: 'Add: Furthermore, / In addition,', tone: 'ok' },
+          { text: 'Contrast: However, / Nevertheless,', tone: 'warn' },
+          { text: 'Result: Consequently, / Therefore,', tone: 'accent' },
+          { text: 'Ellipsis: exactly 3 dots (…)', tone: 'violet' }
+        ],
+        explanation: 'Keep bullet lists **consistent** (all lowercase fragments OR all capitalised full sentences) after a colon.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which question tag correctly finishes: **“They were early, ____”**?',
+      options: [
+        { id: 'werent', label: 'weren’t they?' },
+        { id: 'were', label: 'were they?' },
+        { id: 'didnt', label: 'didn’t they?' }
+      ],
+      answer: 'werent',
+      okMessage: 'Exact match! Positive **`were`** flips to negative **`weren’t they?`**',
+      hintMessage: 'Keep the verb **`were`** and flip it from positive to negative.'
+    }
   })
 ];
 

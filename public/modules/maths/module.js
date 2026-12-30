@@ -164,11 +164,12 @@ export function checkMathsSubmission(question, submission = {}) {
     }
 
     case 'angle-classify':
-    case 'line-pair': {
+    case 'line-pair':
+    case 'choice-mcq': {
       if (!sub.choice) {
         return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Tap one of the choices below.' };
       }
-      if (sub.choice === problem.answer) {
+      if (String(sub.choice) === String(problem.answer)) {
         return { correct: true, marksAwarded: 1, maxMarks: 1, message: 'Spot on!' };
       }
       return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Not quite — tap Hint for a visual comparison tip.' };
@@ -256,7 +257,7 @@ export function checkMathsSubmission(question, submission = {}) {
       if (raw === '' || Number.isNaN(numeric)) {
         return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Use the numpad to enter your answer.' };
       }
-      if (numeric === problem.answer) {
+      if (Math.abs(numeric - Number(problem.answer)) < 1e-6) {
         return { correct: true, marksAwarded: 1, maxMarks: 1, message: `Spot on! The answer is ${problem.answer}.` };
       }
       return { correct: false, marksAwarded: 0, maxMarks: 1, message: 'Not quite — try tapping Hint for a step-by-step clue.' };
@@ -309,7 +310,7 @@ const mathsModule = {
     let contentKey = '';
     for (let attempt = 0; attempt < 36; attempt++) {
       raw = target.yearGroup === 'year6'
-        ? generateYear6Problem(target.topicId, target.rung, rng)
+        ? generateYear6Problem(target.topicId, target.rung, rng, target.patternTag)
         : generateYear3Problem(target.topicId, target.rung, rng, target.patternTag);
       contentKey = buildMathsContentKey(raw);
       if (!excludeSet || !excludeSet.has(contentKey)) break;

@@ -3,6 +3,18 @@
  * Organized by Paper 1 (Arithmetic) and Papers 2 & 3 (Reasoning with Method-Mark scaffolds).
  */
 
+import {
+  makeY6PrimesFactorsProblem,
+  makeY6Decimals3dpProblem,
+  makeY6FdpEquivProblem,
+  makeY6MilesKmProblem,
+  makeY6ScaleFactorProblem,
+  makeY6ParallelogramProblem,
+  makeY6CirclesProblem,
+  makeY6AnglesExtraProblem,
+  makeY6NetsProblem
+} from './year6_extra.js';
+
 export const YEAR6_CATALOG = [
   {
     id: 'y6_written',
@@ -100,6 +112,48 @@ export const YEAR6_CATALOG = [
       { id: 'warmup', label: 'Warm-up', desc: 'Mean average of a data set' },
       { id: 'core', label: 'Core', desc: 'Read & compare line graphs' },
       { id: 'stretch', label: 'Stretch', desc: 'Pie charts & % sectors' }
+    ]
+  },
+  {
+    id: 'y6_factors_decimals',
+    year: 'year6',
+    paper: 'Paper 1: Arithmetic',
+    domain: 'Number',
+    title: 'Primes, 3 d.p. Decimals & FDP',
+    subtitle: 'Primes, HCF/LCM, ×/÷ 10/100/1000, 3 d.p. & FDP conversions',
+    sample: '3/8 = 0.375 = 37.5%',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Primes, HCF & LCM' },
+      { id: 'core', label: 'Core', desc: '3 d.p. decimals & ×/÷ 10, 100, 1000' },
+      { id: 'stretch', label: 'Stretch', desc: 'FDP equivalence conversions' }
+    ]
+  },
+  {
+    id: 'y6_ratio_imperial',
+    year: 'year6',
+    paper: 'Papers 2 & 3: Reasoning',
+    domain: 'Measurement',
+    title: 'Scale Factors, Miles/km & Parallelograms',
+    subtitle: '5 miles ≈ 8 km, enlargement scale factors & base × height area',
+    sample: '15 miles ≈ 24 km',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Convert miles ↔ kilometres' },
+      { id: 'core', label: 'Core', desc: 'Ratio scale factors & similar shapes' },
+      { id: 'stretch', label: 'Stretch', desc: 'Area of parallelograms' }
+    ]
+  },
+  {
+    id: 'y6_circles_nets_angles',
+    year: 'year6',
+    paper: 'Papers 2 & 3: Reasoning',
+    domain: 'Geometry',
+    title: 'Circles, 360° Angles & 3D Nets',
+    subtitle: 'Radius/diameter, vertically opposite, angles at a point & 3D nets',
+    sample: 'd = 2r · 360° · Nets',
+    rungs: [
+      { id: 'warmup', label: 'Warm-up', desc: 'Radius, diameter & circumference' },
+      { id: 'core', label: 'Core', desc: 'Vertically opposite & 360° angles' },
+      { id: 'stretch', label: 'Stretch', desc: 'Recognise nets of 3D shapes' }
     ]
   }
 ];
@@ -440,7 +494,7 @@ export function makeY6BidmasProblem(rung = 'core', rng = Math.random) {
   };
 }
 
-export function generateYear6Problem(topicId, rung = 'core', rng = Math.random) {
+export function generateYear6Problem(topicId, rung = 'core', rng = Math.random, patternTag = null) {
   switch (topicId) {
     case 'y6_written': return makeY6WrittenProblem(rung, rng);
     case 'y6_fdp': return makeY6FdpProblem(rung, rng);
@@ -449,6 +503,30 @@ export function generateYear6Problem(topicId, rung = 'core', rng = Math.random) 
     case 'y6_algebra': return makeY6AlgebraProblem(rung, rng);
     case 'y6_geometry': return makeY6GeometryProblem(rung, rng);
     case 'y6_stats': return makeY6StatsProblem(rung, rng);
+    case 'y6_factors_decimals': {
+      if (patternTag === 'y6_primes_factors') return makeY6PrimesFactorsProblem(rung, rng);
+      if (patternTag === 'y6_decimals_3dp') return makeY6Decimals3dpProblem(rung, rng);
+      if (patternTag === 'y6_fdp_equiv') return makeY6FdpEquivProblem(rung, rng);
+      return rung === 'warmup' ? makeY6PrimesFactorsProblem(rung, rng)
+        : rung === 'stretch' ? makeY6FdpEquivProblem(rung, rng)
+        : makeY6Decimals3dpProblem(rung, rng);
+    }
+    case 'y6_ratio_imperial': {
+      if (patternTag === 'y6_miles_km') return makeY6MilesKmProblem(rung, rng);
+      if (patternTag === 'y6_scale_factor') return makeY6ScaleFactorProblem(rung, rng);
+      if (patternTag === 'y6_parallelogram') return makeY6ParallelogramProblem(rung, rng);
+      return rung === 'warmup' ? makeY6MilesKmProblem(rung, rng)
+        : rung === 'stretch' ? makeY6ParallelogramProblem(rung, rng)
+        : makeY6ScaleFactorProblem(rung, rng);
+    }
+    case 'y6_circles_nets_angles': {
+      if (patternTag === 'y6_circles') return makeY6CirclesProblem(rung, rng);
+      if (patternTag === 'y6_angles_extra') return makeY6AnglesExtraProblem(rung, rng);
+      if (patternTag === 'y6_nets_3d') return makeY6NetsProblem(rung, rng);
+      return rung === 'warmup' ? makeY6CirclesProblem(rung, rng)
+        : rung === 'stretch' ? makeY6NetsProblem(rung, rng)
+        : makeY6AnglesExtraProblem(rung, rng);
+    }
     default: return makeY6WrittenProblem(rung, rng);
   }
 }

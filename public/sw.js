@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v19';
+const CACHE_NAME = 'uk-primary-companion-v23';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,8 +36,11 @@ const CORE_ASSETS = [
   './modules/maths/extra_lessons.js',
   './modules/maths/renderers.js',
   './modules/maths/widgets.js',
+  './modules/maths/widgets_extra.js',
   './modules/maths/year3.js',
+  './modules/maths/year3_extra.js',
   './modules/maths/year6.js',
+  './modules/maths/year6_extra.js',
   './modules/maths/year6_reasoning.js',
   './modules/maths/year6_utils.js',
   './modules/english-spag/module.js',
@@ -46,6 +49,8 @@ const CORE_ASSETS = [
   './modules/english-spag/spelling_data.js',
   './modules/english-spag/lessons.js',
   './modules/english-spag/grammar_templates.js',
+  './modules/english-spag/grammar_extra.js',
+  './modules/english-spag/grammar_sats_skills.js',
   './modules/english-reading/module.js',
   './modules/english-reading/curriculum.js',
   './modules/english-reading/generators.js',

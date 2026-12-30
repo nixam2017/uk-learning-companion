@@ -195,6 +195,69 @@ export const MATHS_OBJECTIVES = [
     tiers: [3],
     examTags: ['uk-nc-year3']
   },
+  {
+    id: 'maths.year3.placevalue.roman',
+    yearGroup: 'year3',
+    domain: 'Number',
+    topicId: 'y3_roman_tenths',
+    title: 'Roman numerals on clocks (I–XII) and numbers up to 100',
+    tiers: [1, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.fractions.tenths',
+    yearGroup: 'year3',
+    domain: 'FDP',
+    topicId: 'y3_roman_tenths',
+    title: 'Counting in tenths & bridging fractions to decimals (0.1–0.9)',
+    tiers: [2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.timemoney.24h_duration',
+    yearGroup: 'year3',
+    domain: 'Measurement',
+    topicId: 'y3_time24_change',
+    title: '24-hour clock, AM/PM, time durations & calendar days',
+    tiers: [1, 2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.timemoney.money_change',
+    yearGroup: 'year3',
+    domain: 'Measurement',
+    topicId: 'y3_time24_change',
+    title: 'Converting £/p & calculating change from £1, £2, £5 and £10',
+    tiers: [3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.geomstats.pictogram_tally',
+    yearGroup: 'year3',
+    domain: 'Statistics',
+    topicId: 'y3_shapes3d_data',
+    title: 'Reading scaled pictograms & tally frequency tables',
+    tiers: [2],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.geomstats.shapes_3d',
+    yearGroup: 'year3',
+    domain: 'Geometry',
+    topicId: 'y3_shapes3d_data',
+    title: '3D shape names and faces, edges & vertices properties',
+    tiers: [1, 3],
+    examTags: ['uk-nc-year3']
+  },
+  {
+    id: 'maths.year3.geomstats.hv_lines',
+    yearGroup: 'year3',
+    domain: 'Geometry',
+    topicId: 'y3_shapes3d_data',
+    title: 'Identifying horizontal and vertical lines',
+    tiers: [1],
+    examTags: ['uk-nc-year3']
+  },
 
   // Year 6 SATs Objectives
   {
@@ -403,6 +466,87 @@ export const MATHS_OBJECTIVES = [
     prerequisites: ['maths.year6.fdp.percent_amount'],
     tiers: [3],
     examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.number.primes_factors',
+    yearGroup: 'year6',
+    domain: 'Number',
+    topicId: 'y6_factors_decimals',
+    title: 'Primes to 100, Highest Common Factors & Lowest Common Multiples',
+    tiers: [1],
+    examTags: ['ks2-sats-maths-p1']
+  },
+  {
+    id: 'maths.year6.number.decimals_3dp',
+    yearGroup: 'year6',
+    domain: 'Number',
+    topicId: 'y6_factors_decimals',
+    title: 'Decimals up to 3 d.p., place value & ×/÷ by 10, 100, 1000',
+    tiers: [2],
+    examTags: ['ks2-sats-maths-p1']
+  },
+  {
+    id: 'maths.year6.fdp.equiv_chain',
+    yearGroup: 'year6',
+    domain: 'FDP',
+    topicId: 'y6_factors_decimals',
+    title: 'Fraction, decimal & percentage equivalence conversions',
+    tiers: [3],
+    examTags: ['ks2-sats-maths-p1']
+  },
+  {
+    id: 'maths.year6.measure.miles_km',
+    yearGroup: 'year6',
+    domain: 'Measurement',
+    topicId: 'y6_ratio_imperial',
+    title: 'Converting metric & imperial distance (5 miles ≈ 8 km)',
+    tiers: [1],
+    examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.ratio.scale_factor',
+    yearGroup: 'year6',
+    domain: 'Ratio',
+    topicId: 'y6_ratio_imperial',
+    title: 'Enlargement scale factors & similar shapes',
+    tiers: [2],
+    examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.measure.parallelogram',
+    yearGroup: 'year6',
+    domain: 'Measurement',
+    topicId: 'y6_ratio_imperial',
+    title: 'Area of parallelograms (base × perpendicular height)',
+    tiers: [3],
+    examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.geometry.circles',
+    yearGroup: 'year6',
+    domain: 'Geometry',
+    topicId: 'y6_circles_nets_angles',
+    title: 'Parts of a circle (radius, diameter, circumference & d = 2r)',
+    tiers: [1],
+    examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.geometry.angles_extra',
+    yearGroup: 'year6',
+    domain: 'Geometry',
+    topicId: 'y6_circles_nets_angles',
+    title: 'Vertically opposite angles & angles around a point (360°)',
+    tiers: [2],
+    examTags: ['ks2-sats-maths-p2p3']
+  },
+  {
+    id: 'maths.year6.geometry.nets_3d',
+    yearGroup: 'year6',
+    domain: 'Geometry',
+    topicId: 'y6_circles_nets_angles',
+    title: 'Identifying 3D shapes from their flat nets',
+    tiers: [3],
+    examTags: ['ks2-sats-maths-p2p3']
   }
 ];
 
@@ -424,6 +568,18 @@ const PATTERN_TO_OBJECTIVE = {
   y3_lines: 'maths.year3.geomstats.lines',
   y3_chart_1step: 'maths.year3.geomstats.bar_chart',
   y3_chart_2step: 'maths.year3.geomstats.bar_chart',
+  y3_roman_clock: 'maths.year3.placevalue.roman',
+  y3_roman_num: 'maths.year3.placevalue.roman',
+  y3_tenths: 'maths.year3.fractions.tenths',
+  y3_time_24h: 'maths.year3.timemoney.24h_duration',
+  y3_duration: 'maths.year3.timemoney.24h_duration',
+  y3_calendar: 'maths.year3.timemoney.24h_duration',
+  y3_money_change: 'maths.year3.timemoney.money_change',
+  y3_money_convert: 'maths.year3.timemoney.money_change',
+  y3_pictogram: 'maths.year3.geomstats.pictogram_tally',
+  y3_tally: 'maths.year3.geomstats.pictogram_tally',
+  y3_3d_shapes: 'maths.year3.geomstats.shapes_3d',
+  y3_hv_lines: 'maths.year3.geomstats.hv_lines',
   money_coins: 'maths.year3.timemoney.coins',
   clock_5min: 'maths.year3.timemoney.clock_5min',
   clock_1min: 'maths.year3.timemoney.clock_1min',
@@ -455,7 +611,16 @@ const PATTERN_TO_OBJECTIVE = {
   y6_volume_cuboid: 'maths.year6.geometry.area_volume',
   y6_mean: 'maths.year6.stats.mean',
   y6_line_graph: 'maths.year6.stats.line_graph',
-  y6_pie_chart: 'maths.year6.stats.pie_chart'
+  y6_pie_chart: 'maths.year6.stats.pie_chart',
+  y6_primes_factors: 'maths.year6.number.primes_factors',
+  y6_decimals_3dp: 'maths.year6.number.decimals_3dp',
+  y6_fdp_equiv: 'maths.year6.fdp.equiv_chain',
+  y6_miles_km: 'maths.year6.measure.miles_km',
+  y6_scale_factor: 'maths.year6.ratio.scale_factor',
+  y6_parallelogram: 'maths.year6.measure.parallelogram',
+  y6_circles: 'maths.year6.geometry.circles',
+  y6_angles_extra: 'maths.year6.geometry.angles_extra',
+  y6_nets_3d: 'maths.year6.geometry.nets_3d'
 };
 
 const OBJECTIVE_PATTERN_OVERRIDES = {
@@ -463,7 +628,23 @@ const OBJECTIVE_PATTERN_OVERRIDES = {
   'maths.year3.multdiv.grid_2x1': 'y3_grid_mult',
   'maths.year3.fractions.of_quantity': 'y3_frac_set',
   'maths.year3.fractions.same_den': 'y3_frac_same_den',
-  'maths.year3.geomstats.lines': 'y3_lines'
+  'maths.year3.geomstats.lines': 'y3_lines',
+  'maths.year3.placevalue.roman': 'y3_roman_num',
+  'maths.year3.fractions.tenths': 'y3_tenths',
+  'maths.year3.timemoney.24h_duration': 'y3_time_24h',
+  'maths.year3.timemoney.money_change': 'y3_money_change',
+  'maths.year3.geomstats.pictogram_tally': 'y3_pictogram',
+  'maths.year3.geomstats.shapes_3d': 'y3_3d_shapes',
+  'maths.year3.geomstats.hv_lines': 'y3_hv_lines',
+  'maths.year6.number.primes_factors': 'y6_primes_factors',
+  'maths.year6.number.decimals_3dp': 'y6_decimals_3dp',
+  'maths.year6.fdp.equiv_chain': 'y6_fdp_equiv',
+  'maths.year6.measure.miles_km': 'y6_miles_km',
+  'maths.year6.ratio.scale_factor': 'y6_scale_factor',
+  'maths.year6.measure.parallelogram': 'y6_parallelogram',
+  'maths.year6.geometry.circles': 'y6_circles',
+  'maths.year6.geometry.angles_extra': 'y6_angles_extra',
+  'maths.year6.geometry.nets_3d': 'y6_nets_3d'
 };
 
 export function resolveObjectiveIdFromProblem(p) {

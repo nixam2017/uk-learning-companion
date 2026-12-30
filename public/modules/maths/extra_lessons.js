@@ -537,5 +537,344 @@ export const EXTRA_MATHS_LESSONS = [
       okMessage: 'Brilliantly reasoned! Total = `3 × 12 = 36`, minus `10 + 11 = 21`, leaving **15**.',
       hintMessage: 'First find the **total of all 3 scores**: multiply mean (`12`) × count (`3`).'
     }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_roman_24h_money',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'y3_time24_change',
+    objectiveId: 'maths.year3.timemoney.24h_duration',
+    coversObjectives: ['maths.year3.timemoney.24h_duration', 'maths.year3.timemoney.money_change'],
+    practiceTier: 2,
+    shortLabel: '24-Hour Clock, Calendar & Change',
+    title: 'Switching 12-Hr / 24-Hr Clocks, Durations & Shop Change',
+    patternName: 'Symbol Key + Jump-to-Next-Hour / Next-Pound',
+    summary: 'Decode I–C Roman numerals, switch cleanly between 12-hour and 24-hour clocks, and count UP to calculate £ change.',
+    steps: [
+      {
+        shortLabel: 'Roman Key',
+        label: '1. Roman Numeral Building Blocks (I to C)',
+        tiles: [
+          { text: 'I = 1', tone: 'accent' },
+          { text: 'V = 5', tone: 'ok' },
+          { text: 'X = 10', tone: 'violet' },
+          { text: 'L = 50', tone: 'warn' },
+          { text: 'C = 100', tone: 'rose' }
+        ],
+        explanation: 'A **smaller symbol before a bigger one** means subtract: `IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`.'
+      },
+      {
+        shortLabel: '24-Hour Clock',
+        label: '2. Switching Between 12-Hour (a.m./p.m.) & 24-Hour',
+        compare: [
+          { kicker: 'Morning (a.m.)', title: 'Keep the Hour', body: 'Add a leading zero under 10: `8:15 a.m.` → **`08:15`**.', example: '00:00 – 11:59', colour: '#2563eb' },
+          { kicker: 'Afternoon (p.m.)', title: 'Add 12 to the Hour', body: 'Minutes never change! `3:45 p.m.` → `3 + 12 =` **`15:45`**.', example: '12:00 – 23:59', colour: '#7c3aed' }
+        ],
+        explanation: 'For **time duration**, hop to the next whole hour first, then add the leftover minutes.'
+      },
+      {
+        shortLabel: 'Shop Change',
+        label: '3. Count UP to Find Change from £1, £2, £5 or £10',
+        chain: [
+          { tag: 'Item Price', label: '£1.65', colour: '#2563eb' },
+          { tag: '+35p to £2', label: '£2.00', colour: '#d97706' },
+          { tag: '+£3 to £5', label: '£3.35 change', colour: '#16a34a' }
+        ],
+        explanation: 'Counting UP avoids tricky borrowing across zeros (`500 − 165`) and works in any UK shop!'
+      }
+    ],
+    quiz: {
+      prompt: 'How is **4:20 p.m.** written on a 24-hour digital clock?',
+      options: [
+        { id: '16:20', label: '16:20 (4 + 12 = 16, keep :20)' },
+        { id: '04:20', label: '04:20' },
+        { id: '14:20', label: '14:20' }
+      ],
+      answer: '16:20',
+      okMessage: 'Spot on! `4 + 12 = 16`, so **4:20 p.m. = 16:20**.',
+      hintMessage: 'For **p.m.** times after 12:59, add **12** to the hour and keep the minutes the same.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_tenths_pictograms_3d',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'y3_shapes3d_data',
+    objectiveId: 'maths.year3.geomstats.shapes_3d',
+    coversObjectives: ['maths.year3.geomstats.pictogram_tally', 'maths.year3.geomstats.shapes_3d', 'maths.year3.geomstats.hv_lines'],
+    practiceTier: 1,
+    shortLabel: 'Pictograms, Tally & 3D Shapes',
+    title: 'Reading Scaled Pictograms, Tally Gates & 3D Shape Properties',
+    patternName: 'Visual Key + Face / Edge / Vertex Count',
+    summary: 'Bridge tenths to decimals (`0.1–0.9`), multiply pictogram symbols by their key, and count faces, edges and vertices reliably.',
+    steps: [
+      {
+        shortLabel: 'Tenths',
+        label: '1. Tenths Bridge Fractions to Decimals',
+        chain: [
+          { tag: 'Fraction', label: '3/10', colour: '#2563eb' },
+          { tag: 'Words', label: '3 tenths', colour: '#7c3aed' },
+          { tag: 'Decimal', label: '0.3', note: 'first place after point', colour: '#16a34a' }
+        ],
+        explanation: 'Splitting 1 whole into **10 equal pieces** makes tenths. Counting ten tenths reaches **1 whole** (`10/10 = 1.0`).'
+      },
+      {
+        shortLabel: 'Pictograms & Tally',
+        label: '2. Always Read the Key & Crossed Tally Gates',
+        compare: [
+          { kicker: 'Pictogram Key', title: '★ = 4 items', body: 'A **half symbol** is worth **half the key** (`½★ = 2`).', example: '★★★½ = 14', colour: '#0f766e' },
+          { kicker: 'Tally Chart', title: 'Crossed Gate = 5', body: 'Count bundles of **5** first, then add single marks.', example: '2 gates + 3 = 13', colour: '#2563eb' }
+        ],
+        explanation: 'Always check the key at the bottom before adding symbols — never assume 1 picture equals 1!'
+      },
+      {
+        shortLabel: '3D Shapes & Lines',
+        label: '3. Faces, Edges, Vertices + Horizontal vs Vertical',
+        tiles: [
+          { text: 'Cube: 6F · 12E · 8V', tone: 'accent' },
+          { text: 'Sq. Pyramid: 5F · 8E · 5V', tone: 'warn' },
+          { text: 'Tri. Prism: 5F · 9E · 6V', tone: 'violet' },
+          { text: 'Cylinder: 3F · 2E · 0V', tone: 'ok' }
+        ],
+        explanation: '**Horizontal** runs flat across (horizon); **Vertical** stands straight up and down.'
+      }
+    ],
+    quiz: {
+      prompt: 'In a pictogram where **★ = 4 pupils**, how many pupils are shown by **★★½**?',
+      options: [
+        { id: '10', label: '10 pupils (4 + 4 + 2)' },
+        { id: '5', label: '5 pupils' },
+        { id: '12', label: '12 pupils' }
+      ],
+      answer: '10',
+      okMessage: 'Super reading! Two full stars (`8`) + one half star (`2`) = **10 pupils**.',
+      hintMessage: 'Each full star = `4`, so half a star = `2`. Add `4 + 4 + 2`.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_roman_tenths',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'y3_roman_tenths',
+    objectiveId: 'maths.year3.placevalue.roman',
+    coversObjectives: ['maths.year3.placevalue.roman', 'maths.year3.fractions.tenths'],
+    practiceTier: 1,
+    shortLabel: 'Roman Numerals & Tenths',
+    title: 'Reading Roman Numerals (I–C) & Tenths (0.1–0.9)',
+    patternName: 'Symbol Key + Tenths Bar Bridge',
+    summary: 'Decode additive and subtractive Roman pairs (`IV`, `IX`, `XL`, `XC`) and bridge tenths directly to decimals.',
+    steps: [
+      {
+        shortLabel: 'Roman Values',
+        label: '1. Five Key Symbols Build Every Numeral to 100',
+        tiles: [
+          { text: 'I = 1', tone: 'accent' },
+          { text: 'V = 5', tone: 'ok' },
+          { text: 'X = 10', tone: 'violet' },
+          { text: 'L = 50', tone: 'warn' },
+          { text: 'C = 100', tone: 'rose' }
+        ],
+        explanation: 'Write bigger symbols first and add them (`XVI = 16`). Put `I` or `X` before a larger symbol to **subtract** (`IV = 4`, `IX = 9`, `XL = 40`, `XC = 90`).'
+      },
+      {
+        shortLabel: 'Clock Face',
+        label: '2. Roman Clock Compass Points',
+        compare: [
+          { kicker: 'Top & Bottom', title: 'XII = 12 · VI = 6', body: 'Straight up is `XII` (12); straight down is `VI` (6).', example: 'Quarter past = III', colour: '#2563eb' },
+          { kicker: 'Left & Right', title: 'IX = 9 · III = 3', body: 'Quarter to points to `IX` (9); quarter past to `III` (3).', example: '4 = IV (not IIII)', colour: '#7c3aed' }
+        ],
+        explanation: 'Always check the short hour hand against `XII`, `III`, `VI` and `IX` first!'
+      },
+      {
+        shortLabel: 'Tenths Bridge',
+        label: '3. Tenths Sit Right After the Decimal Point',
+        chain: [
+          { tag: 'Fraction', label: '7/10', colour: '#2563eb' },
+          { tag: 'Equal Parts', label: '7 out of 10', colour: '#d97706' },
+          { tag: 'Decimal', label: '0.7', colour: '#16a34a' }
+        ],
+        explanation: 'Counting forwards in tenths goes `0.1, 0.2, … 0.9, 1.0` (`10/10 = 1 whole`).'
+      }
+    ],
+    quiz: {
+      prompt: 'Which number does **XLIV** represent?',
+      options: [
+        { id: '44', label: '44 (XL = 40 and IV = 4)' },
+        { id: '64', label: '64' },
+        { id: '46', label: '46' }
+      ],
+      answer: '44',
+      okMessage: 'Nailed it! `XL` = 40 and `IV` = 4, making **44**.',
+      hintMessage: '`X` before `L` means `50 − 10 = 40`, and `I` before `V` means `5 − 1 = 4`.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_primes_decimals_fdp',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_factors_decimals',
+    objectiveId: 'maths.year6.number.primes_factors',
+    coversObjectives: ['maths.year6.number.primes_factors', 'maths.year6.number.decimals_3dp', 'maths.year6.fdp.equiv_chain'],
+    practiceTier: 1,
+    shortLabel: 'Primes, 3 d.p. Decimals & FDP',
+    title: 'Primes, HCF/LCM, Shifting Decimals & FDP Equivalence',
+    patternName: 'Factor Lists + Place-Value Shift + Anchor Table',
+    summary: 'Spot primes fast, shift digits cleanly for `×/÷ 10, 100, 1000`, and memorise high-frequency SATs FDP chains.',
+    steps: [
+      {
+        shortLabel: 'Primes & HCF/LCM',
+        label: '1. Primes, Factors & Multiples Are Easy to Tell Apart',
+        compare: [
+          { kicker: 'Factors (Divide Into)', title: 'HCF = Biggest Shared', body: 'Factors of `12` (`1,2,3,4,6,12`) & `18` (`1,2,3,6,9,18`) → **HCF = 6**.', example: '1 is NOT prime', colour: '#2563eb' },
+          { kicker: 'Multiples (Times Tables)', title: 'LCM = First Shared', body: 'Multiples of `4` (`4,8,12…`) & `6` (`6,12…`) → **LCM = 12**.', example: '2 is the only even prime', colour: '#7c3aed' }
+        ],
+        explanation: 'Tip: check if an odd number is divisible by **3** (digits add to a multiple of 3), **5** (ends in 5) or **7**!'
+      },
+      {
+        shortLabel: 'Shift Digits',
+        label: '2. Never “Move the Point” — Shift Every Digit!',
+        chain: [
+          { tag: 'Start', label: '3.45', colour: '#2563eb' },
+          { tag: '× 100 (2 Left)', label: '345', colour: '#16a34a' },
+          { tag: '÷ 10 (1 Right)', label: '0.345', note: 'thousandths!', colour: '#d97706' }
+        ],
+        explanation: '1st digit after the point = **tenths**, 2nd = **hundredths**, 3rd = **thousandths (`0.001`)**.'
+      },
+      {
+        shortLabel: 'FDP Anchors',
+        label: '3. Memorise Key SATs FDP Chains',
+        tiles: [
+          { text: '1/8 = 0.125 = 12.5%', tone: 'accent' },
+          { text: '3/8 = 0.375 = 37.5%', tone: 'violet' },
+          { text: '1/5 = 0.2 = 20%', tone: 'ok' },
+          { text: '3/4 = 0.75 = 75%', tone: 'warn' }
+        ],
+        explanation: 'If you know `1/8 = 0.125`, multiply by `3`, `5` or `7` to unlock every eighth instantly!'
+      }
+    ],
+    quiz: {
+      prompt: 'Which decimal is equivalent to **3/8**?',
+      options: [
+        { id: '0.375', label: '0.375 (3 × 0.125)' },
+        { id: '0.38', label: '0.38' },
+        { id: '0.25', label: '0.25' }
+      ],
+      answer: '0.375',
+      okMessage: 'Sharp recall! `1/8 = 0.125`, so `3/8 = 0.375` (`37.5%`).',
+      hintMessage: 'Think `1/8 = 0.125` (half of `1/4 = 0.25`), then multiply by **3**.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_ratio_imperial',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_ratio_imperial',
+    objectiveId: 'maths.year6.measure.miles_km',
+    coversObjectives: ['maths.year6.measure.miles_km', 'maths.year6.ratio.scale_factor', 'maths.year6.measure.parallelogram'],
+    practiceTier: 1,
+    shortLabel: 'Miles/km, Scale Factors & Parallelograms',
+    title: 'SATs Ratio Scaling, 5 Miles ≈ 8 km & Parallelogram Area',
+    patternName: 'Ratio Bridge + Perpendicular Height Rule',
+    summary: 'Convert `miles ↔ km` effortlessly, enlarge similar shapes multiplicatively, and avoid the slanted-side trap.',
+    steps: [
+      {
+        shortLabel: '5 Miles ≈ 8 km',
+        label: '1. The Golden Metric–Imperial Bridge',
+        chain: [
+          { tag: 'Anchor Ratio', label: '5 miles ≈ 8 km', colour: '#2563eb' },
+          { tag: '× 3 groups', label: '15 miles ≈ 24 km', colour: '#16a34a' },
+          { tag: '× 10 groups', label: '50 miles ≈ 80 km', colour: '#7c3aed' }
+        ],
+        explanation: 'Miles are **longer** than kilometres, so the number of **km** is always **bigger** than the number of **miles**.'
+      },
+      {
+        shortLabel: 'Scale Factors',
+        label: '2. Enlargement Always Multiplies (Never Adds!)',
+        callout: {
+          label: 'Check Both Sides',
+          headline: 'If height grows from 3 cm to 9 cm, scale factor = ×3.',
+          detail: 'So a base of 5 cm enlarges to `5 × 3 = 15 cm` (not `5 + 6 = 11 cm`).',
+          colour: '#0f766e'
+        },
+        explanation: 'Divide matching side lengths (`new ÷ old`) first to reveal the scale factor.'
+      },
+      {
+        shortLabel: 'Parallelograms',
+        label: '3. Parallelogram Area = Base × Perpendicular Height',
+        compare: [
+          { kicker: 'Slide the Triangle!', title: 'Makes a Rectangle', body: 'Cut the slanted end off and move it across: area = **`b × h`**.', example: '8 × 5 = 40 cm²', colour: '#16a34a' },
+          { kicker: 'SATs Trap!', title: 'Ignore the Slant', body: 'Do **NOT** multiply by the sloped edge unless asked for perimeter.', example: 'Use right-angle h', colour: '#dc2626' }
+        ],
+        explanation: 'Look for the **dashed vertical line with the right-angle square** — that is always `h`!'
+      }
+    ],
+    quiz: {
+      prompt: 'Using **5 miles ≈ 8 km**, roughly how many kilometres is **25 miles**?',
+      options: [
+        { id: '40', label: '40 km (5 × 8 = 40)' },
+        { id: '28', label: '28 km' },
+        { id: '15', label: '15 km' }
+      ],
+      answer: '40',
+      okMessage: 'Exact! `25 ÷ 5 = 5` groups, and `5 × 8 = 40 km`.',
+      hintMessage: 'Count how many **5s** are in `25` (`5`), then multiply that by **8**.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_circles_nets_angles',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_circles_nets_angles',
+    objectiveId: 'maths.year6.geometry.circles',
+    coversObjectives: ['maths.year6.geometry.circles', 'maths.year6.geometry.angles_extra', 'maths.year6.geometry.nets_3d'],
+    practiceTier: 1,
+    shortLabel: 'Circles, 360° Angles & 3D Nets',
+    title: 'Parts of a Circle, Vertically Opposite Angles & 3D Nets',
+    patternName: 'Visual Geometry Reference + Face Counting',
+    summary: 'Master `d = 2r`, recognise equal opposite angles and full `360°` turns, and match flat nets to 3D solids.',
+    steps: [
+      {
+        shortLabel: 'Parts of a Circle',
+        label: '1. Radius, Diameter & Circumference',
+        tiles: [
+          { text: 'Radius (r): centre → edge', tone: 'ok' },
+          { text: 'Diameter (d): edge → centre → edge', tone: 'accent' },
+          { text: 'd = 2 × r', tone: 'violet' },
+          { text: 'Circumference: full outside rim', tone: 'rose' }
+        ],
+        explanation: 'A **diameter** MUST pass straight through the centre dot — and it is always **double the radius**.'
+      },
+      {
+        shortLabel: 'Angles Rules',
+        label: '2. Crossing Lines & Full Turns',
+        compare: [
+          { kicker: 'X Crossing Lines', title: 'Vertically Opposite = Equal', body: 'Angles directly across the crossing point always match.', example: '68° opposite 68°', colour: '#2563eb' },
+          { kicker: 'Full Circle', title: 'Around a Point = 360°', body: 'Add known angles, then subtract from **`360°`**.', example: '360 − (120 + 110) = 130°', colour: '#7c3aed' }
+        ],
+        explanation: 'Quick check: straight line = **`180°`**, triangle = **`180°`**, quadrilateral = **`360°`**, around a point = **`360°`**.'
+      },
+      {
+        shortLabel: '3D Nets',
+        label: '3. Fold Any Net Mentally by Counting Face Shapes',
+        tiles: [
+          { text: 'Cube: 6 squares', tone: 'accent' },
+          { text: 'Cuboid: 6 rectangles (3 pairs)', tone: 'ok' },
+          { text: 'Sq. Pyramid: 1 square + 4 triangles', tone: 'warn' },
+          { text: 'Tri. Prism: 2 triangles + 3 rectangles', tone: 'violet' }
+        ],
+        explanation: 'Always check the **two end shapes** — prisms keep two matching ends joined by rectangles!'
+      }
+    ],
+    quiz: {
+      prompt: 'A circle has a **diameter of 18 cm**. What is its **radius**?',
+      options: [
+        { id: '9', label: '9 cm (half of 18)' },
+        { id: '36', label: '36 cm' },
+        { id: '18', label: '18 cm' }
+      ],
+      answer: '9',
+      okMessage: 'Spot on! Radius is half the diameter: `18 ÷ 2 = 9 cm`.',
+      hintMessage: 'Remember **`d = 2 × r`**, so to find the radius, **halve** the diameter.'
+    }
   })
 ];
