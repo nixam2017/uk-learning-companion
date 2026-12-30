@@ -184,16 +184,12 @@ export function renderEvaluateView({
         const lessons = listAvailableLessons(registry, yg);
         if (!lessons.length) return '';
         return `
-          <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+          <div class="card" style="padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <strong style="font-size:1rem;">Visual Concept Toolkit (${escapeHTML(yg.toUpperCase())})</strong>
-              <div class="brand-sub">Explore interactive visual models before practising or after reviewing gaps.</div>
+              <strong style="font-size:1rem;">📖 Visual Guides Library (${lessons.length} Interactive Guides · ${escapeHTML(yg.toUpperCase())})</strong>
+              <div class="brand-sub">Browse animated visual models organised cleanly by subject and topic before practising or after reviewing gaps.</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${lessons.map(l => `
-                <button class="btn btn-sm" data-open-lesson="${escapeHTML(l.objectiveId)}">📖 ${escapeHTML(l.shortLabel || l.title)}</button>
-              `).join('')}
-            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-open-guides="all">Open Guides Library →</button>
           </div>
         `;
       })()}

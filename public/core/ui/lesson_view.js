@@ -5,6 +5,17 @@
 
 import { escapeHTML, formatInlineHTML } from './standard_renderers.js';
 
+export function findConceptLessonById(registry, lessonId, yearGroup = null) {
+  if (!registry || !lessonId) return null;
+  for (const m of registry.listModules()) {
+    if (typeof m.listConceptLessons === 'function') {
+      const found = m.listConceptLessons(yearGroup).find(l => l.id === lessonId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 export function findConceptLesson(registry, objectiveId) {
   if (!registry || !objectiveId) return null;
   const obj = registry.curriculum.getObjective(objectiveId);
@@ -59,7 +70,10 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
   const stepIdx = Math.max(0, Math.min(lessonState.stepIdx || 0, totalTabs - 1));
   const isTryStep = hasTryIt && stepIdx === steps.length;
   const currentStep = !isTryStep ? steps[stepIdx] : null;
-  const allLessons = listAvailableLessons(registry, yearGroup);
+  const sameModuleLessons = listAvailableLessons(registry, yearGroup)
+    .filter(l => l.moduleId === lesson.moduleId);
+  const activeMod = registry.getModule(lesson.moduleId);
+  const backLabel = lessonState.returnScreen === 'guides' ? '← Back to Guides' : '← Back';
 
   const tabsHTML = [
     ...steps.map((s, i) => `
@@ -133,7 +147,7 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
     <section style="display:flex;flex-direction:column;gap:16px;">
       <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <button class="btn btn-sm" id="lesson-back-btn">← Back</button>
+          <button class="btn btn-sm" id="lesson-back-btn">${backLabel}</button>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="pill pill-accent">${formatInlineHTML(lesson.patternName)}</span>
             ${lesson.keyReference ? `<span class="pill">${formatInlineHTML(lesson.keyReference)}</span>` : ''}
@@ -151,18 +165,27 @@ export function renderLessonView({ lessonState, registry, yearGroup }) {
         ${navRowHTML}
       </div>
 
-      ${allLessons.length > 1 ? `
-        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <strong style="font-size:0.95rem;">More Visual Concept Lessons (${escapeHTML(yearGroup.toUpperCase())})</strong>
+      <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:0.95rem;">More ${escapeHTML(activeMod?.title || '')} Guides (${ygLabel(yearGroup)})</strong>
+          <button type="button" class="btn btn-sm" data-open-guides="${escapeHTML(lesson.moduleId || 'all')}">
+            📖 Browse Full Guide Library →
+          </button>
+        </div>
+        ${sameModuleLessons.length > 1 ? `
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${allLessons.map(l => `
-              <button class="btn btn-sm ${l.id === lesson.id ? 'btn-primary' : ''}" data-open-lesson="${escapeHTML(l.objectiveId)}">
+            ${sameModuleLessons.map(l => `
+              <button type="button" class="btn btn-sm ${l.id === lesson.id ? 'btn-primary' : ''}" data-open-lesson-id="${escapeHTML(l.id)}" data-open-lesson-module="${escapeHTML(l.moduleId)}">
                 📖 ${escapeHTML(l.shortLabel || l.title)}
               </button>
             `).join('')}
           </div>
-        </div>
-      ` : ''}
+        ` : ''}
+      </div>
     </section>
   `;
+}
+
+function ygLabel(yearGroup) {
+  return yearGroup === 'year6' ? 'Year 6' : 'Year 3';
 }

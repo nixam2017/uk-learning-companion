@@ -173,14 +173,19 @@ export function renderHomeScreen({
       <!-- Calm Secondary Path -->
       <div class="card today-secondary-card">
         <div>
-          <strong style="font-size:1.02rem;">Want to pick a subject yourself?</strong>
+          <strong style="font-size:1.02rem;">Want to pick a subject or learn a rule first?</strong>
           <div class="brand-sub">
-            Browse Maths, Reading, Grammar &amp; Spelling, Writing, Science, History, Geography &amp; Computing with visual story guides.
+            Browse all 8 subjects or open our topic-by-topic animated Visual Guides library.
           </div>
         </div>
-        <button type="button" class="btn" data-kid-nav="explore">
-          🗺️ Browse All Subjects →
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" data-open-guides="all">
+            📖 Visual Guides →
+          </button>
+          <button type="button" class="btn" data-kid-nav="explore">
+            🗺️ Browse All Subjects →
+          </button>
+        </div>
       </div>
     </section>
   `;

@@ -184,8 +184,8 @@ test('spelling test studio modes, letter diff, SATs Paper 2 mock, lessons, print
   // Concept lessons & interactive checks
   const lessonsY3 = spagModule.listConceptLessons('year3');
   const lessonsY6 = spagModule.listConceptLessons('year6');
-  assert.equal(lessonsY3.length, 2);
-  assert.equal(lessonsY6.length, 2);
+  assert.equal(lessonsY3.length, 6);
+  assert.equal(lessonsY6.length, 6);
   for (const l of [...lessonsY3, ...lessonsY6]) {
     assert.ok(l.steps.length >= 3);
     assert.ok(l.steps.every(s => s.renderVisual().length > 20));

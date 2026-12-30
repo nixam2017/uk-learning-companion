@@ -82,7 +82,7 @@ test('3-Level Study Area UI, Core separation, Stage & Print work across all 5 St
     registry
   });
   assert.match(historySubjectHTML, /← All Subjects/);
-  assert.match(historySubjectHTML, /Interactive Visual Lessons:/);
+  assert.match(historySubjectHTML, /data-open-guides="history"/);
   assert.match(historySubjectHTML, /Stone Age to Iron Age/);
   assert.match(historySubjectHTML, /data-open-study-unit="hist_y3_romans"/);
   assert.match(historySubjectHTML, /Explore &amp; Learn →/);

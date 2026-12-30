@@ -145,8 +145,8 @@ test('Every objective in History, Geography, Computing & English Writing generat
     assert.ok(mod.listConceptLessons('year3').length >= minLessons, `${mod.id} missing year3 lessons`);
     assert.ok(mod.listConceptLessons('year6').length >= minLessons, `${mod.id} missing year6 lessons`);
     if (mod.id === 'computing') {
-      assert.equal(mod.listConceptLessons('year3').length, 2, 'computing Y3 should expose strictly 2 Y3 lessons');
-      assert.equal(mod.listConceptLessons('year6').length, 2, 'computing Y6 should expose strictly 2 Y6 lessons');
+      assert.equal(mod.listConceptLessons('year3').length, 5, 'computing Y3 should expose all 5 Y3 topic guides');
+      assert.equal(mod.listConceptLessons('year6').length, 5, 'computing Y6 should expose all 5 Y6 topic guides');
       for (const yg of ['year3', 'year6']) {
         const mcqs = mod.getStudyUnits(yg).flatMap(u => u.questions).filter(q => q.interactionMode === 'mcq');
         const counts = { A: 0, B: 0, C: 0, D: 0 };

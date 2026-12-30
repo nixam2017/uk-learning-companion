@@ -52,6 +52,8 @@ export function renderExploreDirectoryHTML({ workspace, profile, registry, now =
   const allModules = registry.listModules().filter(m => !hiddenSet.has(m.id));
   const coreModules = allModules.filter(m => getRole(m) === 'core');
   const studyModules = allModules.filter(m => getRole(m) !== 'core');
+  const totalGuides = listAvailableLessons(registry, yg)
+    .filter(l => !hiddenSet.has(l.moduleId)).length;
 
   return `
     <div style="display:flex;flex-direction:column;gap:22px;">
@@ -59,9 +61,12 @@ export function renderExploreDirectoryHTML({ workspace, profile, registry, now =
         <div>
           <span class="pill pill-accent">${yg === 'year6' ? 'Year 6 · Upper KS2' : 'Year 3 · Lower KS2'}</span>
           <h2 style="margin:6px 0 4px;font-size:1.3rem;">Pick a Subject to Learn &amp; Play</h2>
-          <div class="brand-sub">Tap any subject below to explore its topics, visual lessons, and Easy / Medium / Challenge games.</div>
+          <div class="brand-sub">Tap any subject below to explore its topics, Easy / Medium / Challenge games, or open our full Guide library.</div>
         </div>
-        <button type="button" class="btn btn-sm" data-kid-nav="today">← Back to Today</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${totalGuides ? `<button type="button" class="btn btn-sm btn-primary" data-open-guides="all">📖 Visual Guides (${totalGuides}) →</button>` : ''}
+          <button type="button" class="btn btn-sm" data-kid-nav="today">← Back to Today</button>
+        </div>
       </div>
 
       ${coreModules.length ? `
@@ -181,11 +186,13 @@ export function renderExploreSubjectScreen({ subjectId, workspace, profile, regi
         </div>
 
         ${lessons.length ? `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-            <span class="brand-sub" style="font-weight:700;">Interactive Visual Lessons:</span>
-            ${lessons.map(l => `
-              <button type="button" class="btn btn-sm" data-open-lesson="${escapeHTML(l.objectiveId)}">🎬 ${escapeHTML(l.shortLabel || l.title)}</button>
-            `).join('')}
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="brand-sub">
+              <strong>📖 ${lessons.length} Animated Visual Guide${lessons.length === 1 ? '' : 's'}</strong> organised by topic — step-by-step models, memory hooks &amp; quick checks.
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-open-guides="${escapeHTML(mod.id)}" style="background:${escapeHTML(accent)};border-color:${escapeHTML(accent)};">
+              📖 View ${escapeHTML(mod.title)} Guides (${lessons.length}) →
+            </button>
           </div>
         ` : ''}
       </div>

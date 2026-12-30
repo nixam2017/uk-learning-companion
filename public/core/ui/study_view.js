@@ -216,11 +216,13 @@ export function renderStudySubjectScreen({ subjectId, workspace, profile, regist
         </div>
 
         ${lessons.length ? `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-            <span class="brand-sub" style="font-weight:700;">Interactive Visual Lessons:</span>
-            ${lessons.map(l => `
-              <button class="btn btn-sm" data-open-lesson="${escapeHTML(l.objectiveId)}">🎬 ${escapeHTML(l.shortLabel || l.title)}</button>
-            `).join('')}
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="brand-sub">
+              <strong>📖 ${lessons.length} Animated Visual Guide${lessons.length === 1 ? '' : 's'}</strong> covering every ${yg === 'year6' ? 'Year 6' : 'Year 3'} ${escapeHTML(mod.title)} topic.
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-open-guides="${escapeHTML(mod.id)}" style="background:${escapeHTML(mod.accentColor || '#0284c7')};border-color:${escapeHTML(mod.accentColor || '#0284c7')};">
+              📖 View ${escapeHTML(mod.title)} Guides (${lessons.length}) →
+            </button>
           </div>
         ` : ''}
       </div>

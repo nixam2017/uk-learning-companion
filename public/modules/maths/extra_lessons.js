@@ -1,0 +1,541 @@
+/**
+ * Comprehensive Topic Visual Guides for Year 3 & Year 6 Mathematics (missing topics beyond the 5 CPA prototypes).
+ * Uses shared declarative visual flow builder (`lesson_engine.js`).
+ */
+
+import { buildVisualLesson } from '../shared/lesson_engine.js';
+
+export const EXTRA_MATHS_LESSONS = [
+  // --- Year 3 ---
+  buildVisualLesson({
+    id: 'lesson_y3_fractions',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'fractions',
+    objectiveId: 'maths.year3.fractions.of_quantity',
+    coversObjectives: ['maths.year3.fractions.unit_line', 'maths.year3.fractions.same_den', 'maths.year3.fractions.of_quantity'],
+    practiceTier: 2,
+    shortLabel: 'Fractions of Quantities & Number Lines',
+    title: 'How to Share Whole Amounts Into Equal Fraction Parts',
+    patternName: 'Bar Sharing Model',
+    keyReference: 'UK NC Year 3 · Fractions',
+    summary: 'Divide by the bottom number (denominator) to find 1 equal part, then multiply by the top number (numerator)!',
+    steps: [
+      {
+        shortLabel: 'Bottom = Equal Parts',
+        label: '1. What the Denominator & Numerator Tell You',
+        tiles: [
+          { text: '3', tone: 'accent', sub: 'Numerator (parts wanted)' },
+          { text: '—', tone: 'plain' },
+          { text: '4', tone: 'violet', sub: 'Denominator (equal parts)' }
+        ],
+        explanation: 'To find **3/4 of 24**, first split **24** into **4 equal groups** (denominator), then take **3** of those groups (numerator).'
+      },
+      {
+        shortLabel: 'Divide First',
+        label: '2. Step 1: Divide by the Bottom Number (24 ÷ 4 = 6)',
+        chain: [
+          { tag: 'Whole', label: '24', colour: '#2563eb' },
+          { tag: '÷ 4 equal parts', label: '6 | 6 | 6 | 6', note: 'Each 1/4 = 6', colour: '#7c3aed' },
+          { tag: '× 3 parts', label: '18', note: '6 + 6 + 6 = 18', colour: '#16a34a' }
+        ],
+        explanation: 'Each quarter bar holds **6**. Adding 3 bars together gives **3 × 6 = 18**.'
+      },
+      {
+        shortLabel: 'Same Denominator',
+        label: '3. Adding Same-Denominator Fractions',
+        tiles: [
+          { text: '2/7', tone: 'accent' },
+          { text: '+', tone: 'plain' },
+          { text: '3/7', tone: 'accent' },
+          { text: '=', tone: 'plain' },
+          { text: '5/7', tone: 'ok', sub: 'Keep denominator 7!' }
+        ],
+        explanation: 'Because the slice size (**sevenths**) stays the same, only add the top numbers (`2 + 3 = 5`). Never add denominators!'
+      }
+    ],
+    quiz: {
+      prompt: 'Find **2/5 of 35**. Remember: divide by 5 first, then multiply by 2!',
+      options: [
+        { id: '14', label: '14 (because 35 ÷ 5 = 7, then 7 × 2 = 14)' },
+        { id: '7', label: '7 (that is 1/5, not 2/5)' },
+        { id: '10', label: '10 (35 − 25)' }
+      ],
+      answer: '14',
+      okMessage: 'Spot on! 1/5 of 35 is 7, so 2/5 of 35 is **14**.',
+      hintMessage: 'Divide **35** into **5 equal parts** (7 each), then count **2** of those parts.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_placevalue',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'placevalue',
+    objectiveId: 'maths.year3.placevalue.compare_1000',
+    coversObjectives: ['maths.year3.placevalue.blocks', 'maths.year3.placevalue.shifts', 'maths.year3.placevalue.compare_1000'],
+    practiceTier: 2,
+    shortLabel: 'Hundreds, Tens, Ones & Comparing',
+    title: 'Reading & Comparing 3-Digit Numbers up to 1,000',
+    patternName: 'Place-Value Column Ladder',
+    keyReference: 'UK NC Year 3 · Place Value',
+    summary: 'Always compare from the biggest column on the left (Hundreds → Tens → Ones), and remember 10/100 more or less changes just one column unless carrying.',
+    steps: [
+      {
+        shortLabel: 'Column Worth',
+        label: '1. Every Digit’s Value Depends on Its Column',
+        tiles: [
+          { text: '4', tone: 'violet', sub: 'Hundreds = 400' },
+          { text: '0', tone: 'warn', sub: 'Tens = 0 (placeholder!)' },
+          { text: '7', tone: 'ok', sub: 'Ones = 7' }
+        ],
+        explanation: 'Zero in the Tens column holds the space open so the `4` stays worth **400**, not **40**!'
+      },
+      {
+        shortLabel: 'Compare Left→Right',
+        label: '2. Comparing `548` vs `584`',
+        compare: [
+          { kicker: 'Hundreds Tie', title: '500 = 500', body: 'Both numbers start with `5` Hundreds, so step right to the Tens column.', example: 'Next: check Tens', colour: '#2563eb' },
+          { kicker: 'Tens Decides!', title: '40 < 80', body: '4 Tens is smaller than 8 Tens, so **`548 < 584`**.', example: '548 < 584', colour: '#16a34a' }
+        ],
+        explanation: 'The wide mouth of `<` or `>` always opens towards the **bigger** number.'
+      },
+      {
+        shortLabel: '10 & 100 Shifts',
+        label: '3. Jumping ±10 or ±100 Across Boundaries',
+        chain: [
+          { tag: 'Start', label: '395', colour: '#2563eb' },
+          { tag: '+ 10', label: '405', note: '9 T + 1 T = 10 T → +1 H!', colour: '#d97706' },
+          { tag: '+ 100', label: '505', note: 'Hundreds jumps 4 → 5', colour: '#16a34a' }
+        ],
+        explanation: 'When adding `10` pushes Tens past `9`, trade `10 Tens` for **`1 Hundred`**!'
+      }
+    ],
+    quiz: {
+      prompt: 'Which comparison is true?',
+      options: [
+        { id: 'a', label: '609 > 690' },
+        { id: 'b', label: '609 < 690' },
+        { id: 'c', label: '609 = 690' }
+      ],
+      answer: 'b',
+      okMessage: 'Exact! Both have 6 Hundreds, and **0 Tens < 9 Tens**, so `609 < 690`.',
+      hintMessage: 'Check the **Tens** digit in both numbers: `0` vs `9`.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_measure',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'measure',
+    objectiveId: 'maths.year3.measure.perimeter_grid',
+    coversObjectives: ['maths.year3.measure.perimeter_grid', 'maths.year3.measure.conversions'],
+    practiceTier: 2,
+    shortLabel: 'Metric Units & Perimeter Walk',
+    title: 'Converting mm, cm, m and Walking the Perimeter',
+    patternName: 'Metric Conversion Ladder',
+    keyReference: 'UK NC Year 3 · Measurement',
+    summary: 'Perimeter is the total distance ALL the way around the outside edge of a 2D shape. Convert mixed units to the same unit first!',
+    steps: [
+      {
+        shortLabel: 'Metric Steps',
+        label: '1. Know the Three Key Length Jumps',
+        chain: [
+          { tag: 'Tiny', label: 'mm', note: '10 mm = 1 cm', colour: '#7c3aed' },
+          { tag: 'Ruler', label: 'cm', note: '100 cm = 1 m', colour: '#2563eb' },
+          { tag: 'Long', label: 'm', note: '1,000 m = 1 km', colour: '#16a34a' }
+        ],
+        explanation: '“**cent**” means **100** (like century), so **`1 m = 100 cm`**. “**milli**” means **1,000**, so **`1 km = 1,000 m`** and **`1 cm = 10 mm`**.'
+      },
+      {
+        shortLabel: 'Perimeter Rule',
+        label: '2. Perimeter = Walk ALL 4 Sides',
+        tiles: [
+          { text: '7 cm', tone: 'accent', sub: 'Top' },
+          { text: '+', tone: 'plain' },
+          { text: '3 cm', tone: 'violet', sub: 'Right' },
+          { text: '+', tone: 'plain' },
+          { text: '7 cm', tone: 'accent', sub: 'Bottom' },
+          { text: '+', tone: 'plain' },
+          { text: '3 cm', tone: 'violet', sub: 'Left' },
+          { text: '=', tone: 'plain' },
+          { text: '20 cm', tone: 'ok' }
+        ],
+        explanation: 'Opposite sides of a rectangle match! Add `length + width` (`10 cm`), then **double it** (`20 cm`).'
+      },
+      {
+        shortLabel: 'Convert First',
+        label: '3. Watch Out for Mixed Units!',
+        callout: {
+          label: 'Common Trap',
+          headline: '1 m 35 cm = 135 cm',
+          detail: 'Never add `1 + 35`! Turn `1 m` into `100 cm` first, then add `35 cm` → **`135 cm`**.',
+          colour: '#d97706'
+        },
+        explanation: 'Always change metres and centimetres into the **same unit** before adding or comparing.'
+      }
+    ],
+    quiz: {
+      prompt: 'A rectangular garden bed is **6 m long** and **4 m wide**. What is its perimeter?',
+      options: [
+        { id: '10', label: '10 m (only two sides added)' },
+        { id: '20', label: '20 m (6 + 4 + 6 + 4)' },
+        { id: '24', label: '24 m (that is area: 6 × 4)' }
+      ],
+      answer: '20',
+      okMessage: 'Spot on! Walk all 4 edges: `6 + 4 + 6 + 4 = 20 m`.',
+      hintMessage: 'Remember to include **all four** edges of the rectangle, not just two!'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_timemoney',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'timemoney',
+    objectiveId: 'maths.year3.timemoney.coins',
+    coversObjectives: ['maths.year3.timemoney.clock_5min', 'maths.year3.timemoney.clock_1min', 'maths.year3.timemoney.coins'],
+    practiceTier: 2,
+    shortLabel: 'UK Money (£ & p) & Clock Reading',
+    title: 'Counting Change in £/p & Telling Time to the Minute',
+    patternName: 'Counting-On & Minute Ring',
+    keyReference: 'UK NC Year 3 · Time & Money',
+    summary: 'Remember £1 = 100p and 1 hour = 60 minutes. Bridge up to the next pound or next hour to find change and duration cleanly!',
+    steps: [
+      {
+        shortLabel: '£1 = 100p',
+        label: '1. Find Change by Counting Up From the Price',
+        chain: [
+          { tag: 'Cost', label: '£2.35', colour: '#2563eb' },
+          { tag: '+ 65p', label: '£3.00', note: 'Bridge to next £', colour: '#d97706' },
+          { tag: '+ £2.00', label: '£5.00', note: 'Total change = £2.65', colour: '#16a34a' }
+        ],
+        explanation: 'Paying with a **£5 note** for **£2.35**? Jump up `65p` to £3.00, then `£2` to £5.00 → **`£2.65` change**!'
+      },
+      {
+        shortLabel: 'Past vs To',
+        label: '2. Reading the Minute Hand Around 60 Minutes',
+        compare: [
+          { kicker: 'Right Half (1–30 mins)', title: 'Minutes PAST', body: 'When the big hand sits on `1–6`, count forwards in 5s (`:15` = quarter past).', example: '4:20 = 20 past 4', colour: '#2563eb' },
+          { kicker: 'Left Half (31–59 mins)', title: 'Minutes TO next hour', body: 'Count how many minutes remain to reach **60** (`:45` = quarter to the next hour).', example: '4:45 = quarter to 5', colour: '#7c3aed' }
+        ],
+        explanation: 'Notice there are **5 minute ticks** between each clock number (`12 × 5 = 60 minutes`).'
+      },
+      {
+        shortLabel: '60-Min Bridge',
+        label: '3. Watch Out: Hours Have 60 Minutes (Not 100!)',
+        callout: {
+          label: 'Golden Reminder',
+          headline: '09:45 + 30 min = 10:15 (NOT 09:75!)',
+          detail: 'Add `15 min` to hit `10:00`, then add the remaining `15 min` → **`10:15`**.',
+          colour: '#16a34a'
+        },
+        explanation: 'Splitting time jumps across the hour mark keeps minute calculations error-free.'
+      }
+    ],
+    quiz: {
+      prompt: 'You buy a £3.60 book and pay with a **£5 note**. How much change do you get?',
+      options: [
+        { id: '140', label: '£1.40' },
+        { id: '240', label: '£2.40' },
+        { id: '160', label: '£1.60' }
+      ],
+      answer: '140',
+      okMessage: 'Brilliantly done! Jump `+40p` to £4.00, then `+£1` to £5.00 → **£1.40**.',
+      hintMessage: 'Count up from **£3.60** to **£4.00** first (`40p`), then up to **£5.00**.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y3_geomstats',
+    moduleId: 'maths',
+    yearGroup: 'year3',
+    topicId: 'geomstats',
+    objectiveId: 'maths.year3.geomstats.angles',
+    coversObjectives: ['maths.year3.geomstats.angles', 'maths.year3.geomstats.bar_chart', 'maths.year3.geomstats.lines'],
+    practiceTier: 2,
+    shortLabel: 'Angles, Lines & Bar Charts',
+    title: 'Right, Acute & Obtuse Angles + Parallel Lines & Bar Scales',
+    patternName: 'Corner Square & Line Pairs',
+    keyReference: 'UK NC Year 3 · Geometry & Statistics',
+    summary: 'Compare every angle against a square corner (90° right angle). Always check the step size on a bar chart axis before reading values!',
+    steps: [
+      {
+        shortLabel: 'Angle Trio',
+        label: '1. Compare Any Turn Against a Right Angle (`90°`)',
+        tiles: [
+          { text: 'Acute', tone: 'ok', sub: 'Smaller than 90°' },
+          { text: 'Right (∟)', tone: 'accent', sub: 'Exact square corner 90°' },
+          { text: 'Obtuse', tone: 'warn', sub: 'Between 90° and 180°' }
+        ],
+        explanation: 'Test with the **corner of a book**: smaller = **acute**, exact match = **right angle**, wider = **obtuse**!'
+      },
+      {
+        shortLabel: 'Line Pairs',
+        label: '2. Parallel vs Perpendicular Lines',
+        compare: [
+          { kicker: 'Never Meet', title: 'Parallel Lines (‖)', body: 'Stay the **exact same distance** apart forever, like railway tracks.', example: 'Top & bottom of a door', colour: '#2563eb' },
+          { kicker: 'Meet at 90°', title: 'Perpendicular Lines (⊥)', body: 'Cross or meet to form an **exact right angle (`90°`)**.', example: 'Corner of a book', colour: '#7c3aed' }
+        ],
+        explanation: 'Think of the two **`ll`s in para`ll`el** — they run straight side by side and never touch!'
+      },
+      {
+        shortLabel: 'Bar Scales',
+        label: '3. Check the Axis Step Before Reading Charts',
+        callout: {
+          label: 'Chart Detective',
+          headline: 'Halfway between 4 and 6 = 5!',
+          detail: 'If a bar chart counts `0, 2, 4, 6, 8...`, each line jumps by **2** (not 1). Halfway between two ticks sits in the middle.',
+          colour: '#0f766e'
+        },
+        explanation: 'Always read the axis numbers **first** before finding totals or differences.'
+      }
+    ],
+    quiz: {
+      prompt: 'An angle measures **125°**. What type of angle is it?',
+      options: [
+        { id: 'acute', label: 'Acute (less than 90°)' },
+        { id: 'right', label: 'Right angle (exact 90°)' },
+        { id: 'obtuse', label: 'Obtuse (between 90° and 180°)' }
+      ],
+      answer: 'obtuse',
+      okMessage: 'Exact! `125°` is larger than a right angle (`90°`) and smaller than a straight line (`180°`), so it is **obtuse**.',
+      hintMessage: 'Is `125°` smaller than `90°`, equal to `90°`, or larger than `90°`?'
+    }
+  }),
+
+  // --- Year 6 ---
+  buildVisualLesson({
+    id: 'lesson_y6_bidmas',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_bidmas',
+    objectiveId: 'maths.year6.bidmas.core',
+    coversObjectives: ['maths.year6.bidmas.negatives_rounding', 'maths.year6.bidmas.core', 'maths.year6.bidmas.brackets_indices'],
+    practiceTier: 2,
+    shortLabel: 'BIDMAS Order, Negatives & Rounding',
+    title: 'BIDMAS Pyramid & Crossing Zero With Negative Numbers',
+    patternName: 'Order-of-Operations Pyramid',
+    keyReference: 'KS2 SATs Paper 1 · BIDMAS & Number',
+    summary: 'Follow Brackets → Indices → Division/Multiplication (left to right) → Addition/Subtraction (left to right), never strictly left to right!',
+    steps: [
+      {
+        shortLabel: 'BIDMAS Order',
+        label: '1. The Order Pyramid (`D & M` tie; `A & S` tie)',
+        tiles: [
+          { text: 'B', tone: 'violet', sub: 'Brackets ()' },
+          { text: 'I', tone: 'accent', sub: 'Indices (x²)' },
+          { text: 'DM', tone: 'warn', sub: 'Divide & Mult (L→R)' },
+          { text: 'AS', tone: 'ok', sub: 'Add & Sub (L→R)' }
+        ],
+        explanation: 'Solve **Division and Multiplication** in the order they appear left-to-right, then **Addition and Subtraction** left-to-right.'
+      },
+      {
+        shortLabel: 'Worked Example',
+        label: '2. Why `3 + 4 × 5 = 23` (Not `35`!)',
+        chain: [
+          { tag: 'Expression', label: '3 + 4 × 5', colour: '#2563eb' },
+          { tag: 'Multiply First', label: '3 + 20', note: '4 × 5 = 20', colour: '#d97706' },
+          { tag: 'Add Last', label: '23', colour: '#16a34a' }
+        ],
+        explanation: 'Multiplication outranks addition unless brackets force `(3 + 4) × 5 = 35`.'
+      },
+      {
+        shortLabel: 'Zero Bridge',
+        label: '3. Crossing Zero on a Temperature Line',
+        tiles: [
+          { text: '-6°C', tone: 'accent' },
+          { text: '+6°C →', tone: 'plain' },
+          { text: '0°C', tone: 'warn', sub: 'Zero bridge' },
+          { text: '+4°C →', tone: 'plain' },
+          { text: '+4°C', tone: 'ok', sub: 'Total rise = 10°C' }
+        ],
+        explanation: 'The gap between `-6` and `+4` is **`6 + 4 = 10`**, NOT `6 − 4`!'
+      }
+    ],
+    quiz: {
+      prompt: 'Evaluate `20 − 3 × 4` using BIDMAS.',
+      options: [
+        { id: '68', label: '68 ((20 − 3) × 4)' },
+        { id: '8', label: '8 (multiply 3 × 4 = 12 first, then 20 − 12)' },
+        { id: '13', label: '13 (20 − 7)' }
+      ],
+      answer: '8',
+      okMessage: 'Spot on! `3 × 4 = 12`, then `20 − 12 = 8`.',
+      hintMessage: 'Check BIDMAS: which comes first — subtraction or multiplication?'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_algebra',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_algebra',
+    objectiveId: 'maths.year6.algebra.equations',
+    coversObjectives: ['maths.year6.algebra.sequences', 'maths.year6.algebra.equations', 'maths.year6.algebra.formulae'],
+    practiceTier: 2,
+    shortLabel: 'Algebra, Equations & Sequences',
+    title: 'Solving Equations by Reversing the Function Machine',
+    patternName: 'Inverse Balance Machine',
+    keyReference: 'KS2 SATs · Algebra',
+    summary: 'An equation works like a balanced scale: undo the last operation first using the inverse (+ ↔ −, × ↔ ÷) on BOTH sides.',
+    steps: [
+      {
+        shortLabel: 'Forward Machine',
+        label: '1. Read `3n + 5 = 20` as a Two-Step Machine',
+        chain: [
+          { tag: 'Unknown', label: 'n', colour: '#7c3aed' },
+          { tag: 'Step 1', label: '× 3', colour: '#2563eb' },
+          { tag: 'Step 2', label: '+ 5', colour: '#d97706' },
+          { tag: 'Output', label: '20', colour: '#16a34a' }
+        ],
+        explanation: 'Remember `3n` means **`3 × n`** (we hide the `×` sign so it doesn’t look like the letter `x`).'
+      },
+      {
+        shortLabel: 'Run Backwards',
+        label: '2. Reverse Every Step From Output Back to `n`',
+        chain: [
+          { tag: 'Start', label: '20', colour: '#16a34a' },
+          { tag: 'Undo +5', label: '15', note: '20 − 5 = 15', colour: '#d97706' },
+          { tag: 'Undo ×3', label: 'n = 5', note: '15 ÷ 3 = 5', colour: '#7c3aed' }
+        ],
+        explanation: 'Substitute back to check: **`3 × 5 + 5 = 15 + 5 = 20`** ✓!'
+      },
+      {
+        shortLabel: 'nth Term Trick',
+        label: '3. Linear Sequences (`4, 7, 10, 13…`)',
+        callout: {
+          label: 'Jump Rule',
+          headline: 'Step is +3 → starts with 3n → 3n + 1',
+          detail: 'Compare `3n` (`3, 6, 9, 12`) to our sequence (`4, 7, 10, 13`). Every term is **`+1` higher**, so the rule is **`3n + 1`**!',
+          colour: '#2563eb'
+        },
+        explanation: 'Always check your rule on the **3rd or 4th term** to verify it works.'
+      }
+    ],
+    quiz: {
+      prompt: 'Solve **`4x − 3 = 17`** by running the machine backwards.',
+      options: [
+        { id: '5', label: 'x = 5 (17 + 3 = 20, then 20 ÷ 4 = 5)' },
+        { id: '3.5', label: 'x = 3.5 (17 − 3 = 14, then 14 ÷ 4)' },
+        { id: '8', label: 'x = 8' }
+      ],
+      answer: '5',
+      okMessage: 'Exact! Undo `− 3` (`+ 3` → 20), then undo `× 4` (`÷ 4` → **5**). Check: `4(5) − 3 = 17`.',
+      hintMessage: 'Undo the **`− 3`** first by **adding 3** to 17.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_geometry',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_geometry',
+    objectiveId: 'maths.year6.geometry.area_volume',
+    coversObjectives: ['maths.year6.geometry.angles', 'maths.year6.geometry.coords_4quad', 'maths.year6.geometry.area_volume'],
+    practiceTier: 2,
+    shortLabel: 'Angles, Triangle Area & 4 Quadrants',
+    title: 'Key Angle Rules, Triangle Area (`½ × b × h`) & Coordinates',
+    patternName: 'Half-Rectangle & Angle Facts',
+    keyReference: 'KS2 SATs · Geometry & Position',
+    summary: 'Every triangle is half of a rectangle (`½ × base × height`). Coordinates always travel **along the corridor (x), then up/down the stairs (y)**.',
+    steps: [
+      {
+        shortLabel: '4 Angle Facts',
+        label: '1. Four Essential SATs Angle Totals',
+        tiles: [
+          { text: '180°', tone: 'accent', sub: 'Straight line' },
+          { text: '180°', tone: 'ok', sub: 'Inside a triangle' },
+          { text: '360°', tone: 'violet', sub: 'Full turn / quadrilateral' },
+          { text: 'Equal', tone: 'warn', sub: 'Vertically opposite' }
+        ],
+        explanation: 'Use the straight-line rule and triangle sum (`180°`) step by step to unlock missing angles in reasoning puzzles.'
+      },
+      {
+        shortLabel: 'Triangle Area',
+        label: '2. Why Triangle Area = `½ × base × perpendicular height`',
+        compare: [
+          { kicker: 'Rectangle', title: 'base × height', body: 'A rectangle of `8 cm × 5 cm` holds `40 cm²`.', example: '8 × 5 = 40 cm²', colour: '#2563eb' },
+          { kicker: 'Half It!', title: 'Triangle = ½ × b × h', body: 'Ignore slanted side lengths! Use the vertical right-angle height.', example: '½ × 8 × 5 = 20 cm²', colour: '#16a34a' }
+        ],
+        explanation: 'For volume of a cuboid, multiply **`length × width × height`** (units `cm³`).'
+      },
+      {
+        shortLabel: '4 Quadrants',
+        label: '3. Plotting `(x, y)` Across Positive & Negative Axes',
+        callout: {
+          label: 'Direction Rule',
+          headline: '(−3, 4) → 3 LEFT, then 4 UP',
+          detail: 'First number (`x`) moves **left (−) or right (+)**. Second number (`y`) moves **down (−) or up (+)**.',
+          colour: '#7c3aed'
+        },
+        explanation: 'Say aloud: *“Along the corridor first, then up or down the stairs!”*'
+      }
+    ],
+    quiz: {
+      prompt: 'A triangle has **base 10 cm**, **perpendicular height 6 cm**, and a slanted side of 8 cm. What is its area?',
+      options: [
+        { id: '30', label: '30 cm² (½ × 10 × 6)' },
+        { id: '60', label: '60 cm² (forgot to halve!)' },
+        { id: '40', label: '40 cm² (used slanted side 8)' }
+      ],
+      answer: '30',
+      okMessage: 'Spot on! Ignore the slanted side and halve `base × height`: `½ × 10 × 6 = 30 cm²`.',
+      hintMessage: 'Use the **perpendicular height (6 cm)** and divide `10 × 6` by **2**.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_y6_stats',
+    moduleId: 'maths',
+    yearGroup: 'year6',
+    topicId: 'y6_stats',
+    objectiveId: 'maths.year6.stats.mean',
+    coversObjectives: ['maths.year6.stats.mean', 'maths.year6.stats.line_graph', 'maths.year6.stats.pie_chart'],
+    practiceTier: 2,
+    shortLabel: 'Mean Average, Line Graphs & Pie Charts',
+    title: 'Fair-Share Mean & Reading Pie Charts / Line Graphs',
+    patternName: 'Fair-Share & Whole-Circle Rule',
+    keyReference: 'KS2 SATs · Statistics',
+    summary: 'Mean = **total ÷ how many numbers**. Reverse it (`mean × count`) to uncover missing numbers in reasoning questions!',
+    steps: [
+      {
+        shortLabel: 'Fair-Share Mean',
+        label: '1. Find the Mean by Pooling & Sharing Equally',
+        chain: [
+          { tag: 'Numbers', label: '4, 7, 10, 11', colour: '#2563eb' },
+          { tag: 'Add Total', label: '32', note: '4 + 7 + 10 + 11', colour: '#d97706' },
+          { tag: '÷ 4 values', label: 'Mean = 8', colour: '#16a34a' }
+        ],
+        explanation: 'Tip: to find a **missing number** when told “mean of 4 numbers is 8”, multiply **`4 × 8 = 32`**, then subtract the numbers you already have!'
+      },
+      {
+        shortLabel: 'Pie Charts',
+        label: '2. Turning Pie Chart Fractions into Amounts',
+        tiles: [
+          { text: 'Whole = 100%', tone: 'accent', sub: 'or 360°' },
+          { text: 'Half = 50%', tone: 'ok', sub: '180° (÷ 2)' },
+          { text: 'Quarter = 25%', tone: 'violet', sub: '90° (÷ 4)' },
+          { text: '10% slice', tone: 'warn', sub: '36° (÷ 10)' }
+        ],
+        explanation: 'Check the **total pupils / items** shown beside the pie chart before calculating each slice.'
+      },
+      {
+        shortLabel: 'Line Graphs',
+        label: '3. Line Graphs Show Change Over Time',
+        callout: {
+          label: 'Reading Rule',
+          headline: 'Steeper slope = faster change · Flat line = paused!',
+          detail: 'To read between two marked times, trace straight up to the line and straight across to the vertical axis.',
+          colour: '#0f766e'
+        },
+        explanation: 'Always check whether the question asks for a **single reading** or a **difference** between two points.'
+      }
+    ],
+    quiz: {
+      prompt: 'Three children have a **mean score of 12**. Two scores are **10** and **11**. What is the third score?',
+      options: [
+        { id: '15', label: '15 (total must be 3 × 12 = 36; 36 − 21 = 15)' },
+        { id: '11', label: '11' },
+        { id: '13', label: '13' }
+      ],
+      answer: '15',
+      okMessage: 'Brilliantly reasoned! Total = `3 × 12 = 36`, minus `10 + 11 = 21`, leaving **15**.',
+      hintMessage: 'First find the **total of all 3 scores**: multiply mean (`12`) × count (`3`).'
+    }
+  })
+];

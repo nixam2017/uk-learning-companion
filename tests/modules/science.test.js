@@ -108,8 +108,8 @@ test('All 10 Science objectives yield >= 12 unique items and animated Concept Le
   assert.equal(circuitLesson.tryIt.check({ choice: 'dim' }).correct, true);
   const shadowLesson = scienceModule.getConceptLesson('science.year3.light_shadows');
   assert.equal(shadowLesson.tryIt.check({ choice: 'height' }).correct, true);
-  assert.equal(scienceModule.listConceptLessons('year3').length, 2);
-  assert.equal(scienceModule.listConceptLessons('year6').length, 2);
+  assert.equal(scienceModule.listConceptLessons('year3').length, 5);
+  assert.equal(scienceModule.listConceptLessons('year6').length, 5);
 });
 
 test('Science formatPrintable produces clean HTML and displayAnswer across all modes', () => {

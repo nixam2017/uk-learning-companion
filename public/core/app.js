@@ -65,7 +65,8 @@ import { renderEvaluateView } from './ui/evaluate_view.js';
 import { renderPlannerView } from './ui/planner_view.js';
 import { buildPrintableItems, renderPrintView } from './ui/print_view.js';
 import { renderSettingsView } from './ui/settings_view.js';
-import { findConceptLesson, renderLessonView } from './ui/lesson_view.js';
+import { findConceptLesson, findConceptLessonById, renderLessonView } from './ui/lesson_view.js';
+import { renderGuidesView } from './ui/guides_view.js';
 import { renderStudySubjectScreen, renderStudyUnitScreen, buildStudyStepSpeechText } from './ui/study_view.js';
 
 const PARENT_SCREENS = new Set(['parent-hub', 'evaluate', 'planner', 'print', 'settings']);
@@ -90,6 +91,8 @@ const uiState = {
   moduleFilter: 'all',
   exploreSubjectId: null,
   studySubjectId: null,
+  guidesSubjectFilter: 'all',
+  guidesSearchQuery: '',
   parentUnlocked: false,
   parentGateWrong: false,
   parentGateChallenge: null,
@@ -1202,6 +1205,14 @@ function render() {
       syncConfig: uiState.syncConfig,
       syncStatus: uiState.syncStatus
     });
+  } else if (uiState.screen === 'guides') {
+    body = renderGuidesView({
+      workspace,
+      profile: prof,
+      registry,
+      subjectFilter: uiState.guidesSubjectFilter || 'all',
+      searchQuery: uiState.guidesSearchQuery || ''
+    });
   } else if (uiState.screen === 'lesson') {
     body = renderLessonView({
       lessonState: uiState.lesson,
@@ -1698,21 +1709,72 @@ function bindEvents() {
     };
   }
 
+  // Visual Guides Library navigation & filtering
+  document.querySelectorAll('[data-open-guides]').forEach(btn => {
+    btn.onclick = () => {
+      const targetFilter = btn.dataset.openGuides || 'all';
+      uiState.guidesSubjectFilter = targetFilter;
+      uiState.guidesSearchQuery = '';
+      navigate('guides');
+    };
+  });
+
+  document.querySelectorAll('[data-guides-filter]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.guidesSubjectFilter = btn.dataset.guidesFilter || 'all';
+      render();
+    };
+  });
+
+  const guidesSearchInp = document.getElementById('guides-search-input');
+  if (guidesSearchInp) {
+    guidesSearchInp.oninput = () => {
+      const pos = guidesSearchInp.selectionStart ?? guidesSearchInp.value.length;
+      uiState.guidesSearchQuery = guidesSearchInp.value;
+      render();
+      const restored = document.getElementById('guides-search-input');
+      if (restored) {
+        restored.focus({ preventScroll: true });
+        try { restored.setSelectionRange(pos, pos); } catch {}
+      }
+    };
+  }
+
+  const guidesClearBtn = document.getElementById('guides-clear-search-btn');
+  if (guidesClearBtn) {
+    guidesClearBtn.onclick = () => {
+      uiState.guidesSubjectFilter = 'all';
+      uiState.guidesSearchQuery = '';
+      render();
+    };
+  }
+
   // Concept Lesson navigation & interactive Try-It controls
+  const openLessonObject = lesson => {
+    if (!lesson) return;
+    stopLessonFlow();
+    uiState.lesson = {
+      lesson,
+      stepIdx: 0,
+      playing: false,
+      tryInput: lesson.tryIt?.initialInput ? structuredClone(lesson.tryIt.initialInput) : {},
+      tryFeedback: null,
+      returnScreen: uiState.screen === 'lesson' ? uiState.lesson.returnScreen : uiState.screen
+    };
+    navigate('lesson');
+  };
+
+  document.querySelectorAll('[data-open-lesson-id]').forEach(btn => {
+    btn.onclick = () => {
+      const lesson = findConceptLessonById(registry, btn.dataset.openLessonId, activeProfile().yearGroup || 'year3');
+      openLessonObject(lesson);
+    };
+  });
+
   document.querySelectorAll('[data-open-lesson]').forEach(btn => {
     btn.onclick = () => {
       const lesson = findConceptLesson(registry, btn.dataset.openLesson);
-      if (!lesson) return;
-      stopLessonFlow();
-      uiState.lesson = {
-        lesson,
-        stepIdx: 0,
-        playing: false,
-        tryInput: lesson.tryIt?.initialInput ? structuredClone(lesson.tryIt.initialInput) : {},
-        tryFeedback: null,
-        returnScreen: uiState.screen === 'lesson' ? uiState.lesson.returnScreen : uiState.screen
-      };
-      navigate('lesson');
+      openLessonObject(lesson);
     };
   });
 

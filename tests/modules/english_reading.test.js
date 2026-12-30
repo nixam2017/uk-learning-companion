@@ -210,8 +210,8 @@ test('All Reading objectives yield >= 12 unique items and Concept Lessons render
 
   const ctxLesson = readingModule.getConceptLesson('reading.year3.vocab_2a');
   assert.equal(ctxLesson.tryIt.check({ choice: 'sleep' }).correct, true);
-  assert.equal(readingModule.listConceptLessons('year3').length, 2);
-  assert.equal(readingModule.listConceptLessons('year6').length, 2);
+  assert.equal(readingModule.listConceptLessons('year3').length, 8);
+  assert.equal(readingModule.listConceptLessons('year6').length, 8);
 });
 
 test('formatPrintable produces safe HTML and displayAnswer for every Reading mode', () => {

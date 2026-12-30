@@ -373,10 +373,10 @@ export function createStudyModule({
 
     listConceptLessons(yearGroup = null) {
       if (!yearGroup) return lessons;
-      const yearSpecific = lessons.filter(l => l.yearGroup === yearGroup);
-      const pool = yearSpecific.length > 0 && lessons.some(l => l.yearGroup !== yearGroup)
-        ? yearSpecific
-        : lessons;
+      const yearSpecific = lessons.filter(l => (
+        l.yearGroup === yearGroup || (!l.topicId && Boolean(l.y3ObjectiveId) && yearGroup === 'year3')
+      ));
+      const pool = yearSpecific.length > 0 ? yearSpecific : lessons;
       return pool.map(l => ({
         ...l,
         yearGroup,

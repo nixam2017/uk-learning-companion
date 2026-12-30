@@ -5,6 +5,7 @@
  */
 
 import { escapeHTML } from '../../core/ui/standard_renderers.js';
+import { buildVisualLesson } from '../shared/lesson_engine.js';
 
 function tile(text, tone = 'base') {
   const styles = {
@@ -235,10 +236,472 @@ const SPELLING_LESSONS = [
   }
 ];
 
+const EXTRA_SPAG_LESSONS = [
+  // Year 3 Grammar, Punctuation & KS1 Bridge Spelling
+  buildVisualLesson({
+    id: 'lesson_spag_y3_word_classes',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_word_classes',
+    objectiveId: 'spag.year3.grammar.word_classes',
+    coversObjectives: ['spag.year3.grammar.word_classes', 'spag.year3.grammar.determiners_a_an', 'spag.year3.grammar.prepositions'],
+    shortLabel: 'Word Classes, a/an & Prepositions',
+    title: 'Spotting Nouns, Verbs, Adjectives, Adverbs & `a` vs `an`',
+    patternName: 'Sentence Role Colour Code',
+    keyReference: 'UK NC Year 3 · Grammar',
+    summary: 'Every word does a job in the sentence. Check the **initial SOUND** (not just letter!) when picking `a` vs `an`: *an hour*, *a uniform*.',
+    steps: [
+      {
+        shortLabel: '4 Core Roles',
+        label: '1. Four Building Blocks in Every Sentence',
+        tiles: [
+          { text: 'Noun', tone: 'accent', sub: 'Thing / name (fox)' },
+          { text: 'Adjective', tone: 'violet', sub: 'Describes noun (clever)' },
+          { text: 'Verb', tone: 'ok', sub: 'Action / being (leapt)' },
+          { text: 'Adverb', tone: 'warn', sub: 'How / when (silently)' }
+        ],
+        explanation: 'A **preposition** (*under, before, across, during*) links nouns to time, place, or cause.'
+      },
+      {
+        shortLabel: 'a vs an Sound Rule',
+        label: '2. Listen for the Starting SOUND (`a` vs `an`)',
+        compare: [
+          { kicker: 'Starts with Consonant SOUND', title: 'Use `a`', body: 'Even if spelt with a vowel letter when it sounds like /y/!', example: 'a kite · a uniform · a euro', colour: '#2563eb' },
+          { kicker: 'Starts with Vowel SOUND', title: 'Use `an`', body: 'Even if spelt with a silent `h`!', example: 'an owl · an honest fox · an hour', colour: '#7c3aed' }
+        ],
+        explanation: 'Say the words aloud — if your mouth starts open on a vowel sound (*a, e, i, o, u*), pick **`an`**.'
+      },
+      {
+        shortLabel: 'Preposition Check',
+        label: '3. Prepositions Answer *Where?*, *When?*, or *Why?*',
+        callout: {
+          label: 'Quick Test',
+          headline: '“The badger hid **under** the bridge **during** the storm.”',
+          detail: '**under** shows *place*; **during** shows *time*. Both link a noun phrase to the action!',
+          colour: '#16a34a'
+        },
+        explanation: 'Remember: the same word can work differently depending on the words around it.'
+      }
+    ],
+    quiz: {
+      prompt: 'Choose the accurate determiner: *“We waited for ____ hour in the museum queue.”*',
+      options: [
+        { id: 'an', label: 'an hour (silent h → starts with vowel sound /ow/)' },
+        { id: 'a', label: 'a hour (because h is a consonant letter)' }
+      ],
+      answer: 'an',
+      okMessage: 'Exact! The `h` in *hour* is silent, so it starts with a **vowel sound** → **`an hour`**.',
+      hintMessage: 'Say *“hour”* aloud — does it start with a vowel sound or a consonant sound?'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y3_clauses_tense',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_clauses_tense',
+    objectiveId: 'spag.year3.clauses.conjunctions',
+    coversObjectives: ['spag.year3.clauses.conjunctions', 'spag.year3.tense.present_perfect'],
+    shortLabel: 'Conjunctions & Present Perfect',
+    title: 'Joining Ideas With Conjunctions & `has / have` Verb Forms',
+    patternName: 'Clause Bridge & Perfect Link',
+    keyReference: 'UK NC Year 3 · Clauses & Tense',
+    summary: 'Subordinating conjunctions (*when, if, because, although*) stretch simple sentences into multi-clause sentences; present perfect (`has/have + past participle`) links past action to *now*.',
+    steps: [
+      {
+        shortLabel: 'Conjunction Types',
+        label: '1. FANBOYS vs Subordinating Conjunctions',
+        compare: [
+          { kicker: 'Equal Halves', title: 'Coordinating', body: 'Join two complete ideas of equal weight.', example: 'and · but · or · so', colour: '#2563eb' },
+          { kicker: 'Add Detail / Reason', title: 'Subordinating', body: 'Start a subordinate clause showing time, cause, or contrast.', example: 'because · although · when · if', colour: '#7c3aed' }
+        ],
+        explanation: 'Start a sentence with a subordinating clause? Add a **comma** right after it: *“Although it drizzled**,** we walked home.”*'
+      },
+      {
+        shortLabel: 'Present Perfect',
+        label: '2. Simple Past vs Present Perfect (`has / have`)',
+        tiles: [
+          { text: 'Simple Past', tone: 'base', sub: 'She wrote a story. (finished)' },
+          { text: '→', tone: 'plain' },
+          { text: 'Present Perfect', tone: 'ok', sub: 'She **has written** a story. (links to now!)' }
+        ],
+        explanation: 'Present perfect always pairs **`has` or `have`** with the **past participle** (*gone, eaten, written, seen*).'
+      },
+      {
+        shortLabel: 'Spot the Participle',
+        label: '3. Watch Irregular Participles',
+        callout: {
+          label: 'Common Trap',
+          headline: '“She has **gone**” (not “has went”) · “We have **seen**” (not “have saw”)',
+          detail: 'After `has / have`, check whether the verb changes form!',
+          colour: '#d97706'
+        },
+        explanation: 'Test saying the phrase smoothly out loud — `have went` sounds wrong straight away!'
+      }
+    ],
+    quiz: {
+      prompt: 'Which sentence uses the **present perfect** form accurately?',
+      options: [
+        { id: 'a', label: 'The fox ran past the fence.' },
+        { id: 'b', label: 'The fox has run past the fence.' },
+        { id: 'c', label: 'The fox has ran past the fence.' }
+      ],
+      answer: 'b',
+      okMessage: 'Spot on! **`has` + `run`** is the accurate present perfect form.',
+      hintMessage: 'Look for **`has` or `have`** paired with the past participle (`run`, not `ran`).'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y3_punctuation',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_punctuation',
+    objectiveId: 'spag.year3.punctuation.speech_marks',
+    coversObjectives: ['spag.year3.punctuation.speech_marks', 'spag.year3.punctuation.apostrophes'],
+    shortLabel: 'Speech Marks & Apostrophes',
+    title: 'Punctuating Direct Speech & Using Apostrophes Accurately',
+    patternName: 'Speech Sandwich & Owner Rule',
+    keyReference: 'UK NC Year 3 · Punctuation',
+    summary: 'Inverted commas hug **only the spoken words** — keep punctuation (`!`, `?`, `,`) INSIDE the closing marks! Apostrophes show **missing letters** or **belonging**.',
+    steps: [
+      {
+        shortLabel: 'Speech Sandwich',
+        label: '1. Four Parts of Direct Speech',
+        tiles: [
+          { text: '“', tone: 'violet', sub: 'Open marks' },
+          { text: 'Watch out!', tone: 'accent', sub: 'Spoken words + !' },
+          { text: '”', tone: 'violet', sub: 'Close AFTER !' },
+          { text: 'called Mia.', tone: 'base', sub: 'Reporting clause' }
+        ],
+        explanation: 'Start spoken words with a **capital letter**. Put **`, ! ?`** *inside* the closing inverted commas before the reporting clause.'
+      },
+      {
+        shortLabel: '2 Apostrophe Jobs',
+        label: '2. Omission vs Possession',
+        compare: [
+          { kicker: 'Missing Letters', title: 'Contraction', body: 'Replace the squeezed-out letter(s) with an apostrophe.', example: 'do not → don’t · they are → they’re', colour: '#2563eb' },
+          { kicker: 'Belonging To', title: 'Singular Possession', body: 'Add **`’s`** to show one owner owns the item.', example: 'the cat’s bowl · Sam’s coat', colour: '#16a34a' }
+        ],
+        explanation: 'Never put an apostrophe on plain plurals (*two apples*, NOT *two apple’s*)!'
+      },
+      {
+        shortLabel: 'its vs it’s',
+        label: '3. The Quick `it is` Swap Test',
+        callout: {
+          label: 'Golden Rule',
+          headline: '“it’s” = “it is” · “its” = belonging to it',
+          detail: 'Try reading *“The dog wagged **it is** tail”* — makes no sense, so write **`its tail`**!',
+          colour: '#7c3aed'
+        },
+        explanation: 'The exact same test works for `who’s` (*who is*) vs `whose` and `they’re` (*they are*) vs `their`.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which line punctuates direct speech accurately?',
+      options: [
+        { id: 'a', label: '“Wait for me”! shouted Leo.' },
+        { id: 'b', label: '“Wait for me!” shouted Leo.' },
+        { id: 'c', label: '“wait for me!” shouted Leo.' }
+      ],
+      answer: 'b',
+      okMessage: 'Exact! Capital `W`, exclamation mark **inside** the closing `”`, then lowercase `shouted`.',
+      hintMessage: 'Check capital letter at start of speech AND whether `!` sits **inside** `”`.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y3_ks1_bridge',
+    moduleId: 'english-spag',
+    yearGroup: 'year3',
+    topicId: 'spag_y3_spelling_bridge',
+    objectiveId: 'spag.year3.spelling.ks1_bridge',
+    shortLabel: 'KS1 Bridge Spelling Tricks',
+    title: 'Memory Hooks for Key Exception Words (`because`, `friend`, `-ould`)',
+    patternName: 'Rhyme & Visual Anchor Hooks',
+    keyReference: 'UK NC KS1 → Year 3 Bridge',
+    summary: 'Lock tricky everyday spellings into memory with rhymes and silent-letter spotlights before jumping into Year 3/4 statutory words.',
+    steps: [
+      {
+        shortLabel: 'Acrostic Hooks',
+        label: '1. Phrases That Spell Everyday Words',
+        compare: [
+          { kicker: 'because', title: 'B-E-C-A-U-S-E', body: '**B**ig **E**lephants **C**an **A**lways **U**nderstand **S**mall **E**lephants!', example: 'because', colour: '#7c3aed' },
+          { kicker: 'friend', title: 'fri-END', body: 'I will be your **friEND** right to the **END** (`i` before `e`!).', example: 'friend', colour: '#16a34a' }
+        ],
+        explanation: 'Pictures and funny sentences stick far faster than chanting letter names!'
+      },
+      {
+        shortLabel: '-ould Trio',
+        label: '2. Silent `l` in `could`, `should`, `would`',
+        tiles: [
+          { text: 'c', tone: 'accent' },
+          { text: 'oul', tone: 'warn', sub: 'O U Lucky Duck!' },
+          { text: 'd', tone: 'accent' },
+          { text: '·', tone: 'plain' },
+          { text: 'sh + oul + d', tone: 'ok' },
+          { text: '·', tone: 'plain' },
+          { text: 'w + oul + d', tone: 'violet' }
+        ],
+        explanation: 'Every word in this family hides a silent **`l`** right before `d`.'
+      },
+      {
+        shortLabel: 'Silent Letters',
+        label: '3. Watch `beautiful`, `climb`, `half` & `whole`',
+        callout: {
+          label: 'Spotlight Letters',
+          headline: 'b·e·a·u·ti·ful · clim**b** · ha**l**f · **w**hole',
+          detail: 'One `l` at the end of **beautiful**; silent `b` in **climb**; silent `l` in **half**; silent `w` in **whole**!',
+          colour: '#2563eb'
+        },
+        explanation: 'Say the silent letter quietly in your “spelling voice” as you write.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which spelling uses the **`O U Lucky Duck`** pattern?',
+      options: [
+        { id: 'coud', label: 'coud' },
+        { id: 'should', label: 'should' },
+        { id: 'shud', label: 'shud' }
+      ],
+      answer: 'should',
+      okMessage: 'Spot on! **`sh-oul-d`** keeps the `o`, `u`, and silent `l`.',
+      hintMessage: 'Look for **`-ould`** right before the final `d`.'
+    }
+  }),
+
+  // Year 6 Grammar, Punctuation & Homophones
+  buildVisualLesson({
+    id: 'lesson_spag_y6_word_classes',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_word_classes',
+    objectiveId: 'spag.year6.grammar.modal_determiners',
+    coversObjectives: ['spag.year6.grammar.modal_determiners', 'spag.year6.grammar.contextual_word_class'],
+    shortLabel: 'Modals, Determiners & Word Roles',
+    title: 'Modal Verbs of Certainty & Same Word Acting as Noun vs Verb',
+    patternName: 'Certainty Ladder & Context Test',
+    keyReference: 'KS2 SATs Paper 1 · Grammar',
+    summary: 'Modal verbs (*might, could, should, must, will*) tell how **certain or possible** an action is. Always check what a word *does* in its sentence — words like *light* or *race* switch roles!',
+    steps: [
+      {
+        shortLabel: 'Modal Ladder',
+        label: '1. Modal Verbs Show Possibility → Certainty',
+        tiles: [
+          { text: 'might / may', tone: 'base', sub: 'Low certainty' },
+          { text: '→', tone: 'plain' },
+          { text: 'should / could', tone: 'accent', sub: 'Advice / possible' },
+          { text: '→', tone: 'plain' },
+          { text: 'must / will', tone: 'ok', sub: 'High certainty!' }
+        ],
+        explanation: 'Notice modal verbs **never take `-s` or `-ing`** (*she might go*, never *she mights*).'
+      },
+      {
+        shortLabel: 'Determiners',
+        label: '2. Determiners Sit Right Before a Noun',
+        callout: {
+          label: 'Quick Spot',
+          headline: '**The** / **every** / **several** / **three** / **my** lantern glowed.',
+          detail: 'If you can point to a noun straight after it, it is acting as a **determiner** specifying *which* or *how many*.',
+          colour: '#7c3aed'
+        },
+        explanation: 'Articles (`a, an, the`), numbers, possessives (`my, their`), and quantifiers (`some, many, few`) are all determiners.'
+      },
+      {
+        shortLabel: 'Noun vs Verb',
+        label: '3. The Context Test (*race*, *park*, *water*, *watch*)',
+        compare: [
+          { kicker: 'Can you put “the” in front?', title: 'Noun Job', body: 'Names a thing or event.', example: 'We won **the race**.', colour: '#2563eb' },
+          { kicker: 'Can you put “to” or “will” in front?', title: 'Verb Job', body: 'Describes an action happening.', example: 'We **will race** tomorrow.', colour: '#16a34a' }
+        ],
+        explanation: 'SATs love asking whether the same word is a **noun or verb** — read its neighbours!'
+      }
+    ],
+    quiz: {
+      prompt: 'In *“Please **water** the ferns before noon,”* what job does **water** do?',
+      options: [
+        { id: 'verb', label: 'Verb (it is an action you perform)' },
+        { id: 'noun', label: 'Noun (naming the liquid)' },
+        { id: 'adj', label: 'Adjective (describing ferns)' }
+      ],
+      answer: 'verb',
+      okMessage: 'Exact! Here **water** means *to pour water onto*, so it works as a **verb**.',
+      hintMessage: 'Could you say *“Please **to water** / **will water**”* — is it naming a thing or telling you an action?'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_clauses_voice',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_clauses_voice',
+    objectiveId: 'spag.year6.clauses.relative_subordinate',
+    coversObjectives: ['spag.year6.clauses.relative_subordinate', 'spag.year6.grammar.passive_subjunctive'],
+    shortLabel: 'Relative Clauses, Passive & Subjunctive',
+    title: 'Spotting Relative Clauses, Passive Voice & Formal Subjunctive',
+    patternName: 'Doer vs Receiver Switch',
+    keyReference: 'KS2 SATs Paper 1 · Clauses & Voice',
+    summary: 'In **Active** voice the subject *does* the action; in **Passive** voice the subject *receives* the action (`was/were + past participle`).',
+    steps: [
+      {
+        shortLabel: 'Relative Clauses',
+        label: '1. Relative Pronouns Hook Extra Noun Detail',
+        tiles: [
+          { text: 'The castle,', tone: 'base' },
+          { text: 'which', tone: 'violet', sub: 'relative pronoun' },
+          { text: 'stood on a cliff,', tone: 'accent', sub: 'relative clause' },
+          { text: 'echoed.', tone: 'base' }
+        ],
+        explanation: 'Common relative pronouns: **`who, which, that, whose, where, when`**. Extra non-essential relative clauses wear a pair of **commas, dashes, or brackets**.'
+      },
+      {
+        shortLabel: 'Active vs Passive',
+        label: '2. Flip Doer and Receiver to Spot Passive Voice',
+        compare: [
+          { kicker: 'Subject DOES action', title: 'Active Voice', body: '*The gale **blew down** the oak tree.*', example: 'Clear doer first', colour: '#2563eb' },
+          { kicker: 'Subject RECEIVES action', title: 'Passive Voice', body: '*The oak tree **was blown down** (by the gale).*', example: 'Test: can you add “by zombies”?', colour: '#16a34a' }
+        ],
+        explanation: 'Passive voice always uses a form of **`be`** (`is, was, were, been`) + **past participle** — even when the doer is hidden!'
+      },
+      {
+        shortLabel: 'Subjunctive Mood',
+        label: '3. Formal Hypothetical / Demand Verb Forms',
+        callout: {
+          label: 'SATs Classic',
+          headline: '“If I **were** Prime Minister…” · “We demand that he **be** present.”',
+          detail: 'Uses **were** (even with *I/he/she*) for unreal wishes, and bare **be** / base verb after formal verbs like *insist, request, demand*.',
+          colour: '#7c3aed'
+        },
+        explanation: 'Spotting **`were`** or bare **`be`** in formal sentences flags the **subjunctive** straight away.'
+      }
+    ],
+    quiz: {
+      prompt: 'Which sentence is written in the **passive voice**?',
+      options: [
+        { id: 'act', label: 'The curator polished the silver compass.' },
+        { id: 'pas', label: 'The silver compass was polished by the curator.' }
+      ],
+      answer: 'pas',
+      okMessage: 'Spot on! *The silver compass* receives the action (`was polished`).',
+      hintMessage: 'Look for **`was / were` + past participle** where the object comes first.'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_punctuation',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_punctuation',
+    objectiveId: 'spag.year6.punctuation.colons_semicolons',
+    coversObjectives: ['spag.year6.punctuation.colons_semicolons', 'spag.year6.punctuation.hyphens_parenthesis'],
+    shortLabel: 'Colons, Semi-Colons & Hyphens',
+    title: 'Mastering Clause Boundaries (`;`, `:`, `—`) & Ambiguity Hyphens',
+    patternName: 'Clause Boundary Scale',
+    keyReference: 'KS2 SATs Paper 1 · Punctuation',
+    summary: 'A **semi-colon `;`** joins two closely linked full sentences. A **colon `:`** introduces a list or explanation. **Hyphens `-`** glue words to stop funny confusion!',
+    steps: [
+      {
+        shortLabel: '; vs :',
+        label: '1. Semi-Colon vs Colon — Different Jobs!',
+        compare: [
+          { kicker: 'Two Full Sentences', title: 'Semi-Colon ( ; )', body: 'Replaces a full stop or `and/but` between two closely related main clauses.', example: 'The wind rose; the sails filled.', colour: '#7c3aed' },
+          { kicker: 'Introduces / Explains', title: 'Colon ( : )', body: 'Points forwards to a **list**, **quote**, or **explanation**.', example: 'Pack three items: map, torch and coat.', colour: '#2563eb' }
+        ],
+        explanation: 'Never use a comma alone to glue two complete sentences (that is a **comma splice**!).'
+      },
+      {
+        shortLabel: 'Parenthesis Trio',
+        label: '2. Brackets `( )`, Dashes `— —`, Commas `, ,`',
+        tiles: [
+          { text: 'The castle', tone: 'base' },
+          { text: '— built in 1180 —', tone: 'accent', sub: 'Extra detail (removable!)' },
+          { text: 'still stands.', tone: 'base' }
+        ],
+        explanation: 'Lift out the parenthesis and the remaining sentence must still make **complete grammatical sense**!'
+      },
+      {
+        shortLabel: 'Hyphens',
+        label: '3. Hyphens Rescue Funny Meanings!',
+        compare: [
+          { kicker: 'With Hyphen (-)', title: 'man-eating shark', body: 'A shark that eats people!', example: 'two-metre plank', colour: '#16a34a' },
+          { kicker: 'Without Hyphen', title: 'man eating shark', body: 'A man eating a plate of shark!', example: 're-cover vs recover', colour: '#d97706' }
+        ],
+        explanation: 'Use hyphens in compound adjectives before a noun (`well-known author`, `twenty-four hours`).'
+      }
+    ],
+    quiz: {
+      prompt: 'Choose the right punctuation mark: *“The lighthouse dimmed ____ thick sea fog rolled across the bay.”*',
+      options: [
+        { id: 'semi', label: 'Semi-colon ( ; ) — joins two closely linked main clauses' },
+        { id: 'comma', label: 'Comma alone ( , )' },
+        { id: 'apost', label: 'Apostrophe ( ’ )' }
+      ],
+      answer: 'semi',
+      okMessage: 'Exact! Both sides are complete sentences linked in meaning, so a **semi-colon (`;`)** separates them cleanly.',
+      hintMessage: 'Check if both halves can stand alone as full sentences — a comma alone would be a comma splice!'
+    }
+  }),
+  buildVisualLesson({
+    id: 'lesson_spag_y6_homophones',
+    moduleId: 'english-spag',
+    yearGroup: 'year6',
+    topicId: 'spag_y6_spelling_homophones',
+    objectiveId: 'spag.year6.spelling.homophones',
+    shortLabel: 'KS2 Homophones Cheat Sheet',
+    title: 'Never Mix Up `practise/practice`, `affect/effect` or `their/there/they’re`',
+    patternName: 'Sound-Alike Meaning Pairs',
+    keyReference: 'KS2 SATs Paper 2 · Homophones',
+    summary: 'Homophones sound identical aloud but have different meanings and spellings. Use **letter clues** (`c = noun`, `s = verb`, `e = envelopes`) to nail every one!',
+    steps: [
+      {
+        shortLabel: 'C = Noun / S = Verb',
+        label: '1. UK Noun vs Verb Pairs (`c` vs `s`)',
+        compare: [
+          { kicker: 'NOUN (a thing / event)', title: 'Uses **`c`** (like *ice*)', body: 'You can put `the` or `my` in front.', example: 'football **practice** · good **advice**', colour: '#2563eb' },
+          { kicker: 'VERB (an action)', title: 'Uses **`s`** (action)', body: 'You can put `to` in front or add `-ed`/`-ing`.', example: 'to **practise** · please **advise**', colour: '#16a34a' }
+        ],
+        explanation: 'Same exact pattern works for `licence` (noun) / `license` (verb) and `device` / `devise`!'
+      },
+      {
+        shortLabel: 'Visual Letter Hooks',
+        label: '2. Quick Memory Letters Inside Confusables',
+        tiles: [
+          { text: 'station**e**ry', tone: 'violet', sub: 'e = envelopes & pens' },
+          { text: 'station**a**ry', tone: 'base', sub: 'a = at rest (still)' },
+          { text: 'des**ss**ert', tone: 'warn', sub: '2 s = double sweet pudding!' },
+          { text: 'princi**ple**', tone: 'ok', sub: 'le = ru**le**' }
+        ],
+        explanation: 'Link one single letter inside the spelling straight to its meaning (*affect = **a**ction verb; effect = **e**nd result*).'
+      },
+      {
+        shortLabel: 'Substitution Test',
+        label: '3. The Contraction Swap (`their / there / they’re`)',
+        callout: {
+          label: 'Zero-Error Check',
+          headline: '“they’re” = “they are” · “their” = belonging · “there” = place',
+          detail: 'Also check `who’s` (*who is*) vs `whose`, and `it’s` (*it is*) vs `its` before picking your spelling.',
+          colour: '#7c3aed'
+        },
+        explanation: 'Swap in the two expanded words aloud — if it sounds silly, pick the non-apostrophe spelling!'
+      }
+    ],
+    quiz: {
+      prompt: 'Choose the right word: *“Remember to ____ your spellings before Friday.”*',
+      options: [
+        { id: 'practise', label: 'practise (action verb: “to practise”)' },
+        { id: 'practice', label: 'practice (naming noun)' }
+      ],
+      answer: 'practise',
+      okMessage: 'Spot on! In UK English, **`practise` (with `s`)** is the verb and **`practice` (with `c`)** is the noun.',
+      hintMessage: 'It follows **`to`**, so it names an action (verb) — remember `s` for action!'
+    }
+  })
+];
+
+const ALL_SPAG_LESSONS = [...SPELLING_LESSONS, ...EXTRA_SPAG_LESSONS];
+
 export function getSpagConceptLesson(objectiveId) {
-  return SPELLING_LESSONS.find(l => l.objectiveId === objectiveId) || null;
+  if (!objectiveId) return null;
+  const exact = ALL_SPAG_LESSONS.find(l => l.objectiveId === objectiveId);
+  if (exact) return exact;
+  return ALL_SPAG_LESSONS.find(l => (l.coversObjectives || []).includes(objectiveId)) || null;
 }
 
 export function listSpagConceptLessons(yearGroup = null) {
-  return yearGroup ? SPELLING_LESSONS.filter(l => l.yearGroup === yearGroup) : [...SPELLING_LESSONS];
+  return yearGroup ? ALL_SPAG_LESSONS.filter(l => l.yearGroup === yearGroup) : [...ALL_SPAG_LESSONS];
 }

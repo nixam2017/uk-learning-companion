@@ -10,6 +10,7 @@ import {
   renderOpenNumberLineSVG,
   renderSingaporeBarModelSVG
 } from './widgets.js';
+import { EXTRA_MATHS_LESSONS } from './extra_lessons.js';
 
 const MATHS_LESSONS = [
   {
@@ -421,14 +422,16 @@ const MATHS_LESSONS = [
   }
 ];
 
+const ALL_MATHS_LESSONS = [...MATHS_LESSONS, ...EXTRA_MATHS_LESSONS];
+
 export function getMathsConceptLesson(objectiveId) {
   if (!objectiveId) return null;
-  const exact = MATHS_LESSONS.find(l => l.objectiveId === objectiveId);
+  const exact = ALL_MATHS_LESSONS.find(l => l.objectiveId === objectiveId);
   if (exact) return exact;
-  return MATHS_LESSONS.find(l => (l.coversObjectives || []).includes(objectiveId)) || null;
+  return ALL_MATHS_LESSONS.find(l => (l.coversObjectives || []).includes(objectiveId)) || null;
 }
 
 export function listMathsConceptLessons(yearGroup = null) {
-  if (!yearGroup) return MATHS_LESSONS;
-  return MATHS_LESSONS.filter(l => l.yearGroup === yearGroup);
+  if (!yearGroup) return ALL_MATHS_LESSONS;
+  return ALL_MATHS_LESSONS.filter(l => l.yearGroup === yearGroup);
 }
