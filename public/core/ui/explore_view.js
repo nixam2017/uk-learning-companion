@@ -153,7 +153,7 @@ const KID_RUNG_LABELS = {
 /**
  * Single Core Subject Topic Browser (replaces the crowded 20-card Home topic grid).
  */
-export function renderExploreSubjectScreen({ subjectId, workspace, profile, registry, now = Date.now() }) {
+export function renderExploreSubjectScreen({ subjectId, workspace, profile, registry, questModeEnabled = false, now = Date.now() }) {
   const yg = profile.yearGroup || 'year3';
   const mod = registry.getModule(subjectId);
   if (!mod) {
@@ -177,7 +177,17 @@ export function renderExploreSubjectScreen({ subjectId, workspace, profile, regi
             <span class="pill pill-accent">${escapeHTML(meta.icon)} ${escapeHTML(mod.title)}</span>
             <span class="pill">${yg === 'year6' ? 'Year 6 KS2' : 'Year 3 KS2'}</span>
           </div>
-          <span class="brand-sub">Pick any topic, then choose Easy, Medium, or Challenge</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button
+              type="button"
+              class="btn btn-sm ${questModeEnabled ? 'quest-toggle-on' : ''}"
+              data-toggle-quest-mode
+              aria-pressed="${questModeEnabled ? 'true' : 'false'}"
+            >
+              🎮 Quest Mode: ${questModeEnabled ? 'ON' : 'OFF'}
+            </button>
+            <span class="brand-sub">${questModeEnabled ? 'Chests &amp; surprise facts enabled!' : 'Pick any topic, then choose Easy, Medium, or Challenge'}</span>
+          </div>
         </div>
 
         <div>

@@ -36,6 +36,13 @@ function formatStageDomainLabel(question) {
 }
 import { renderDockHTML, setupScratchpad, redrawScratchpad } from './dock.js';
 import { findConceptLesson } from './lesson_view.js';
+import { getSurpriseFactById } from '../../modules/shared/surprise_facts.js';
+import {
+  renderQuestTrailBar,
+  renderChestPromptBox,
+  renderSurpriseFactCard,
+  renderQuestSummarySection
+} from './quest_view.js';
 
 export function formatClockSeconds(sec) {
   const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -58,6 +65,7 @@ export function renderStageScreen(ctx) {
   const mod = registry.getModule(q.moduleId);
   const isEval = stageState.mode === 'evaluation';
   const isMock = Boolean(stageState.isMockSpelling) || (isEval && stageState.evalSession?.mode === 'mock');
+  const isGameMode = Boolean(stageState.gameMode) && !isEval && !isMock;
   const totalCount = isEval ? stageState.evalSession.targetCount : stageState.items.length;
   const currentIdx = isEval ? stageState.evalSession.currentIndex : stageState.currentIdx;
   const refBlock = getReferenceBlock(q);
@@ -198,6 +206,17 @@ export function renderStageScreen(ctx) {
     `
     : '';
 
+  const questRevealHTML = isGameMode && stageState.solvedCurrent
+    ? (stageState.questPendingChest
+        ? renderChestPromptBox(stageState.questPendingChest)
+        : stageState.questRevealedOnCurrent
+          ? renderSurpriseFactCard(getSurpriseFactById(stageState.questRevealedOnCurrent.factId), {
+              isNew: stageState.questRevealedOnCurrent.isNew,
+              reason: stageState.questRevealedOnCurrent.reason
+            })
+          : '')
+    : '';
+
   const questionColumnHTML = `
     <div>
       <div class="card problem-card">
@@ -209,6 +228,7 @@ export function renderStageScreen(ctx) {
         ` : ''}
         <div id="module-question-mount"></div>
         ${feedbackHTML}
+        ${questRevealHTML}
         ${hasReference ? readingActionsHTML : ''}
       </div>
       ${hintDrawerHTML}
@@ -264,6 +284,7 @@ export function renderStageScreen(ctx) {
         </div>
       </div>
 
+      ${isGameMode ? renderQuestTrailBar({ stageState, totalCount, currentIdx }) : ''}
       ${bodyStageHTML}
     </section>
   `;
@@ -380,7 +401,7 @@ export function renderPracticeSummary(ctx) {
       <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div>
-            <span class="pill pill-ok">Session Complete</span>
+            <span class="pill pill-ok">${stageState.gameMode ? 'Quest Complete' : 'Session Complete'}</span>
             <h2 style="margin:6px 0 2px;">${escapeHTML(stageState.label || 'Practice Sprint')} (${outcomes.length} Questions)</h2>
             <div class="brand-sub">Progress and objective mastery updated automatically.</div>
           </div>
@@ -417,6 +438,8 @@ export function renderPracticeSummary(ctx) {
               : (stageState.parentUnlocked ? 'Probe deeper gaps across subjects' : 'Try another subject in Explore or return to Today.')}</div>
           </div>
         </div>
+
+        ${renderQuestSummarySection({ stageState })}
 
         ${missedSpellings.length ? `
           <div class="stat-box" style="border-left:4px solid var(--warning);display:flex;flex-direction:column;gap:10px;">

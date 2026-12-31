@@ -104,6 +104,16 @@ function normalizeProfile(raw, idx = 0) {
   };
 }
 
+export function createDefaultQuestState() {
+  return {
+    unlockedFactIds: [],
+    gems: 0,
+    bestStreak: 0,
+    questsCompleted: 0,
+    updatedAt: 0
+  };
+}
+
 export function ensureProfileMaps(workspace, profileId) {
   if (!workspace || !profileId) return;
   if (!workspace.masteryByProfile) workspace.masteryByProfile = {};
@@ -112,6 +122,7 @@ export function ensureProfileMaps(workspace, profileId) {
   if (!workspace.recentlySeenByProfile) workspace.recentlySeenByProfile = {};
   if (!workspace.pausedSessionByProfile) workspace.pausedSessionByProfile = {};
   if (!workspace.pausedSessionUpdatedAt) workspace.pausedSessionUpdatedAt = {};
+  if (!workspace.questByProfile) workspace.questByProfile = {};
   if (!workspace.masteryByProfile[profileId]) workspace.masteryByProfile[profileId] = {};
   if (!Array.isArray(workspace.evaluationHistoryByProfile[profileId])) workspace.evaluationHistoryByProfile[profileId] = [];
   if (!Array.isArray(workspace.sprintHistoryByProfile[profileId])) workspace.sprintHistoryByProfile[profileId] = [];
@@ -121,6 +132,18 @@ export function ensureProfileMaps(workspace, profileId) {
   }
   if (typeof workspace.pausedSessionUpdatedAt[profileId] !== 'number') {
     workspace.pausedSessionUpdatedAt[profileId] = workspace.pausedSessionByProfile[profileId]?.savedAt || 0;
+  }
+  const q = workspace.questByProfile[profileId];
+  if (!q || typeof q !== 'object') {
+    workspace.questByProfile[profileId] = createDefaultQuestState();
+  } else {
+    workspace.questByProfile[profileId] = {
+      unlockedFactIds: Array.isArray(q.unlockedFactIds) ? [...new Set(q.unlockedFactIds.filter(Boolean))] : [],
+      gems: Number(q.gems) || 0,
+      bestStreak: Number(q.bestStreak) || 0,
+      questsCompleted: Number(q.questsCompleted) || 0,
+      updatedAt: Number(q.updatedAt) || 0
+    };
   }
 }
 
@@ -228,6 +251,7 @@ export function deleteProfileRecord(workspace, profileId) {
   delete workspace.recentlySeenByProfile?.[profileId];
   delete workspace.pausedSessionByProfile?.[profileId];
   delete workspace.pausedSessionUpdatedAt?.[profileId];
+  delete workspace.questByProfile?.[profileId];
   if (workspace.activeProfileId === profileId) {
     workspace.activeProfileId = workspace.profiles[0].id;
     ensureProfileMaps(workspace, workspace.activeProfileId);
@@ -297,6 +321,10 @@ export function createDefaultWorkspace(referenceDate = new Date()) {
     pausedSessionUpdatedAt: {
       learner_1: 0,
       learner_2: 0
+    },
+    questByProfile: {
+      learner_1: createDefaultQuestState(),
+      learner_2: createDefaultQuestState()
     },
     deletedProfiles: {},
     deletedTests: {},
@@ -511,6 +539,7 @@ function normalizeWorkspace(raw, referenceDate = new Date()) {
     recentlySeenByProfile: raw.recentlySeenByProfile || base.recentlySeenByProfile,
     pausedSessionByProfile: raw.pausedSessionByProfile || base.pausedSessionByProfile,
     pausedSessionUpdatedAt: raw.pausedSessionUpdatedAt || base.pausedSessionUpdatedAt,
+    questByProfile: raw.questByProfile && typeof raw.questByProfile === 'object' ? raw.questByProfile : base.questByProfile,
     deletedProfiles: raw.deletedProfiles && typeof raw.deletedProfiles === 'object' ? raw.deletedProfiles : {},
     deletedTests: raw.deletedTests && typeof raw.deletedTests === 'object' ? raw.deletedTests : {},
     customSpellingLists: {

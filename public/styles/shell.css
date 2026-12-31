@@ -1635,12 +1635,33 @@
   gap: 10px;
 }
 
+.today-cta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
 .today-start-btn {
   width: 100%;
   min-height: 54px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   border-radius: 14px;
+}
+
+.today-quest-btn {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  border-radius: 14px;
+  border: 2px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--text);
+}
+
+.today-quest-btn:hover {
+  filter: brightness(0.97);
 }
 
 .today-secondary-card {
@@ -2028,4 +2049,297 @@
 .array-grid {
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* Quest Mode Trail, Mystery Chests & Fact Vault */
+.quest-toggle-on {
+  border: 2px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.quest-banner {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--quest-accent, var(--primary));
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quest-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quest-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--quest-accent, var(--primary));
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.quest-hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quest-hud-pill {
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.quest-streak-hot {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning);
+  color: var(--text);
+}
+
+.quest-trail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+
+.quest-endpoint {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.quest-connector {
+  flex: 1 1 16px;
+  min-width: 10px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.quest-node {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quest-node.has-chest {
+  border-style: dashed;
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.quest-node.active {
+  border-style: solid;
+  border-color: var(--quest-accent, var(--primary));
+  background: var(--primary);
+  color: var(--primary-fg);
+  transform: scale(1.08);
+}
+
+.quest-node.solo {
+  border-style: solid;
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.quest-node.hinted {
+  border-style: solid;
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--text);
+}
+
+.quest-node.missed {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.quest-chest-prompt {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 2px dashed var(--warning);
+  background: var(--warning-bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quest-open-chest-btn {
+  min-height: 44px;
+  font-weight: 800;
+}
+
+.quest-fact-card {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  border-left: 6px solid var(--warning);
+  background: var(--accent-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.quest-fact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quest-fact-title {
+  font-size: 1.08rem;
+  color: var(--primary);
+}
+
+.quest-fact-body {
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--text);
+}
+
+.pill-sparkle {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.pill-rare {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #8b5cf6;
+}
+
+[data-theme="dark"] .pill-sparkle {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+[data-theme="dark"] .pill-rare {
+  background: rgba(139, 92, 246, 0.24);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+.quest-summary-card {
+  padding: 18px;
+  border-radius: 14px;
+  border: 2px solid var(--warning);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quest-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.vault-hero-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vault-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.vault-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vault-card.unlocked {
+  border-top: 4px solid var(--primary);
+}
+
+.vault-card.locked {
+  border-style: dashed;
+  background: var(--surface-alt);
+  opacity: 0.85;
+}
+
+@keyframes chestPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.anim-chest-pop {
+  animation: chestPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-chest-pop {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .quest-banner {
+    padding: 12px;
+  }
+
+  .quest-node {
+    min-width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+  }
+
+  .quest-chest-prompt {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quest-open-chest-btn {
+    width: 100%;
+  }
 }

@@ -9,6 +9,7 @@ import { getPausedSession } from '../storage.js';
 import { escapeHTML } from './standard_renderers.js';
 import { renderExploreDirectoryHTML } from './explore_view.js';
 import { describePausedSession } from './profile_view.js';
+import { SURPRISE_FACTS } from '../../modules/shared/surprise_facts.js';
 
 export function buildDailyMissionSpecs(workspace, profile, registry, now = Date.now()) {
   const yg = profile.yearGroup || 'year3';
@@ -98,6 +99,8 @@ export function renderHomeScreen({
   const yg = profile.yearGroup || 'year3';
   const mission = buildDailyMissionSpecs(workspace, profile, registry, now);
   const stats = summarizeKidStats(workspace, profile);
+  const questData = workspace.questByProfile?.[profile.id] || { unlockedFactIds: [], gems: 0 };
+  const factsUnlockedCount = (questData.unlockedFactIds || []).length;
   const paused = getPausedSession(workspace, profile.id);
   const pausedSummary = describePausedSession(paused);
   const domainNames = [...new Set(
@@ -165,20 +168,28 @@ export function renderHomeScreen({
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary today-start-btn" id="start-today-prep-btn">
-          ▶ Start Today’s Mission (${mission.specs.length} Qs) →
-        </button>
+        <div class="today-cta-row">
+          <button type="button" class="btn btn-primary today-start-btn" id="start-today-prep-btn">
+            ▶ Start Today’s Mission (${mission.specs.length} Qs) →
+          </button>
+          <button type="button" class="btn today-quest-btn" id="start-today-quest-btn">
+            🎮 Play as Quest (Surprise Facts!)
+          </button>
+        </div>
       </div>
 
       <!-- Calm Secondary Path -->
       <div class="card today-secondary-card">
         <div>
-          <strong style="font-size:1.02rem;">Want to pick a subject or learn a rule first?</strong>
+          <strong style="font-size:1.02rem;">Want to pick a subject, learn a rule, or see surprises?</strong>
           <div class="brand-sub">
-            Browse all 8 subjects or open our topic-by-topic animated Visual Guides library.
+            Browse all 8 subjects, open Visual Guides, or visit your unlocked Fact Vault.
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="open-fact-vault-btn">
+            💎 Fact Vault (${factsUnlockedCount}/${SURPRISE_FACTS.length})
+          </button>
           <button type="button" class="btn" data-open-guides="all">
             📖 Visual Guides →
           </button>

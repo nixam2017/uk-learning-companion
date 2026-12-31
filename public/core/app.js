@@ -68,6 +68,8 @@ import { renderSettingsView } from './ui/settings_view.js';
 import { findConceptLesson, findConceptLessonById, renderLessonView } from './ui/lesson_view.js';
 import { renderGuidesView } from './ui/guides_view.js';
 import { renderStudySubjectScreen, renderStudyUnitScreen, buildStudyStepSpeechText } from './ui/study_view.js';
+import { renderFactVaultScreen } from './ui/quest_view.js';
+import { pickQuestTheme, pickChestSlots, pickSurpriseFact } from '../modules/shared/surprise_facts.js';
 
 const PARENT_SCREENS = new Set(['parent-hub', 'evaluate', 'planner', 'print', 'settings']);
 
@@ -93,6 +95,9 @@ const uiState = {
   studySubjectId: null,
   guidesSubjectFilter: 'all',
   guidesSearchQuery: '',
+  questModePref: false,
+  vaultCategoryFilter: 'all',
+  vaultReturnScreen: 'home',
   parentUnlocked: false,
   parentGateWrong: false,
   parentGateChallenge: null,
@@ -155,7 +160,17 @@ const uiState = {
     questionStartedAt: 0,
     timerEnabled: false,
     elapsedSeconds: 0,
-    strokes: []
+    strokes: [],
+    gameMode: false,
+    questThemeId: 'pirate',
+    questChestSlots: [],
+    questStreak: 0,
+    questBestStreak: 0,
+    questGems: 0,
+    questOpenedFacts: [],
+    questPendingChest: null,
+    questRevealedOnCurrent: null,
+    questStreakAwarded: false
   },
   print: {
     moduleId: 'maths',
@@ -400,7 +415,17 @@ function buildPausedSnapshotFromUiState({ saveStudyUnit = false } = {}) {
       solvedCurrent: Boolean(uiState.stage.solvedCurrent),
       wrongAttemptOnCurrent: Boolean(uiState.stage.wrongAttemptOnCurrent),
       timerEnabled: Boolean(uiState.stage.timerEnabled),
-      elapsedSeconds: uiState.stage.elapsedSeconds || 0
+      elapsedSeconds: uiState.stage.elapsedSeconds || 0,
+      gameMode: Boolean(uiState.stage.gameMode),
+      questThemeId: uiState.stage.questThemeId || 'pirate',
+      questChestSlots: Array.isArray(uiState.stage.questChestSlots) ? [...uiState.stage.questChestSlots] : [],
+      questStreak: uiState.stage.questStreak || 0,
+      questBestStreak: uiState.stage.questBestStreak || 0,
+      questGems: uiState.stage.questGems || 0,
+      questOpenedFacts: structuredClone(uiState.stage.questOpenedFacts || []),
+      questPendingChest: uiState.stage.questPendingChest ? { ...uiState.stage.questPendingChest } : null,
+      questRevealedOnCurrent: uiState.stage.questRevealedOnCurrent ? { ...uiState.stage.questRevealedOnCurrent } : null,
+      questStreakAwarded: Boolean(uiState.stage.questStreakAwarded)
     };
   }
   if ((saveStudyUnit || uiState.screen === 'study-unit') && uiState.studyUnit?.moduleId && uiState.studyUnit?.topicId) {
@@ -510,7 +535,17 @@ function resumePausedSession(paused) {
       questionStartedAt: Date.now(),
       timerEnabled: Boolean(paused.timerEnabled),
       elapsedSeconds: Number(paused.elapsedSeconds) || 0,
-      strokes: []
+      strokes: [],
+      gameMode: Boolean(paused.gameMode),
+      questThemeId: paused.questThemeId || 'pirate',
+      questChestSlots: Array.isArray(paused.questChestSlots) ? [...paused.questChestSlots] : [],
+      questStreak: Number(paused.questStreak) || 0,
+      questBestStreak: Number(paused.questBestStreak) || 0,
+      questGems: Number(paused.questGems) || 0,
+      questOpenedFacts: Array.isArray(paused.questOpenedFacts) ? structuredClone(paused.questOpenedFacts) : [],
+      questPendingChest: paused.questPendingChest ? { ...paused.questPendingChest } : null,
+      questRevealedOnCurrent: paused.questRevealedOnCurrent ? { ...paused.questRevealedOnCurrent } : null,
+      questStreakAwarded: Boolean(paused.questStreakAwarded)
     };
     uiState.screen = 'stage';
     resumeTimerIfEnabled();
@@ -601,16 +636,69 @@ function prepareCurrentQuestion(q) {
   uiState.stage.feedback = null;
   uiState.stage.solvedCurrent = false;
   uiState.stage.wrongAttemptOnCurrent = false;
+  uiState.stage.questPendingChest = null;
+  uiState.stage.questRevealedOnCurrent = null;
   uiState.stage.strokes = [];
   uiState.stage.questionStartedAt = Date.now();
 }
 
-function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledgedIds = [], isMockSpelling = false }) {
+function activeQuestState() {
+  const pid = activeProfile().id;
+  ensureProfileMaps(workspace, pid);
+  return workspace.questByProfile[pid];
+}
+
+function queueQuestSurprise(reason, preferredModuleId = null) {
+  const qData = activeQuestState();
+  const openedIds = (uiState.stage.questOpenedFacts || []).map(f => f.factId);
+  const picked = pickSurpriseFact({
+    unlockedIds: qData.unlockedFactIds || [],
+    excludeIds: openedIds,
+    preferredModuleId
+  });
+  if (!picked) return;
+  const isNew = !(qData.unlockedFactIds || []).includes(picked.id);
+  uiState.stage.questPendingChest = {
+    factId: picked.id,
+    reason,
+    isNew
+  };
+}
+
+function openPendingQuestChest({ showOnStage = true } = {}) {
+  const pending = uiState.stage.questPendingChest;
+  if (!pending) return;
+  const qData = activeQuestState();
+  if (!qData.unlockedFactIds.includes(pending.factId)) {
+    qData.unlockedFactIds.push(pending.factId);
+  }
+  uiState.stage.questGems = (uiState.stage.questGems || 0) + 20;
+  qData.gems = (qData.gems || 0) + 20;
+  qData.updatedAt = Date.now();
+  uiState.stage.questOpenedFacts = [
+    ...(uiState.stage.questOpenedFacts || []),
+    { factId: pending.factId, isNew: pending.isNew, reason: pending.reason }
+  ];
+  uiState.stage.questPendingChest = null;
+  if (showOnStage) {
+    uiState.stage.questRevealedOnCurrent = {
+      factId: pending.factId,
+      isNew: pending.isNew,
+      reason: pending.reason
+    };
+  }
+  persistWorkspace();
+}
+
+function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledgedIds = [], isMockSpelling = false, gameMode = false }) {
   if (!items.length) return;
   const ackMap = {};
   for (const id of preAcknowledgedIds) {
     if (id) ackMap[id] = true;
   }
+  const activeGame = Boolean(gameMode) && !isMockSpelling;
+  const theme = activeGame ? pickQuestTheme() : { id: 'pirate' };
+  const chestSlots = activeGame ? pickChestSlots(items.length) : [];
   const prevReturn = uiState.screen === 'stage' ? uiState.stage.returnScreen : uiState.screen;
   uiState.stage = {
     ...uiState.stage,
@@ -626,7 +714,17 @@ function startPracticeSprint({ label, items, timerEnabled = false, preAcknowledg
     acknowledgedPassages: ackMap,
     hidePassage: false,
     isMockSpelling: Boolean(isMockSpelling),
-    timerEnabled: Boolean(timerEnabled)
+    timerEnabled: Boolean(timerEnabled),
+    gameMode: activeGame,
+    questThemeId: theme.id,
+    questChestSlots: chestSlots,
+    questStreak: 0,
+    questBestStreak: 0,
+    questGems: 0,
+    questOpenedFacts: [],
+    questPendingChest: null,
+    questRevealedOnCurrent: null,
+    questStreakAwarded: false
   };
   prepareCurrentQuestion(items[0]);
   uiState.screen = 'stage';
@@ -675,6 +773,10 @@ function startEvaluationSession({ mode = 'pulse', scope = {}, count = null }) {
     dockMode: 'numpad',
     acknowledgedPassages: {},
     hidePassage: false,
+    gameMode: false,
+    questChestSlots: [],
+    questPendingChest: null,
+    questRevealedOnCurrent: null,
     timerEnabled: mode === 'mock' || (yg === 'year6' && workspace.settings.satsPacing)
   };
   prepareCurrentQuestion(session.currentQuestion);
@@ -736,7 +838,8 @@ function startTopicSprint(moduleId, topicId, rung, options = {}) {
     label: topicMeta?.title || mod.title,
     items,
     timerEnabled: yg === 'year6' && (workspace.settings.satsPacing || topicMeta?.paper?.includes('Paper 1')),
-    preAcknowledgedIds: options.preAcknowledge && preferredPassageId ? [preferredPassageId] : []
+    preAcknowledgedIds: options.preAcknowledge && preferredPassageId ? [preferredPassageId] : [],
+    gameMode: options.gameMode ?? Boolean(uiState.questModePref)
   });
 }
 
@@ -783,7 +886,8 @@ function startSpellingTest(mode = 'mixed') {
     label: labels[mode] || 'Spelling Test',
     items,
     timerEnabled: mode === 'sats-mock' && yg === 'year6',
-    isMockSpelling: mode === 'sats-mock'
+    isMockSpelling: mode === 'sats-mock',
+    gameMode: mode !== 'sats-mock' && Boolean(uiState.questModePref)
   });
 }
 
@@ -821,6 +925,27 @@ function handleCheckAnswer() {
           ...outcome,
           timestamp: Date.now()
         });
+        if (uiState.stage.gameMode && !isMock) {
+          const isCleanSolo = firstTry && !usedHint;
+          uiState.stage.questStreak = isCleanSolo ? (uiState.stage.questStreak || 0) + 1 : 0;
+          uiState.stage.questBestStreak = Math.max(uiState.stage.questBestStreak || 0, uiState.stage.questStreak);
+          let earnedGems = isCleanSolo ? 15 : 8;
+          if (uiState.stage.questStreak >= 3) earnedGems += 10;
+          uiState.stage.questGems = (uiState.stage.questGems || 0) + earnedGems;
+
+          const qData = activeQuestState();
+          qData.gems = (qData.gems || 0) + earnedGems;
+          qData.bestStreak = Math.max(qData.bestStreak || 0, uiState.stage.questBestStreak);
+          qData.updatedAt = Date.now();
+
+          const isChestSlot = (uiState.stage.questChestSlots || []).includes(idx);
+          if (isChestSlot) {
+            queueQuestSurprise('Mystery Chest', q.moduleId);
+          } else if (uiState.stage.questStreak === 3 && !uiState.stage.questStreakAwarded) {
+            uiState.stage.questStreakAwarded = true;
+            queueQuestSurprise('3-in-a-Row Streak', q.moduleId);
+          }
+        }
         persistWorkspace();
       }
     }
@@ -828,6 +953,9 @@ function handleCheckAnswer() {
     uiState.stage.feedback = { kind: 'ok', text: result.message };
   } else {
     uiState.stage.wrongAttemptOnCurrent = true;
+    if (uiState.stage.gameMode && !isEval && !isMock) {
+      uiState.stage.questStreak = 0;
+    }
     if (isMock) {
       // Exam mock grades once per item and lets learner continue
       const outcome = {
@@ -947,6 +1075,10 @@ function handleNextStageItem(forceMissed = false) {
     persistWorkspace();
   }
 
+  if (uiState.stage.gameMode && uiState.stage.questPendingChest) {
+    openPendingQuestChest({ showOnStage: false });
+  }
+
   if (uiState.stage.currentIdx + 1 < uiState.stage.items.length) {
     uiState.stage.currentIdx += 1;
     prepareCurrentQuestion(uiState.stage.items[uiState.stage.currentIdx]);
@@ -971,6 +1103,12 @@ function handleNextStageItem(forceMissed = false) {
       seconds: uiState.stage.timerEnabled ? uiState.stage.elapsedSeconds : null
     });
     workspace.sprintHistoryByProfile[activeProfile().id] = hist.slice(0, 25);
+    if (uiState.stage.gameMode) {
+      const qData = activeQuestState();
+      qData.questsCompleted = (qData.questsCompleted || 0) + 1;
+      qData.bestStreak = Math.max(qData.bestStreak || 0, uiState.stage.questBestStreak || 0);
+      qData.updatedAt = Date.now();
+    }
     clearPausedSession(workspace, activeProfile().id);
     persistWorkspace();
     uiState.screen = 'summary';
@@ -1153,7 +1291,8 @@ function render() {
       subjectId: uiState.exploreSubjectId,
       workspace,
       profile: prof,
-      registry
+      registry,
+      questModeEnabled: Boolean(uiState.questModePref)
     });
   } else if (uiState.screen === 'study-subject') {
     body = renderStudySubjectScreen({
@@ -1235,6 +1374,12 @@ function render() {
       lessonState: uiState.lesson,
       registry,
       yearGroup: prof.yearGroup || 'year3'
+    });
+  } else if (uiState.screen === 'vault') {
+    body = renderFactVaultScreen({
+      workspace,
+      profile: prof,
+      categoryFilter: uiState.vaultCategoryFilter || 'all'
     });
   }
 
@@ -1516,10 +1661,76 @@ function bindEvents() {
       startPracticeSprint({
         label: mission.fromPlan ? `Today’s Mission: ${mission.title}` : mission.title,
         items: buildItemsFromSpecs(mission.specs),
-        timerEnabled: mission.timedPacing || workspace.settings.satsPacing
+        timerEnabled: mission.timedPacing || workspace.settings.satsPacing,
+        gameMode: false
       });
     };
   }
+
+  const todayQuestBtn = document.getElementById('start-today-quest-btn');
+  if (todayQuestBtn) {
+    todayQuestBtn.onclick = () => {
+      const mission = buildDailyMissionSpecs(workspace, activeProfile(), registry);
+      if (!mission?.specs?.length) return;
+      startPracticeSprint({
+        label: mission.fromPlan ? `Today’s Quest: ${mission.title}` : mission.title,
+        items: buildItemsFromSpecs(mission.specs),
+        timerEnabled: false,
+        gameMode: true
+      });
+    };
+  }
+
+  document.querySelectorAll('[data-toggle-quest-mode]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.questModePref = !uiState.questModePref;
+      render();
+    };
+  });
+
+  const openChestBtn = document.getElementById('quest-open-chest-btn');
+  if (openChestBtn) {
+    openChestBtn.onclick = () => {
+      openPendingQuestChest({ showOnStage: true });
+      checkpointActiveProfileSession();
+      render();
+    };
+  }
+
+  const openVaultBtn = document.getElementById('open-fact-vault-btn');
+  if (openVaultBtn) {
+    openVaultBtn.onclick = () => {
+      uiState.vaultReturnScreen = uiState.screen === 'vault' ? uiState.vaultReturnScreen : uiState.screen;
+      uiState.vaultCategoryFilter = 'all';
+      navigate('vault');
+    };
+  }
+
+  const vaultBackBtn = document.getElementById('vault-back-btn');
+  if (vaultBackBtn) {
+    vaultBackBtn.onclick = () => navigate(uiState.vaultReturnScreen || 'home');
+  }
+
+  const vaultQuestBtn = document.getElementById('vault-start-quest-btn');
+  if (vaultQuestBtn) {
+    vaultQuestBtn.onclick = () => {
+      const mission = buildDailyMissionSpecs(workspace, activeProfile(), registry);
+      if (!mission?.specs?.length) return;
+      startPracticeSprint({
+        label: mission.fromPlan ? `Today’s Quest: ${mission.title}` : mission.title,
+        items: buildItemsFromSpecs(mission.specs),
+        timerEnabled: false,
+        gameMode: true
+      });
+    };
+  }
+
+  document.querySelectorAll('[data-vault-filter]').forEach(btn => {
+    btn.onclick = () => {
+      uiState.vaultCategoryFilter = btn.dataset.vaultFilter || 'all';
+      render();
+    };
+  });
 
   document.querySelectorAll('[data-start-topic]').forEach(btn => {
     btn.onclick = () => startTopicSprint(

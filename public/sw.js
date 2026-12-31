@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v28';
+const CACHE_NAME = 'uk-primary-companion-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   './core/ui/home.js',
   './core/ui/lesson_view.js',
   './core/ui/guides_view.js',
+  './core/ui/quest_view.js',
   './core/ui/parent_view.js',
   './core/ui/planner_view.js',
   './core/ui/print_view.js',
@@ -73,6 +74,7 @@ const CORE_ASSETS = [
   './modules/shared/study_engine.js',
   './modules/shared/study_enrichment.js',
   './modules/shared/lesson_engine.js',
+  './modules/shared/surprise_facts.js',
   './modules/science/units_y6.js',
   './modules/science/units_y45_bridge.js',
   './modules/history/module.js',

@@ -187,10 +187,15 @@ export function mergeWorkspaces(localWs, remoteWs) {
     Object.keys(ws?.masteryByProfile?.[pid] || {}).length ||
     ws?.sprintHistoryByProfile?.[pid]?.length ||
     ws?.evaluationHistoryByProfile?.[pid]?.length ||
-    ws?.pausedSessionByProfile?.[pid]
+    ws?.pausedSessionByProfile?.[pid] ||
+    (ws?.questByProfile?.[pid]?.unlockedFactIds?.length || 0) > 0 ||
+    (ws?.questByProfile?.[pid]?.questsCompleted || 0) > 0
   );
   const lastActivityTs = (ws, pid) => {
-    let maxTs = Number(ws?.pausedSessionUpdatedAt?.[pid]) || 0;
+    let maxTs = Math.max(
+      Number(ws?.pausedSessionUpdatedAt?.[pid]) || 0,
+      Number(ws?.questByProfile?.[pid]?.updatedAt) || 0
+    );
     for (const m of Object.values(ws?.masteryByProfile?.[pid] || {})) {
       maxTs = Math.max(maxTs, Number(m?.lastAssessedAt) || 0);
     }
@@ -217,6 +222,7 @@ export function mergeWorkspaces(localWs, remoteWs) {
     delete merged.recentlySeenByProfile?.[pid];
     delete merged.pausedSessionByProfile?.[pid];
     delete merged.pausedSessionUpdatedAt?.[pid];
+    delete merged.questByProfile?.[pid];
   };
 
   const profById = new Map();
@@ -325,6 +331,20 @@ export function mergeWorkspaces(localWs, remoteWs) {
       merged.pausedSessionByProfile[pid] = locPaused ? structuredClone(locPaused) : null;
       merged.pausedSessionUpdatedAt[pid] = locPausedTs;
     }
+
+    const locQuest = localWs.questByProfile?.[pid] || {};
+    const remQuest = remoteWs.questByProfile?.[pid] || {};
+    const unionFacts = [...new Set([
+      ...(Array.isArray(locQuest.unlockedFactIds) ? locQuest.unlockedFactIds : []),
+      ...(Array.isArray(remQuest.unlockedFactIds) ? remQuest.unlockedFactIds : [])
+    ].filter(Boolean))];
+    merged.questByProfile[pid] = {
+      unlockedFactIds: unionFacts,
+      gems: Math.max(Number(locQuest.gems) || 0, Number(remQuest.gems) || 0),
+      bestStreak: Math.max(Number(locQuest.bestStreak) || 0, Number(remQuest.bestStreak) || 0),
+      questsCompleted: Math.max(Number(locQuest.questsCompleted) || 0, Number(remQuest.questsCompleted) || 0),
+      updatedAt: Math.max(Number(locQuest.updatedAt) || 0, Number(remQuest.updatedAt) || 0)
+    };
   }
 
   // 4. Merge deleted tests & upcomingTests
