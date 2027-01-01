@@ -145,14 +145,14 @@ export function renderProfileSwitcherScreen({
                   aria-pressed="${isActive ? 'true' : 'false'}"
                 >
                   <div class="profile-pick-avatar" aria-hidden="true">${escapeHTML(avatar)}</div>
-                  <div style="flex:1;min-width:0;text-align:left;">
+                  <div class="profile-pick-body">
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                       <strong style="font-size:1.08rem;">${escapeHTML(p.name)}</strong>
                       <span class="pill ${p.yearGroup === 'year6' ? 'pill-accent' : ''}">${escapeHTML(yearLabel)}</span>
                       ${p.pin ? '<span class="pill" title="Passcode protected">🔐 PIN</span>' : ''}
                     </div>
                     <div class="brand-sub" style="margin-top:4px;">
-                      ⭐ ${stars} Stars · 🏅 ${sessionsDone} Missions
+                      ⭐ ${stars} ${stars === 1 ? 'Star' : 'Stars'} · 🏅 ${sessionsDone} ${sessionsDone === 1 ? 'Mission' : 'Missions'}
                     </div>
                     ${paused ? `
                       <div class="profile-paused-chip">
@@ -160,7 +160,7 @@ export function renderProfileSwitcherScreen({
                       </div>
                     ` : ''}
                   </div>
-                  <span class="pill ${isActive ? 'pill-ok' : ''}" style="flex-shrink:0;">
+                  <span class="pill profile-pick-status ${isActive ? 'pill-ok' : ''}">
                     ${isActive ? '✓ Learning Now' : 'Open →'}
                   </span>
                 </button>

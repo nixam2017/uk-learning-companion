@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uk-primary-companion-v29';
+const CACHE_NAME = 'uk-primary-companion-v30';
 const CORE_ASSETS = [
   './',
   './index.html',

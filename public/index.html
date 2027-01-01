@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="UK Learning Companion" />
   <title>UK Primary Learning Companion (KS2 National Curriculum &amp; SATs)</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles/tokens.css?v=29" />
-  <link rel="stylesheet" href="./styles/shell.css?v=29" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=30" />
+  <link rel="stylesheet" href="./styles/shell.css?v=30" />
 </head>
 <body>
   <div id="app" class="app-shell">
     <div class="card" style="padding:24px;text-align:center;">Loading UK Primary Learning Companion...</div>
   </div>
-  <script type="module" src="./core/app.js?v=29"></script>
+  <script type="module" src="./core/app.js?v=30"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const hadController = Boolean(navigator.serviceWorker.controller);

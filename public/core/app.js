@@ -1240,7 +1240,7 @@ function renderTopbar() {
         <span class="kid-avatar-badge" aria-hidden="true">${escapeHTML(avatar)}</span>
         <span class="kid-identity-text">
           <span class="brand-title">${escapeHTML(prof.name)}’s Space <span aria-hidden="true" style="font-size:0.85em;opacity:0.75;">▾</span></span>
-          <span class="brand-sub" style="display:block;">${yg === 'year6' ? 'Year 6' : 'Year 3'} · ⭐ ${stars} Stars${profileCount > 1 ? ' · Tap to switch' : ''}</span>
+          <span class="brand-sub" style="display:block;">${yg === 'year6' ? 'Year 6' : 'Year 3'} · ⭐ ${stars} ${stars === 1 ? 'Star' : 'Stars'}${profileCount > 1 ? ' · Tap to switch' : ''}</span>
         </span>
       </button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">

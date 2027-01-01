@@ -1223,7 +1223,7 @@
   gap: 4px 16px;
   align-items: baseline;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 4px 12px 12px 4px;
   border: 1px solid var(--border);
   background: var(--bg);
   text-align: left;
@@ -1797,6 +1797,16 @@
   align-items: center;
 }
 
+.profile-pick-body {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.profile-pick-status {
+  flex-shrink: 0;
+}
+
 @media (max-width: 680px) {
   .settings-form-row,
   .settings-edit-row {
@@ -1807,7 +1817,20 @@
     width: 100%;
   }
   .profile-pick-card {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .profile-pick-body {
+    width: 100%;
+  }
+  .profile-paused-chip {
+    display: block;
+    width: 100%;
+    white-space: normal;
+  }
+  .profile-pick-status {
+    align-self: flex-start;
   }
 }
 
@@ -2155,8 +2178,8 @@
 .quest-node.active {
   border-style: solid;
   border-color: var(--quest-accent, var(--primary));
-  background: var(--primary);
-  color: var(--primary-fg);
+  background: var(--quest-accent, var(--primary));
+  color: #ffffff;
   transform: scale(1.08);
 }
 
@@ -2324,14 +2347,44 @@
 }
 
 @media (max-width: 600px) {
+  .today-stat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .today-stat-strip .stat-box {
+    padding: 10px 8px;
+  }
+
+  .today-stat-strip .brand-sub {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
   .quest-banner {
     padding: 12px;
   }
 
+  .quest-trail {
+    gap: 2px;
+  }
+
+  .quest-endpoint {
+    font-size: 1.05rem;
+    padding: 0 2px;
+  }
+
+  .quest-connector {
+    flex: 1 1 6px;
+    min-width: 4px;
+    height: 3px;
+  }
+
   .quest-node {
-    min-width: 30px;
-    height: 30px;
-    font-size: 0.8rem;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 2px;
+    font-size: 0.74rem;
   }
 
   .quest-chest-prompt {

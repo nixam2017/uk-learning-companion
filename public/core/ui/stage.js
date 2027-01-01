@@ -276,7 +276,7 @@ export function renderStageScreen(ctx) {
       <div class="card sprint-header">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-sm" id="stage-exit-btn">← Back</button>
-          <div class="dot-strip">${dots}</div>
+          ${isGameMode ? '' : `<div class="dot-strip">${dots}</div>`}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           ${stageState.timerEnabled ? `<span class="pacing-badge tabular-nums">⏱ <span id="sats-timer-readout">${formatClockSeconds(stageState.elapsedSeconds)}</span></span>` : ''}
